@@ -175,10 +175,26 @@ function MissionAction({ item, d, h, setHabit, setWeight, notify }) {
     case 'gym':
     case 'run': {
       const flag = item.key === 'gym' ? 'gymDone' : 'runDone';
+      if (item.done && !h[flag]) return <span className="pill ok">Registrado</span>;
+      if (h[flag])
+        return (
+          <button type="button" className="btn small-btn ok" onClick={() => setHabit(d, { [flag]: null })} title="Quitar la marca">
+            Hecho
+          </button>
+        );
       return (
-        <button type="button" className={`btn small-btn ${h[flag] ? 'ok' : 'primary'}`} onClick={() => setHabit(d, { [flag]: !h[flag] })}>
-          {h[flag] ? 'Hecho' : 'Marcar'}
-        </button>
+        <div className="stepper">
+          <a
+            className="btn small-btn primary"
+            href="#entreno"
+            onClick={() => sessionStorage.setItem('kynetia-tab', item.key === 'gym' ? 'gym' : 'run')}
+          >
+            {item.key === 'gym' ? 'Empezar' : 'Apuntar'}
+          </a>
+          <button type="button" className="btn small-btn" aria-label="Marcar como hecho sin registrar" title="Marcar como hecho" onClick={() => setHabit(d, { [flag]: true })}>
+            ✓
+          </button>
+        </div>
       );
     }
     case 'agua':

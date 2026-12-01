@@ -26,7 +26,9 @@ export const INITIAL_STATE = {
   runs: [], // carreras
   workouts: [], // sesiones de gimnasio
   food: {}, // comidas por día
-  habits: {} // agua, sueño, pasos y creatina por día
+  habits: {}, // agua, sueño, pasos y creatina por día
+  hyroxTests: [], // tiempos por estación
+  hyroxSims: [] // simulaciones completas
 };
 
 function load() {
@@ -99,6 +101,15 @@ export function StoreProvider({ children }) {
     });
   }, []);
 
+  /* Añadir o quitar elementos de una lista (workouts, runs, hyroxTests…) */
+  const addItem = useCallback((list, item) => {
+    setState((s) => ({ ...s, [list]: [...s[list], { id: uid(), ...item }] }));
+  }, []);
+
+  const removeItem = useCallback((list, id) => {
+    setState((s) => ({ ...s, [list]: s[list].filter((x) => x.id !== id) }));
+  }, []);
+
   const importData = useCallback((data) => {
     setState(merge(INITIAL_STATE, data));
   }, []);
@@ -106,8 +117,8 @@ export function StoreProvider({ children }) {
   const resetData = useCallback(() => setState(INITIAL_STATE), []);
 
   const value = useMemo(
-    () => ({ state, setState, updateSettings, setHabit, setWeight, importData, resetData, notify }),
-    [state, updateSettings, setHabit, setWeight, importData, resetData, notify]
+    () => ({ state, setState, updateSettings, setHabit, setWeight, addItem, removeItem, importData, resetData, notify }),
+    [state, updateSettings, setHabit, setWeight, addItem, removeItem, importData, resetData, notify]
   );
 
   return (

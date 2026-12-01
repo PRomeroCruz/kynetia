@@ -3,6 +3,7 @@ import Inicio from './pages/Inicio.jsx';
 import Perfil from './pages/Perfil.jsx';
 import Hoy from './pages/Hoy.jsx';
 import Plan from './pages/Plan.jsx';
+import Entreno from './pages/Entreno.jsx';
 import Proximamente from './pages/Proximamente.jsx';
 import { SECTIONS } from './data/sections.js';
 import { useHashRoute } from './hooks/useHashRoute.js';
@@ -13,6 +14,7 @@ const IDS = SECTIONS.map((s) => s.id);
 const PAGES = {
   inicio: <Inicio />,
   hoy: <Hoy />,
+  entreno: <Entreno />,
   plan: <Plan />,
   perfil: <Perfil />
 };
