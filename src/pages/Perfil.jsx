@@ -1,8 +1,24 @@
 import { useEffect, useRef, useState } from 'react';
 import Avatar from '../components/Avatar.jsx';
+import Icon from '../components/Icon.jsx';
+import { GOALS } from '../lib/metabolism.js';
+import { currentWeight } from '../lib/nutrition.js';
+import { streaks } from '../lib/mission.js';
+import { HYROX_DATE, diffDays, formatShort, weekOf } from '../lib/dates.js';
+import { planProgress, recentActivity, runRecords, storageSize, topLifts, totalTonnes } from '../lib/profile.js';
+import { nf, pace } from '../lib/training.js';
+import pkg from '../../package.json';
+import Heatmap from '../components/Heatmap.jsx';
+import { badges, recentGrid } from '../lib/progress.js';
 import { useStore } from '../store/StoreContext.jsx';
 import { resizeAvatar } from '../lib/image.js';
 import { today } from '../lib/dates.js';
+
+const TABS = [
+  ['resumen', 'Resumen'],
+  ['ajustes', 'Ajustes'],
+  ['datos', 'Datos y copia']
+];
 
 export default function Perfil() {
   const { state, updateSettings, importData, resetData, notify } = useStore();
@@ -10,6 +26,7 @@ export default function Perfil() {
   const [form, setForm] = useState({ nombre: settings.nombre, bio: settings.bio });
   const [goals, setGoals] = useState({ aguaObj: settings.aguaObj, pasosObj: settings.pasosObj, suenoObj: settings.suenoObj });
   const [confirmReset, setConfirmReset] = useState(false);
+  const [tab, setTab] = useState(() => sessionStorage.getItem('kynetia-perfil-tab') || 'resumen');
   const fileRef = useRef(null);
 
   // Si los datos cambian desde fuera (por ejemplo, al restaurar una copia), actualiza el formulario
@@ -17,12 +34,35 @@ export default function Perfil() {
     setForm({ nombre: settings.nombre, bio: settings.bio });
   }, [settings.nombre, settings.bio]);
 
+  const d = today();
+  const peso = currentWeight(state);
+  const streak = streaks(state);
+  const week = weekOf(d);
+  const daysLeft = Math.max(0, diffDays(d, HYROX_DATE));
+  const km = state.runs.reduce((a, r) => a + (r.km || 0), 0);
+  const lifts = topLifts(state);
+  const runRec = runRecords(state);
+  const activity = recentActivity(state);
+  const progress = planProgress(d);
+  const grid = recentGrid(state, 12);
+  const medals = badges(state);
+  const earned = medals.filter((b) => b.done);
+
   const stats = [
-    { label: 'sesiones', value: state.workouts.length },
-    { label: 'km corridos', value: state.runs.reduce((a, r) => a + (r.km || 0), 0).toLocaleString('es-ES') },
-    { label: 'días apuntados', value: Object.keys(state.habits).length },
-    { label: 'pesajes', value: state.body.filter((b) => b.peso != null).length }
+    { icon: 'pesa', label: 'Sesiones de gimnasio', value: state.workouts.length },
+    { icon: 'ruta', label: 'Km corridos', value: nf(km) },
+    { icon: 'trofeo', label: 'Toneladas levantadas', value: nf(totalTonnes(state)) },
+    { icon: 'fuego', label: `Racha (mejor ${streak.best})`, value: `${streak.current} d` },
+    { icon: 'calendario', label: 'Días apuntados', value: Object.keys(state.habits).length },
+    { icon: 'balanza', label: 'Pesajes', value: state.body.filter((b) => b.peso != null).length },
+    { icon: 'cronometro', label: 'Tests Hyrox', value: state.hyroxTests.length + state.hyroxSims.length },
+    { icon: 'ejercicios', label: 'Rutinas y ejercicios propios', value: state.customRoutines.length + state.customExercises.length }
   ];
+
+  const changeTab = (t) => {
+    setTab(t);
+    sessionStorage.setItem('kynetia-perfil-tab', t);
+  };
 
   async function onPhoto(e) {
     const file = e.target.files?.[0];
@@ -71,6 +111,7 @@ export default function Perfil() {
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
+    updateSettings({ lastBackup: today() });
     notify('Copia descargada');
   }
 
@@ -99,108 +140,307 @@ export default function Perfil() {
   }
 
   return (
-    <div className="page">
-      <section className="card profile">
-        <div className="profile-head">
-          <Avatar size={104} className="avatar-lg" />
-          <div className="grow">
-            <p className="eyebrow">Perfil</p>
-            <h1 className="profile-name">{settings.nombre}</h1>
-            <p className="mute">{settings.bio || 'Entrena. Registra. Evoluciona.'}</p>
-            <div className="row">
-              <button type="button" className="btn" onClick={() => fileRef.current?.click()}>
-                Cambiar foto
-              </button>
-              {settings.avatar && (
-                <button type="button" className="btn ghost" onClick={() => updateSettings({ avatar: null })}>
-                  Quitar foto
-                </button>
-              )}
-              <input ref={fileRef} type="file" accept="image/*" hidden onChange={onPhoto} />
-            </div>
-          </div>
+    <div className="page profile-layout">
+      {/* Tarjeta de perfil */}
+      <aside className="card profile-card">
+        <div className="cover" aria-hidden="true" />
+        <div className="profile-avatar">
+          <Avatar size={112} className="avatar-lg" />
+          <button type="button" className="photo-btn" aria-label="Cambiar foto" onClick={() => fileRef.current?.click()}>
+            <Icon name="camara" size={18} />
+          </button>
+          <input ref={fileRef} type="file" accept="image/*" hidden onChange={onPhoto} />
         </div>
-        <div className="stats">
-          {stats.map((s) => (
-            <div key={s.label}>
-              <span className="stat-num">{s.value}</span>
-              <small>{s.label}</small>
-            </div>
+        <h1 className="profile-name">{settings.nombre}</h1>
+        <p className="mute profile-bio">{settings.bio || 'Entrena. Registra. Evoluciona.'}</p>
+        <div className="chips-row">
+          <span className="chip gold">{GOALS[settings.objetivo]?.label || 'Volumen limpio'}</span>
+          <span className="chip">HYROX Málaga</span>
+          {week >= 1 && week <= 20 && <span className="chip">Semana {week} de 20</span>}
+        </div>
+
+        <dl className="body-row">
+          <div>
+            <dt>Peso</dt>
+            <dd>{peso ? `${nf(peso)} kg` : '—'}</dd>
+          </div>
+          <div>
+            <dt>Altura</dt>
+            <dd>{settings.altura ? `${settings.altura} cm` : '—'}</dd>
+          </div>
+          <div>
+            <dt>Edad</dt>
+            <dd>{settings.edad ? `${settings.edad} años` : '—'}</dd>
+          </div>
+        </dl>
+
+        <div className="plan-progress">
+          <div className="row between">
+            <span className="small mute">Camino al HYROX</span>
+            <span className="small">
+              <b>{daysLeft}</b> días
+            </span>
+          </div>
+          <div className="meter-track">
+            <i style={{ width: `${Math.max(2, progress * 100)}%` }} />
+          </div>
+          <span className="small mute">{Math.round(progress * 100)} % del plan completado</span>
+        </div>
+
+        <div className="row profile-actions">
+          <button type="button" className="btn" onClick={() => changeTab('ajustes')}>
+            Editar perfil
+          </button>
+          {settings.avatar && (
+            <button type="button" className="btn ghost" onClick={() => updateSettings({ avatar: null })}>
+              Quitar foto
+            </button>
+          )}
+        </div>
+      </aside>
+
+      <div className="profile-main">
+        <div className="tabs" role="tablist" aria-label="Secciones del perfil">
+          {TABS.map(([id, label]) => (
+            <button key={id} type="button" role="tab" aria-selected={tab === id} className={tab === id ? 'on' : ''} onClick={() => changeTab(id)}>
+              {label}
+            </button>
           ))}
         </div>
-      </section>
 
-      <div className="grid-2">
-        <section className="card">
-          <h2>Tus datos</h2>
-          <form className="form" onSubmit={onSave}>
-            <label>
-              Nombre
-              <input
-                value={form.nombre}
-                onChange={(e) => setForm({ ...form, nombre: e.target.value })}
-                autoComplete="given-name"
-                maxLength={40}
-              />
-            </label>
-            <label>
-              Frase de perfil
-              <input
-                value={form.bio}
-                onChange={(e) => setForm({ ...form, bio: e.target.value })}
-                placeholder="Entrena. Registra. Evoluciona."
-                maxLength={80}
-              />
-            </label>
-            <button className="btn primary" type="submit">
-              Guardar
-            </button>
-          </form>
-        </section>
+        {tab === 'resumen' && (
+          <>
+            <section className="kpi-grid">
+              {stats.map((s) => (
+                <div key={s.label} className="kpi">
+                  <span className="kpi-icon">
+                    <Icon name={s.icon} size={18} />
+                  </span>
+                  <b>{s.value}</b>
+                  <small>{s.label}</small>
+                </div>
+              ))}
+            </section>
 
-        <section className="card">
-          <h2>Objetivos diarios</h2>
-          <form className="form" onSubmit={onSaveGoals}>
-            <div className="form-3">
-              <label>
-                Vasos de agua
-                <input inputMode="numeric" value={goals.aguaObj} onChange={(e) => setGoals({ ...goals, aguaObj: e.target.value })} />
-              </label>
-              <label>
-                Pasos
-                <input inputMode="numeric" value={goals.pasosObj} onChange={(e) => setGoals({ ...goals, pasosObj: e.target.value })} />
-              </label>
-              <label>
-                Horas de sueño
-                <input inputMode="decimal" value={goals.suenoObj} onChange={(e) => setGoals({ ...goals, suenoObj: e.target.value })} />
-              </label>
+            <div className="grid-2">
+              <section className="card">
+                <div className="row between">
+                  <h2 className="no-margin">Constancia</h2>
+                  <span className="pill">
+                    Racha {streak.current} · mejor {streak.best}
+                  </span>
+                </div>
+                <p className="mute small">Las últimas 12 semanas. Cada cuadro es un día de la misión.</p>
+                <Heatmap weeks={grid} />
+              </section>
+
+              <section className="card">
+                <div className="row between">
+                  <h2 className="no-margin">Logros</h2>
+                  <a className="btn ghost small-btn" href="#progreso">
+                    Ver todos
+                  </a>
+                </div>
+                <p className="mute small">
+                  {earned.length} de {medals.length} conseguidos
+                </p>
+                <div className="medal-row">
+                  {[...earned, ...medals.filter((b) => !b.done)].slice(0, 8).map((b) => (
+                    <span key={b.id} className={`medal ${b.done ? 'on' : ''}`} title={`${b.name}: ${b.desc}`}>
+                      <Icon name={b.icon} size={18} />
+                    </span>
+                  ))}
+                </div>
+                <div className="meter-track">
+                  <i style={{ width: `${Math.max(2, (earned.length / medals.length) * 100)}%` }} />
+                </div>
+              </section>
             </div>
-            <button className="btn primary" type="submit">
-              Guardar objetivos
-            </button>
-          </form>
-        </section>
 
-        <section className="card">
-          <h2>Copia de seguridad</h2>
-          <p className="mute small">
-            Tus datos se guardan en este navegador. Descarga una copia de vez en cuando para no perderlos o para
-            pasarlos a otro dispositivo.
-          </p>
-          <div className="row">
-            <button type="button" className="btn primary" onClick={onExport}>
-              Descargar copia
-            </button>
-            <label className="btn file-btn">
-              Restaurar copia
-              <input type="file" accept="application/json,.json" onChange={onImport} />
-            </label>
+            <div className="grid-2">
+              <section className="card">
+                <h2>Mejores marcas</h2>
+                {lifts.length ? (
+                  <ol className="records">
+                    {lifts.map((l, i) => (
+                      <li key={l.n}>
+                        <span className="rank">{i + 1}</span>
+                        <span className="grow">
+                          <b>{l.n}</b>
+                          <small className="mute block">
+                            {nf(l.kg)} kg × {l.r} · {formatShort(l.d)}
+                          </small>
+                        </span>
+                        <span className="num accent-num">{nf(l.v)} kg</span>
+                      </li>
+                    ))}
+                  </ol>
+                ) : (
+                  <p className="mute">Cuando guardes sesiones de gimnasio, aquí salen tus 5 mejores levantamientos (1RM estimado).</p>
+                )}
+                {runRec && (
+                  <div className="run-records">
+                    <div>
+                      <small className="mute">Carrera más larga</small>
+                      <b>{nf(runRec.longest.km)} km</b>
+                    </div>
+                    {runRec.fastest && (
+                      <div>
+                        <small className="mute">Mejor ritmo</small>
+                        <b>{pace(runRec.fastest.km, runRec.fastest.min)}</b>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </section>
+
+              <section className="card">
+                <h2>Actividad reciente</h2>
+                {activity.length ? (
+                  <ul className="timeline">
+                    {activity.map((a, i) => (
+                      <li key={i}>
+                        <span className="tl-icon">
+                          <Icon name={a.icon} size={16} />
+                        </span>
+                        <span className="grow">
+                          <b>{a.title}</b>
+                          <small className="mute block">{a.detail}</small>
+                        </span>
+                        <small className="mute">{a.d === d ? 'Hoy' : formatShort(a.d)}</small>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="mute">Todavía no hay nada apuntado. Empieza por la misión de hoy.</p>
+                )}
+              </section>
+            </div>
+          </>
+        )}
+
+        {tab === 'ajustes' && (
+          <div className="grid-2">
+            <section className="card">
+              <h2>Tus datos</h2>
+              <form className="form" onSubmit={onSave}>
+                <label>
+                  Nombre
+                  <input value={form.nombre} onChange={(e) => setForm({ ...form, nombre: e.target.value })} autoComplete="given-name" maxLength={40} />
+                </label>
+                <label>
+                  Frase de perfil
+                  <input value={form.bio} onChange={(e) => setForm({ ...form, bio: e.target.value })} placeholder="Entrena. Registra. Evoluciona." maxLength={80} />
+                </label>
+                <button className="btn primary" type="submit">
+                  Guardar
+                </button>
+              </form>
+            </section>
+
+            <section className="card">
+              <h2>Objetivos diarios</h2>
+              <form className="form" onSubmit={onSaveGoals}>
+                <div className="form-3">
+                  <label>
+                    Vasos de agua
+                    <input inputMode="numeric" value={goals.aguaObj} onChange={(e) => setGoals({ ...goals, aguaObj: e.target.value })} />
+                  </label>
+                  <label>
+                    Pasos
+                    <input inputMode="numeric" value={goals.pasosObj} onChange={(e) => setGoals({ ...goals, pasosObj: e.target.value })} />
+                  </label>
+                  <label>
+                    Horas de sueño
+                    <input inputMode="decimal" value={goals.suenoObj} onChange={(e) => setGoals({ ...goals, suenoObj: e.target.value })} />
+                  </label>
+                </div>
+                <button className="btn primary" type="submit">
+                  Guardar objetivos
+                </button>
+              </form>
+            </section>
+
+            <section className="card span-2">
+              <div className="row between">
+                <div>
+                  <h2 className="no-margin">Cuerpo y objetivo</h2>
+                  <p className="mute small no-margin">
+                    {settings.altura ? `${settings.altura} cm` : 'Sin altura'} · {settings.edad ? `${settings.edad} años` : 'sin edad'} ·{' '}
+                    {GOALS[settings.objetivo]?.label || 'Volumen limpio'}
+                  </p>
+                </div>
+                <a className="btn" href="#metabolismo">
+                  Editar en Metabolismo
+                </a>
+              </div>
+            </section>
           </div>
-          <hr />
-          <button type="button" className={`btn ${confirmReset ? 'danger' : 'ghost'}`} onClick={onReset}>
-            {confirmReset ? '¿Seguro? Pulsa otra vez para borrar todo' : 'Borrar todos los datos'}
-          </button>
-        </section>
+        )}
+
+        {tab === 'datos' && (
+          <div className="grid-2">
+            <section className="card">
+              <h2>Copia de seguridad</h2>
+              <p className="mute small">
+                Tus datos se guardan en este navegador. Descarga una copia de vez en cuando para no perderlos o para pasarlos a otro dispositivo.
+              </p>
+              <dl className="mini-list">
+                <div>
+                  <dt>Última copia</dt>
+                  <dd>{settings.lastBackup ? formatShort(settings.lastBackup) : 'Nunca'}</dd>
+                </div>
+                <div>
+                  <dt>Espacio usado</dt>
+                  <dd>{nf(storageSize() / 1024)} KB</dd>
+                </div>
+              </dl>
+              <div className="row">
+                <button type="button" className="btn primary" onClick={onExport}>
+                  Descargar copia
+                </button>
+                <label className="btn file-btn">
+                  Restaurar copia
+                  <input type="file" accept="application/json,.json" onChange={onImport} />
+                </label>
+              </div>
+            </section>
+
+            <section className="card">
+              <h2>Acerca de Kynetia</h2>
+              <dl className="mini-list">
+                <div>
+                  <dt>Versión</dt>
+                  <dd>{pkg.version}</dd>
+                </div>
+                <div>
+                  <dt>Proyecto</dt>
+                  <dd>TFG · Desarrollo de Aplicaciones Web</dd>
+                </div>
+                <div>
+                  <dt>Tecnología</dt>
+                  <dd>React + Vite</dd>
+                </div>
+                <div>
+                  <dt>Cuenta</dt>
+                  <dd>Inicio de sesión en la fase 10</dd>
+                </div>
+              </dl>
+            </section>
+
+            <section className="card span-2 danger-zone">
+              <div className="row between">
+                <div>
+                  <h2 className="no-margin">Borrar todos los datos</h2>
+                  <p className="mute small no-margin">Se borra todo lo guardado en este navegador. No se puede deshacer.</p>
+                </div>
+                <button type="button" className={`btn ${confirmReset ? 'danger' : ''}`} onClick={onReset}>
+                  {confirmReset ? '¿Seguro? Pulsa otra vez' : 'Borrar datos'}
+                </button>
+              </div>
+            </section>
+          </div>
+        )}
       </div>
     </div>
   );

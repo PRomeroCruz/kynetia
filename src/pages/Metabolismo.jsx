@@ -192,7 +192,7 @@ export default function Metabolismo() {
       <section className="card">
         <div className="row between">
           <h2 className="no-margin">Peso</h2>
-          <form className="inline-form" onSubmit={saveWeight}>
+          <form className="weigh-form" onSubmit={saveWeight}>
             <input inputMode="decimal" placeholder={w ? kg(w) : 'kg'} aria-label="Peso de hoy en kg" value={peso} onChange={(e) => setPeso(e.target.value)} />
             <button className="btn primary">Pesarme hoy</button>
           </form>

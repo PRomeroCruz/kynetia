@@ -28,7 +28,7 @@ Se abre en `http://localhost:5173`.
 | 5 | Ejercicios: biblioteca con figuras animadas y guías, rutinas y ejercicios propios | ✅ |
 | 6 | Comida: mis comidas, platos de casa, cenas con receta, «¿qué ceno hoy?» y buscador | ✅ |
 | 7 | Metabolismo: gasto, mantenimiento, objetivos de calorías y metabolismo real | ✅ |
-| 8 | Progreso: gráficas, objetivos, calendario, resumen semanal y logros | ⏳ |
+| 8 | Progreso: gráficas, objetivos, calendario, resumen semanal y logros | ✅ |
 | 9 | PWA (instalable y sin conexión) y despliegue en Vercel | ⏳ |
 | 10 | Backend: Node.js + Express + PostgreSQL, registro e inicio de sesión, y administración | ⏳ |
 
@@ -41,8 +41,8 @@ public/                 Logo, iconos e imagen para redes
 src/
   main.jsx              Punto de entrada
   App.jsx               Elige qué página se muestra según la URL
-  components/           Header, Logo, Icon, Avatar, Ring, Meter, WeightChart, RestTimer, Elapsed, ExerciseFigure, Guide
-  pages/                Inicio, Hoy, Entreno, Ejercicios, Comida, Metabolismo, Plan y Perfil
+  components/           Header, Logo, Icon, Avatar, Ring, Meter, WeightChart, BarChart, LineChart, Heatmap, PageHeader, Footer, RestTimer, Elapsed, ExerciseFigure, Guide
+  pages/                Inicio, Hoy, Entreno, Ejercicios, Comida, Progreso, Metabolismo, Plan y Perfil
   store/StoreContext.jsx Estado global y guardado en localStorage
   hooks/useHashRoute.js Navegación por #secciones
   data/                 Secciones, frases, plan, ejercicios, Hyrox, alimentos y recetas

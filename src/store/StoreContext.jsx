@@ -39,7 +39,8 @@ export const INITIAL_STATE = {
   customExercises: [], // ejercicios creados por el usuario
   customRoutines: [], // rutinas creadas por el usuario
   customFoods: [], // alimentos creados por el usuario
-  templates: null // comidas guardadas (null = las de por defecto)
+  templates: null, // comidas guardadas (null = las de por defecto)
+  goals: [] // objetivos de progreso
 };
 
 function load() {
