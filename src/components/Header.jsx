@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import Logo from './Logo.jsx';
 import Icon from './Icon.jsx';
+import Avatar from './Avatar.jsx';
 import { SECTIONS } from '../data/sections.js';
 
 export default function Header({ route }) {
@@ -31,7 +32,9 @@ export default function Header({ route }) {
           ))}
         </nav>
 
-        <a className="avatar" href="#perfil" aria-label="Perfil">P</a>
+        <a className="avatar" href="#perfil" aria-label="Perfil">
+          <Avatar size={36} />
+        </a>
         <button
           className="menu-btn"
           type="button"

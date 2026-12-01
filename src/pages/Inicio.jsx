@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import Icon from '../components/Icon.jsx';
 import { PHRASES } from '../data/phrases.js';
+import { useStore } from '../store/StoreContext.jsx';
 import { HYROX_DATE, START, diffDays, greeting, today, weekOf } from '../lib/dates.js';
 
 export default function Inicio() {
+  const { state } = useStore();
   const [offset, setOffset] = useState(0);
   const d = today();
   const index = (((diffDays(START, d) + offset) % PHRASES.length) + PHRASES.length) % PHRASES.length;
@@ -13,7 +15,7 @@ export default function Inicio() {
   return (
     <section className="intro">
       <div className="intro-in">
-        <p className="hello">{greeting()}, Pablo</p>
+        <p className="hello">{greeting()}, {state.settings.nombre}</p>
         {/* key hace que la animación se repita al cambiar de frase */}
         <h1 key={index} className="phrase">{PHRASES[index]}</h1>
         <p className="sub">

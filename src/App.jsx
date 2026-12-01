@@ -1,5 +1,6 @@
 import Header from './components/Header.jsx';
 import Inicio from './pages/Inicio.jsx';
+import Perfil from './pages/Perfil.jsx';
 import Proximamente from './pages/Proximamente.jsx';
 import { SECTIONS } from './data/sections.js';
 import { useHashRoute } from './hooks/useHashRoute.js';
@@ -14,7 +15,9 @@ export default function App() {
     <>
       <Header route={route} />
       <main id="main" className="main">
-        {route === 'inicio' ? <Inicio /> : <Proximamente section={section} />}
+        {route === 'inicio' && <Inicio />}
+        {route === 'perfil' && <Perfil />}
+        {!['inicio', 'perfil'].includes(route) && <Proximamente section={section} />}
       </main>
     </>
   );

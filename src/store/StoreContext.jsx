@@ -1,0 +1,104 @@
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+
+/* =========================================================
+   Estado global de Kynetia
+   Un único objeto con todos los datos del usuario, guardado
+   en localStorage. En la fase 10 se sustituirá por la API.
+   ========================================================= */
+
+const STORAGE_KEY = 'kynetia-data';
+const SCHEMA_VERSION = 1;
+
+export const INITIAL_STATE = {
+  version: SCHEMA_VERSION,
+  settings: {
+    nombre: 'Pablo',
+    bio: '',
+    avatar: null // imagen en base64 (JPEG pequeño)
+  },
+  // Se irán usando en las próximas fases
+  body: [], // pesos y medidas
+  runs: [], // carreras
+  workouts: [], // sesiones de gimnasio
+  food: {}, // comidas por día
+  habits: {} // agua, sueño, pasos y creatina por día
+};
+
+function load() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return INITIAL_STATE;
+    const data = JSON.parse(raw);
+    return merge(INITIAL_STATE, data);
+  } catch {
+    return INITIAL_STATE;
+  }
+}
+
+/* Mezcla los datos guardados con el estado inicial, para que
+   las claves nuevas de futuras versiones siempre existan. */
+function merge(base, saved) {
+  if (!saved || typeof saved !== 'object' || Array.isArray(saved)) return base;
+  return {
+    ...base,
+    ...saved,
+    settings: { ...base.settings, ...(saved.settings || {}) },
+    version: SCHEMA_VERSION
+  };
+}
+
+const StoreContext = createContext(null);
+
+export function StoreProvider({ children }) {
+  const [state, setState] = useState(load);
+  const [toast, setToast] = useState(null);
+  const toastTimer = useRef();
+
+  // Guarda en localStorage cada vez que cambia el estado (agrupando cambios rápidos)
+  useEffect(() => {
+    const id = setTimeout(() => {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch {
+        /* almacenamiento lleno o bloqueado: se mantiene en memoria */
+      }
+    }, 300);
+    return () => clearTimeout(id);
+  }, [state]);
+
+  const notify = useCallback((message) => {
+    setToast(message);
+    clearTimeout(toastTimer.current);
+    toastTimer.current = setTimeout(() => setToast(null), 2400);
+  }, []);
+
+  const updateSettings = useCallback((patch) => {
+    setState((s) => ({ ...s, settings: { ...s.settings, ...patch } }));
+  }, []);
+
+  const importData = useCallback((data) => {
+    setState(merge(INITIAL_STATE, data));
+  }, []);
+
+  const resetData = useCallback(() => setState(INITIAL_STATE), []);
+
+  const value = useMemo(
+    () => ({ state, setState, updateSettings, importData, resetData, notify }),
+    [state, updateSettings, importData, resetData, notify]
+  );
+
+  return (
+    <StoreContext.Provider value={value}>
+      {children}
+      <div className={`toast ${toast ? 'on' : ''}`} role="status" aria-live="polite">
+        {toast}
+      </div>
+    </StoreContext.Provider>
+  );
+}
+
+export function useStore() {
+  const ctx = useContext(StoreContext);
+  if (!ctx) throw new Error('useStore debe usarse dentro de <StoreProvider>');
+  return ctx;
+}

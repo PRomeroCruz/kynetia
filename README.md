@@ -22,7 +22,7 @@ Se abre en `http://localhost:5173`.
 | Fase | Contenido | Estado |
 |---|---|---|
 | 1 | Base del proyecto: React + Vite, marca, menú responsive, navegación e inicio con la frase del día | ✅ |
-| 2 | Datos y guardado (Context + localStorage), Perfil, foto y copias de seguridad | ⏳ |
+| 2 | Datos y guardado (Context + localStorage), Perfil, foto y copias de seguridad | ✅ |
 | 3 | Plan de 20 semanas, Hoy (misión del día, hábitos, estado) y racha | ⏳ |
 | 4 | Entreno: registro de series, cronómetro, descanso, progresión, carrera e historial | ⏳ |
 | 5 | Ejercicios: biblioteca con figuras animadas y guías, rutinas y ejercicios propios | ⏳ |
@@ -41,11 +41,12 @@ public/                 Logo, iconos e imagen para redes
 src/
   main.jsx              Punto de entrada
   App.jsx               Elige qué página se muestra según la URL
-  components/           Header, Logo, Icon
-  pages/                Inicio y páginas en construcción
+  components/           Header, Logo, Icon, Avatar
+  pages/                Inicio, Perfil y páginas en construcción
+  store/StoreContext.jsx Estado global y guardado en localStorage
   hooks/useHashRoute.js Navegación por #secciones
   data/                 Secciones del menú y frases
-  lib/dates.js          Utilidades de fechas
+  lib/                  Utilidades de fechas e imágenes
   styles/global.css     Tema y estilos
 ```
 
