@@ -17,8 +17,16 @@ export function makeExercise(n, reps, sets, workouts) {
   };
 }
 
-/* Crea la sesión en curso a partir de una rutina ('L' = sesión libre) */
-export function newDraft(code, workouts) {
-  const ex = code === 'L' ? [] : ROUTINES[code].ex.map(([n, sets, reps]) => makeExercise(n, reps, sets, workouts));
+/* Datos de una rutina: del plan (A-E), propia (id) o libre ('L') */
+export function routineOf(code, customRoutines = []) {
+  if (code === 'L') return { n: 'Sesión libre', ex: [], own: false };
+  if (ROUTINES[code]) return { n: ROUTINES[code].n, ex: ROUTINES[code].ex, own: false };
+  const r = customRoutines.find((x) => x.id === code);
+  return r ? { n: r.n, ex: r.ex, own: true } : { n: 'Rutina borrada', ex: [], own: true };
+}
+
+/* Crea la sesión en curso a partir de una rutina */
+export function newDraft(code, workouts, customRoutines = []) {
+  const ex = routineOf(code, customRoutines).ex.map(([n, sets, reps]) => makeExercise(n, reps, Number(sets) || 3, workouts));
   return { d: today(), rut: code, start: Date.now(), ex, nota: '' };
 }

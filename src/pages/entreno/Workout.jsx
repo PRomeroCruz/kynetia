@@ -1,24 +1,26 @@
 import { useState } from 'react';
 import RestTimer from '../../components/RestTimer.jsx';
 import Elapsed from '../../components/Elapsed.jsx';
-import { makeExercise } from '../../lib/workout.js';
+import { makeExercise, routineOf } from '../../lib/workout.js';
+import ExerciseFigure from '../../components/ExerciseFigure.jsx';
+import { useGuide } from '../../components/Guide.jsx';
 import { useStore } from '../../store/StoreContext.jsx';
 import { ROUTINES } from '../../data/plan.js';
-import { EXERCISES } from '../../data/exercises.js';
 import { formatShort } from '../../lib/dates.js';
-import { bestExercise, e1rm, exInfo, lastExercise, nf, repRange, toNum } from '../../lib/training.js';
+import { allExerciseNames, bestExercise, e1rm, exInfo, lastExercise, nf, repRange, toNum } from '../../lib/training.js';
 
 const UNIT_LABEL = { kg: 'reps', reps: 'reps', s: 'seg', m: 'metros' };
 
 export default function Workout({ draft, setDraft }) {
   const { state, addItem, notify } = useStore();
+  const { open } = useGuide();
   const [rest, setRest] = useState(null);
   const [newEx, setNewEx] = useState('');
   const [confirmDiscard, setConfirmDiscard] = useState(false);
 
   const total = draft.ex.reduce((a, x) => a + x.sets.length, 0);
   const done = draft.ex.reduce((a, x) => a + x.sets.filter((s) => s.ok).length, 0);
-  const title = draft.rut === 'L' ? 'Sesión libre' : ROUTINES[draft.rut].n;
+  const title = routineOf(draft.rut, state.customRoutines).n;
 
   /* Actualiza la sesión de forma inmutable */
   const edit = (fn) =>
@@ -75,7 +77,7 @@ export default function Workout({ draft, setDraft }) {
     e.preventDefault();
     const n = newEx.trim();
     if (!n) return;
-    if (!EXERCISES[n]) {
+    if (!allExerciseNames().includes(n)) {
       notify('Elige un ejercicio de la lista');
       return;
     }
@@ -88,7 +90,7 @@ export default function Workout({ draft, setDraft }) {
       <section className="card workout-head">
         <div className="row between">
           <div>
-            <p className="eyebrow">{draft.rut === 'L' ? 'Sesión libre' : `Rutina ${draft.rut}`}</p>
+            <p className="eyebrow">{draft.rut === 'L' ? 'Sesión libre' : ROUTINES[draft.rut] ? `Rutina ${draft.rut}` : 'Rutina propia'}</p>
             <h2>{title}</h2>
           </div>
           <div className="workout-stat">
@@ -113,7 +115,10 @@ export default function Workout({ draft, setDraft }) {
         const range = repRange(x.reps);
         return (
           <section key={`${x.n}-${i}`} className="card exercise">
-            <div className="row between">
+            <div className="ex-head">
+              <button type="button" className="ex-thumb" onClick={() => open(x.n)} aria-label={`Ver técnica de ${x.n}`}>
+                <ExerciseFigure name={x.n} />
+              </button>
               <div className="grow">
                 <h3>{x.n}</h3>
                 <small className="mute">
@@ -126,6 +131,9 @@ export default function Workout({ draft, setDraft }) {
                   </small>
                 )}
               </div>
+              <button type="button" className="btn small-btn ghost" onClick={() => open(x.n)}>
+                Técnica
+              </button>
             </div>
 
             <div className="sets">
@@ -198,7 +206,7 @@ export default function Workout({ draft, setDraft }) {
           <button className="btn">Añadir</button>
         </form>
         <datalist id="exercise-list">
-          {Object.keys(EXERCISES).map((n) => (
+          {allExerciseNames().map((n) => (
             <option key={n} value={n} />
           ))}
         </datalist>

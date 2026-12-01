@@ -1,9 +1,11 @@
 import { DELOAD, PHASES, ROUTINES } from '../data/plan.js';
+import { useGuide } from '../components/Guide.jsx';
 import { dayPlan, phaseOf } from '../lib/plan.js';
 import { DAY_NAMES, addDays, formatShort, today, weekOf, weekStart } from '../lib/dates.js';
 
 export default function Plan() {
   const current = weekOf(today());
+  const { open } = useGuide();
 
   return (
     <div className="page">
@@ -63,7 +65,9 @@ export default function Plan() {
               <ul>
                 {r.ex.map(([name, sets, reps]) => (
                   <li key={name}>
-                    <span>{name}</span>
+                    <button type="button" className="link-text" onClick={() => open(name)}>
+                      {name}
+                    </button>
                     <span className="num">
                       {sets} × {reps}
                     </span>

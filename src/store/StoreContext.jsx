@@ -1,4 +1,5 @@
 import { uid } from '../lib/id.js';
+import { registerCustomExercises } from '../lib/training.js';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 
 /* =========================================================
@@ -28,7 +29,9 @@ export const INITIAL_STATE = {
   food: {}, // comidas por día
   habits: {}, // agua, sueño, pasos y creatina por día
   hyroxTests: [], // tiempos por estación
-  hyroxSims: [] // simulaciones completas
+  hyroxSims: [], // simulaciones completas
+  customExercises: [], // ejercicios creados por el usuario
+  customRoutines: [] // rutinas creadas por el usuario
 };
 
 function load() {
@@ -59,6 +62,9 @@ const StoreContext = createContext(null);
 export function StoreProvider({ children }) {
   const [state, setState] = useState(load);
   const [toast, setToast] = useState(null);
+
+  // Los ejercicios propios se registran antes de pintar para que exInfo() los conozca
+  registerCustomExercises(state.customExercises);
   const toastTimer = useRef();
 
   // Guarda en localStorage cada vez que cambia el estado (agrupando cambios rápidos)
@@ -110,6 +116,10 @@ export function StoreProvider({ children }) {
     setState((s) => ({ ...s, [list]: s[list].filter((x) => x.id !== id) }));
   }, []);
 
+  const updateItem = useCallback((list, id, patch) => {
+    setState((s) => ({ ...s, [list]: s[list].map((x) => (x.id === id ? { ...x, ...patch } : x)) }));
+  }, []);
+
   const importData = useCallback((data) => {
     setState(merge(INITIAL_STATE, data));
   }, []);
@@ -117,8 +127,8 @@ export function StoreProvider({ children }) {
   const resetData = useCallback(() => setState(INITIAL_STATE), []);
 
   const value = useMemo(
-    () => ({ state, setState, updateSettings, setHabit, setWeight, addItem, removeItem, importData, resetData, notify }),
-    [state, updateSettings, setHabit, setWeight, addItem, removeItem, importData, resetData, notify]
+    () => ({ state, setState, updateSettings, setHabit, setWeight, addItem, removeItem, updateItem, importData, resetData, notify }),
+    [state, updateSettings, setHabit, setWeight, addItem, removeItem, updateItem, importData, resetData, notify]
   );
 
   return (

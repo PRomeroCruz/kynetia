@@ -4,6 +4,7 @@ import Perfil from './pages/Perfil.jsx';
 import Hoy from './pages/Hoy.jsx';
 import Plan from './pages/Plan.jsx';
 import Entreno from './pages/Entreno.jsx';
+import Ejercicios from './pages/Ejercicios.jsx';
 import Proximamente from './pages/Proximamente.jsx';
 import { SECTIONS } from './data/sections.js';
 import { useHashRoute } from './hooks/useHashRoute.js';
@@ -15,6 +16,7 @@ const PAGES = {
   inicio: <Inicio />,
   hoy: <Hoy />,
   entreno: <Entreno />,
+  ejercicios: <Ejercicios />,
   plan: <Plan />,
   perfil: <Perfil />
 };

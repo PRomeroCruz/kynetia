@@ -25,7 +25,7 @@ Se abre en `http://localhost:5173`.
 | 2 | Datos y guardado (Context + localStorage), Perfil, foto y copias de seguridad | ✅ |
 | 3 | Plan de 20 semanas, Hoy (misión del día, hábitos, estado) y racha | ✅ |
 | 4 | Entreno: registro de series, cronómetro, descanso, progresión, carrera, tests Hyrox e historial | ✅ |
-| 5 | Ejercicios: biblioteca con figuras animadas y guías, rutinas y ejercicios propios | ⏳ |
+| 5 | Ejercicios: biblioteca con figuras animadas y guías, rutinas y ejercicios propios | ✅ |
 | 6 | Comida: mis comidas, platos de casa, cenas con receta y buscador | ⏳ |
 | 7 | Metabolismo: gasto, mantenimiento, objetivos de calorías y metabolismo real | ⏳ |
 | 8 | Progreso: gráficas, objetivos, calendario, resumen semanal y logros | ⏳ |
@@ -41,12 +41,12 @@ public/                 Logo, iconos e imagen para redes
 src/
   main.jsx              Punto de entrada
   App.jsx               Elige qué página se muestra según la URL
-  components/           Header, Logo, Icon, Avatar, Ring, RestTimer, Elapsed
+  components/           Header, Logo, Icon, Avatar, Ring, RestTimer, Elapsed, ExerciseFigure, Guide
   pages/                Inicio, Hoy, Entreno (gimnasio, carrera, Hyrox), Plan, Perfil…
   store/StoreContext.jsx Estado global y guardado en localStorage
   hooks/useHashRoute.js Navegación por #secciones
   data/                 Secciones, frases, plan, ejercicios y estaciones Hyrox
-  lib/                  Fechas, imágenes, plan, misión, racha, entrenos y progresión
+  lib/                  Fechas, imágenes, plan, misión, racha, entrenos, progresión y figuras animadas
   styles/global.css     Tema y estilos
 ```
 

@@ -40,10 +40,25 @@ export const pace = (km, min) => {
 /* ---------- Ejercicios ---------- */
 const DEFAULT_INFO = ['curl', null, [], 90, 2.5, 'kg', [], [], []];
 
-/** Datos de un ejercicio: { rest, inc, unit, muscles, … } */
+/* Ejercicios creados por el usuario. El store los registra aquí cada vez que cambian,
+   para que exInfo() funcione igual con los de la biblioteca y con los propios. */
+let customExercises = [];
+export const registerCustomExercises = (list) => {
+  customExercises = list || [];
+};
+
+export const allExerciseNames = () => [...Object.keys(EXERCISES), ...customExercises.map((c) => c.n)];
+
+export const isCustom = (name) => !EXERCISES[name] && customExercises.some((c) => c.n === name);
+
+/** Datos de un ejercicio: { rest, inc, unit, muscles, steps, keys, errors, custom } */
 export function exInfo(name) {
+  const c = !EXERCISES[name] && customExercises.find((x) => x.n === name);
+  if (c) {
+    return { pattern: null, equip: null, muscles: c.m || [], rest: c.rest || 90, inc: 2.5, unit: c.u || 'kg', steps: c.steps || [], keys: [], errors: [], custom: true };
+  }
   const e = EXERCISES[name] || DEFAULT_INFO;
-  return { pattern: e[0], equip: e[1], muscles: e[2], rest: e[3], inc: e[4], unit: e[5], steps: e[6], keys: e[7], errors: e[8] };
+  return { pattern: e[0], equip: e[1], muscles: e[2], rest: e[3], inc: e[4], unit: e[5], steps: e[6], keys: e[7], errors: e[8], custom: false };
 }
 
 /* 1RM estimado con la fórmula de Epley (máximo 12 repeticiones) */

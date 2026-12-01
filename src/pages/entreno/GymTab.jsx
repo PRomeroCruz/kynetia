@@ -6,7 +6,7 @@ import { ROUTINES } from '../../data/plan.js';
 import { dayPlan } from '../../lib/plan.js';
 import { dowOf, formatShort, today, weekOf } from '../../lib/dates.js';
 import { exInfo, nf, sessionSets, sessionVolume } from '../../lib/training.js';
-import { newDraft } from '../../lib/workout.js';
+import { newDraft, routineOf } from '../../lib/workout.js';
 
 export default function GymTab() {
   const { state, removeItem } = useStore();
@@ -20,7 +20,7 @@ export default function GymTab() {
       return;
     }
     setConfirmSwitch(null);
-    if (!draft || draft.rut !== code) setDraft(newDraft(code, state.workouts));
+    if (!draft || draft.rut !== code) setDraft(newDraft(code, state.workouts, state.customRoutines));
   }
 
   return (
@@ -29,15 +29,17 @@ export default function GymTab() {
         <Workout draft={draft} setDraft={setDraft} />
       ) : (
         <div className="routine-pick">
-          {[...Object.keys(ROUTINES), 'L'].map((code) => {
+          {[...Object.keys(ROUTINES), ...state.customRoutines.map((r) => r.id), 'L'].map((code) => {
             const isToday = plan.gym === code;
             return (
               <button key={code} type="button" className={`pick ${isToday ? 'today' : ''}`} onClick={() => start(code)}>
-                <span className="code">{code === 'L' ? '+' : code}</span>
+                <span className="code">{code === 'L' ? '+' : ROUTINES[code] ? code : '★'}</span>
                 <span className="grow">
-                  <b>{code === 'L' ? 'Sesión libre' : ROUTINES[code].n}</b>
+                  <b>{routineOf(code, state.customRoutines).n}</b>
                   <small>
-                    {code === 'L' ? 'Elige tú los ejercicios' : `${ROUTINES[code].ex.length} ejercicios`}
+                    {code === 'L'
+                      ? 'Elige tú los ejercicios'
+                      : `${routineOf(code, state.customRoutines).ex.length} ejercicios${ROUTINES[code] ? '' : ' · propia'}`}
                     {isToday ? ' · toca hoy' : ''}
                   </small>
                 </span>
@@ -49,12 +51,21 @@ export default function GymTab() {
       {confirmSwitch && (
         <p className="note">Tienes una sesión a medias. Pulsa otra vez la rutina para descartarla y empezar otra.</p>
       )}
-      <History workouts={state.workouts} onDelete={(id) => removeItem('workouts', id)} />
+      {!draft && (
+        <a className="pick new-routine" href="#ejercicios" onClick={() => sessionStorage.setItem('kynetia-ex-tab', 'routines')}>
+          <span className="code">+</span>
+          <span className="grow">
+            <b>Crear una rutina</b>
+            <small>Diseña la tuya en Ejercicios → Mis rutinas</small>
+          </span>
+        </a>
+      )}
+      <History workouts={state.workouts} customRoutines={state.customRoutines} onDelete={(id) => removeItem('workouts', id)} />
     </>
   );
 }
 
-function History({ workouts, onDelete }) {
+function History({ workouts, customRoutines, onDelete }) {
   const [open, setOpen] = useState(null);
   const [confirm, setConfirm] = useState(null);
   const list = [...workouts].sort((a, b) => (a.d < b.d ? 1 : a.d > b.d ? -1 : (b.ts || 0) - (a.ts || 0))).slice(0, 30);
@@ -69,7 +80,7 @@ function History({ workouts, onDelete }) {
             <div className="row between">
               <button type="button" className="link" onClick={() => setOpen(open === w.id ? null : w.id)} aria-expanded={open === w.id}>
                 <b>
-                  {formatShort(w.d)} · {w.rut === 'L' ? 'Sesión libre' : `${w.rut} ${ROUTINES[w.rut]?.n || ''}`}
+                  {formatShort(w.d)} · {ROUTINES[w.rut] ? `${w.rut} ` : ''}{routineOf(w.rut, customRoutines).n}
                 </b>
                 <small className="mute">
                   {sessionSets(w)} series · {Math.round(sessionVolume(w)).toLocaleString('es-ES')} kg

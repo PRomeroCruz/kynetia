@@ -1150,6 +1150,9 @@ input:focus {
 .tabs button {
   flex: 1;
   min-height: 42px;
+  padding: 0 6px;
+  white-space: nowrap;
+  font-size: 14px;
   border: 0;
   border-radius: 10px;
   background: transparent;
@@ -1569,5 +1572,376 @@ a.btn {
   }
   .workout-head {
     top: 66px;
+  }
+}
+
+/* =========================================================
+   Fase 5: Ejercicios, figuras y guías
+   ========================================================= */
+:root {
+  --fig: #f4f4f6;
+  --eq: #3a3a46;
+  --eq2: #8a8a98;
+}
+
+.figure {
+  background: var(--card-2);
+  border-radius: 12px;
+  overflow: hidden;
+  aspect-ratio: 240 / 216;
+}
+
+.figure svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.figure.custom {
+  opacity: 0.6;
+}
+
+.figure-lg {
+  border-radius: 16px;
+  margin-bottom: 8px;
+}
+
+.center {
+  justify-content: center;
+}
+
+.accent {
+  color: var(--g1);
+}
+
+.chips {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 10px 0 2px;
+  scrollbar-width: thin;
+}
+
+.chips button {
+  flex: none;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 99px;
+  border: 1px solid var(--line);
+  background: var(--card-2);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.chips button.on {
+  background: var(--grad);
+  color: #0b0b0f;
+  border-color: transparent;
+}
+
+.library {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+}
+
+.ex-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  padding: 10px;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  transition: border-color 0.15s, transform 0.1s;
+}
+
+.ex-card:hover {
+  border-color: var(--mute);
+}
+
+.ex-card:active {
+  transform: scale(0.98);
+}
+
+.ex-card .figure {
+  width: 92px;
+  flex: none;
+}
+
+.ex-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ex-text b {
+  font-size: 15px;
+  line-height: 1.25;
+}
+
+.ex-text small {
+  font-size: 12px;
+}
+
+/* Cabecera de cada ejercicio en la sesión */
+.ex-head {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.ex-thumb {
+  width: 84px;
+  flex: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  border-radius: 12px;
+}
+
+/* Ventana de la guía */
+.sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: rgb(0 0 0 / 0.6);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  animation: fade 0.2s ease;
+}
+
+.sheet-in {
+  width: min(880px, 100%);
+  max-height: 92vh;
+  overflow: auto;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 20px 20px 0 0;
+  padding: 18px 18px calc(24px + env(safe-area-inset-bottom));
+  animation: up 0.25s ease;
+}
+
+@media (min-width: 900px) {
+  .sheet {
+    align-items: center;
+  }
+  .sheet-in {
+    border-radius: 20px;
+  }
+}
+
+.sheet-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.sheet-head h2 {
+  font-size: 24px;
+}
+
+.sheet-grid {
+  display: grid;
+  gap: 18px;
+}
+
+@media (min-width: 720px) {
+  .sheet-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  }
+}
+
+.sheet-grid h3 {
+  font-size: 16px;
+  margin: 4px 0 6px;
+}
+
+.steps {
+  padding-left: 22px;
+  margin: 0 0 14px;
+}
+
+.steps li {
+  margin: 6px 0;
+}
+
+.ticks,
+.crosses {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 14px;
+}
+
+.ticks li,
+.crosses li {
+  position: relative;
+  padding-left: 26px;
+  margin: 6px 0;
+}
+
+.ticks li::before {
+  content: '';
+  position: absolute;
+  left: 4px;
+  top: 6px;
+  width: 10px;
+  height: 6px;
+  border-left: 3px solid #34d399;
+  border-bottom: 3px solid #34d399;
+  transform: rotate(-45deg);
+}
+
+.crosses li::before,
+.crosses li::after {
+  content: '';
+  position: absolute;
+  left: 4px;
+  top: 11px;
+  width: 14px;
+  height: 3px;
+  background: var(--g3);
+  transform: rotate(45deg);
+}
+
+.crosses li::after {
+  transform: rotate(-45deg);
+}
+
+.sheet-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.sheet-stats small {
+  display: block;
+  color: var(--mute);
+  font-size: 12px;
+}
+
+.sheet-stats b {
+  font: 800 22px var(--font-title);
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes up {
+  from {
+    transform: translateY(30px);
+  }
+}
+
+/* Rutinas propias */
+.own-routines {
+  display: grid;
+  gap: 10px;
+  margin-top: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr));
+}
+
+.own-routine {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 10px;
+  border-radius: 16px;
+  background: var(--card-2);
+  border: 1px solid var(--line);
+}
+
+.own-routine .figure {
+  width: 76px;
+  flex: none;
+  background: var(--bg);
+}
+
+.col-btns {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.editor {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.editor-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  padding: 8px;
+  border-radius: 14px;
+  background: var(--card-2);
+}
+
+.editor-row .figure {
+  width: 56px;
+  flex: none;
+  background: var(--bg);
+}
+
+.mini-field {
+  display: grid;
+  gap: 2px;
+  width: 74px;
+  font-size: 12px;
+  color: var(--mute);
+  font-weight: 600;
+}
+
+.mini-field input {
+  min-height: 36px;
+  padding: 4px 8px;
+  text-align: center;
+}
+
+.new-routine {
+  text-decoration: none;
+  border-style: dashed;
+}
+
+.link-text {
+  all: unset;
+  cursor: pointer;
+}
+
+.link-text:hover {
+  color: var(--g1);
+}
+
+.link-text:focus-visible {
+  outline: 3px solid var(--g1);
+}
+
+@media (max-width: 600px) {
+  .editor-row b {
+    flex-basis: calc(100% - 70px);
+  }
+  .ex-thumb {
+    width: 70px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet,
+  .sheet-in {
+    animation: none;
   }
 }
