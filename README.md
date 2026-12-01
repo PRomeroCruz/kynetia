@@ -1,0 +1,76 @@
+# Kynetia
+
+> Entrena. Registra. Evoluciona.
+
+Kynetia es una aplicación web responsive para planificar, registrar y seguir la actividad deportiva. Es el proyecto final del ciclo de Desarrollo de Aplicaciones Web de Pablo Andrés Romero Cruz.
+
+Está hecha con **React 19 + Vite**. El backend (Node.js + Express + PostgreSQL) llega en la última fase.
+
+## Arrancar en local
+
+Necesitas [Node.js](https://nodejs.org) 20 o superior.
+
+```bash
+npm install
+npm run dev
+```
+
+Se abre en `http://localhost:5173`.
+
+## Hoja de ruta
+
+| Fase | Contenido | Estado |
+|---|---|---|
+| 1 | Base del proyecto: React + Vite, marca, menú responsive, navegación e inicio con la frase del día | ✅ |
+| 2 | Datos y guardado (Context + localStorage), Perfil, foto y copias de seguridad | ⏳ |
+| 3 | Plan de 20 semanas, Hoy (misión del día, hábitos, estado) y racha | ⏳ |
+| 4 | Entreno: registro de series, cronómetro, descanso, progresión, carrera e historial | ⏳ |
+| 5 | Ejercicios: biblioteca con figuras animadas y guías, rutinas y ejercicios propios | ⏳ |
+| 6 | Comida: mis comidas, platos de casa, cenas con receta y buscador | ⏳ |
+| 7 | Metabolismo: gasto, mantenimiento, objetivos de calorías y metabolismo real | ⏳ |
+| 8 | Progreso: gráficas, objetivos, calendario, resumen semanal y logros | ⏳ |
+| 9 | PWA (instalable y sin conexión) y despliegue en Vercel | ⏳ |
+| 10 | Backend: Node.js + Express + PostgreSQL, registro e inicio de sesión, y administración | ⏳ |
+
+## Estructura
+
+```
+index.html
+vite.config.js
+public/                 Logo, iconos e imagen para redes
+src/
+  main.jsx              Punto de entrada
+  App.jsx               Elige qué página se muestra según la URL
+  components/           Header, Logo, Icon
+  pages/                Inicio y páginas en construcción
+  hooks/useHashRoute.js Navegación por #secciones
+  data/                 Secciones del menú y frases
+  lib/dates.js          Utilidades de fechas
+  styles/global.css     Tema y estilos
+```
+
+## Publicar en GitHub (fase 1)
+
+1. Crea en GitHub un repositorio vacío llamado `kynetia`, sin README.
+2. Dentro de la carpeta del proyecto:
+
+```bash
+git init
+git branch -M main
+git add .
+git commit -m "Fase 1: base con React + Vite, marca, menú y frase del día"
+git remote add origin https://github.com/PRomeroCruz/kynetia.git
+git push -u origin main
+```
+
+En las fases siguientes basta con:
+
+```bash
+git add .
+git commit -m "Fase N: ..."
+git push
+```
+
+## Publicar en Vercel
+
+Importa el repositorio en [vercel.com](https://vercel.com) (**Add New → Project**). Detecta Vite solo. Desde ahí, cada `git push` publica la versión nueva.

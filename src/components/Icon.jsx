@@ -1,0 +1,33 @@
+/* Iconos de línea propios (24×24), sin librerías externas. */
+const PATHS = {
+  inicio: <path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z" />,
+  hoy: <><circle cx="12" cy="12" r="9" /><path d="M8 12l3 3 5-6" /></>,
+  entreno: <path d="M3 10v4M6 7v10M18 7v10M21 10v4M6 12h12" />,
+  ejercicios: <><circle cx="12" cy="5" r="2" /><path d="M12 7v7l-4 6M12 14l4 6M7 10h10" /></>,
+  comida: <path d="M7 3v8a2 2 0 0 0 4 0V3M9 11v10M16 3c-2 2-2 7 0 8v10" />,
+  progreso: <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />,
+  metabolismo: <path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1-5 1-8.5z" />,
+  plan: <><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /></>,
+  perfil: <><circle cx="12" cy="8" r="4" /><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" /></>,
+  abajo: <path d="M6 9l6 6 6-6" />,
+  menu: <path d="M4 7h16M4 12h16M4 17h16" />,
+  cerrar: <path d="M6 6l12 12M18 6 6 18" />
+};
+
+export default function Icon({ name, size = 20 }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width={size}
+      height={size}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      {PATHS[name]}
+    </svg>
+  );
+}
