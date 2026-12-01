@@ -1,6 +1,8 @@
 import { dayPlan, routineName } from './plan.js';
 import { ROUTINES } from '../data/plan.js';
 import { addDays, dowOf, today, weekOf } from './dates.js';
+import { dayTotal } from './nutrition.js';
+import { targets } from './metabolism.js';
 
 const WEIGH_DAYS = [0, 2, 4]; // lunes, miércoles y viernes
 
@@ -53,6 +55,12 @@ export function dayItems(state, d) {
     done: (h.sueno ?? 0) >= s.suenoObj
   });
   items.push({ key: 'crea', label: 'Creatina', detail: '3-5 g', done: !!h.crea });
+  const t = targets(state);
+  if (t) {
+    const tot = dayTotal(state, d);
+    items.push({ key: 'prot', label: 'Proteína', detail: `${Math.round(tot.p)} / ${t.p} g`, done: tot.p >= t.p * 0.9 });
+    items.push({ key: 'kcal', label: 'Calorías', detail: `${fmt(Math.round(tot.k))} / ${fmt(t.k)} kcal`, done: tot.k >= t.k * 0.9 && tot.k <= t.k * 1.15 });
+  }
   if (WEIGH_DAYS.includes(dw)) {
     const done = state.body.some((b) => b.d === d && b.peso != null);
     items.push({ key: 'peso', label: 'Pesarte', detail: 'Lunes, miércoles y viernes', done });
@@ -69,6 +77,7 @@ export function dayScore(state, d) {
 export function hasData(state, d) {
   return (
     Object.keys(habitOf(state, d)).length > 0 ||
+    (state.food[d] || []).length > 0 ||
     state.body.some((b) => b.d === d) ||
     state.workouts.some((x) => x.d === d) ||
     state.runs.some((x) => x.d === d)
@@ -79,6 +88,7 @@ export function hasData(state, d) {
 export function streaks(state) {
   const dates = [
     ...Object.keys(state.habits),
+    ...Object.keys(state.food),
     ...state.body.map((b) => b.d),
     ...state.workouts.map((x) => x.d),
     ...state.runs.map((x) => x.d)

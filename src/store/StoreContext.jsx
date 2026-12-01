@@ -20,7 +20,13 @@ export const INITIAL_STATE = {
     // Objetivos diarios
     aguaObj: 12, // vasos de 250 ml
     pasosObj: 8000,
-    suenoObj: 7.5 // horas
+    suenoObj: 7.5, // horas
+    // Metabolismo
+    altura: 184, // cm
+    edad: null,
+    sexo: 'h', // h = hombre, m = mujer
+    grasa: null, // % de grasa (opcional)
+    objetivo: 'volumen' // definir | mantener | volumen
   },
   // Se irán usando en las próximas fases
   body: [], // pesos y medidas
@@ -31,7 +37,9 @@ export const INITIAL_STATE = {
   hyroxTests: [], // tiempos por estación
   hyroxSims: [], // simulaciones completas
   customExercises: [], // ejercicios creados por el usuario
-  customRoutines: [] // rutinas creadas por el usuario
+  customRoutines: [], // rutinas creadas por el usuario
+  customFoods: [], // alimentos creados por el usuario
+  templates: null // comidas guardadas (null = las de por defecto)
 };
 
 function load() {
@@ -120,6 +128,15 @@ export function StoreProvider({ children }) {
     setState((s) => ({ ...s, [list]: s[list].map((x) => (x.id === id ? { ...x, ...patch } : x)) }));
   }, []);
 
+  /* Comida de un día */
+  const addFood = useCallback((d, item) => {
+    setState((s) => ({ ...s, food: { ...s.food, [d]: [...(s.food[d] || []), { id: uid(), ...item }] } }));
+  }, []);
+
+  const removeFood = useCallback((d, id) => {
+    setState((s) => ({ ...s, food: { ...s.food, [d]: (s.food[d] || []).filter((x) => x.id !== id) } }));
+  }, []);
+
   const importData = useCallback((data) => {
     setState(merge(INITIAL_STATE, data));
   }, []);
@@ -127,8 +144,8 @@ export function StoreProvider({ children }) {
   const resetData = useCallback(() => setState(INITIAL_STATE), []);
 
   const value = useMemo(
-    () => ({ state, setState, updateSettings, setHabit, setWeight, addItem, removeItem, updateItem, importData, resetData, notify }),
-    [state, updateSettings, setHabit, setWeight, addItem, removeItem, updateItem, importData, resetData, notify]
+    () => ({ state, setState, updateSettings, setHabit, setWeight, addItem, removeItem, updateItem, addFood, removeFood, importData, resetData, notify }),
+    [state, updateSettings, setHabit, setWeight, addItem, removeItem, updateItem, addFood, removeFood, importData, resetData, notify]
   );
 
   return (

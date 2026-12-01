@@ -183,7 +183,7 @@ function MissionAction({ item, d, h, setHabit, setWeight, notify }) {
           </button>
         );
       return (
-        <div className="stepper">
+        <div className="action-pair">
           <a
             className="btn small-btn primary"
             href="#entreno"
@@ -212,6 +212,13 @@ function MissionAction({ item, d, h, setHabit, setWeight, notify }) {
           onPlus={() => setHabit(d, { sueno: Math.min(14, (h.sueno ?? 7) + 0.5) })}
           label="media hora"
         />
+      );
+    case 'prot':
+    case 'kcal':
+      return (
+        <a className="btn small-btn" href="#comida">
+          Comida
+        </a>
       );
     case 'crea':
       return (

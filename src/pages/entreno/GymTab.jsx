@@ -46,19 +46,17 @@ export default function GymTab() {
               </button>
             );
           })}
+          <a className="pick new-routine" href="#ejercicios" onClick={() => sessionStorage.setItem('kynetia-ex-tab', 'routines')}>
+            <span className="code">+</span>
+            <span className="grow">
+              <b>Crear una rutina</b>
+              <small>En Ejercicios → Mis rutinas</small>
+            </span>
+          </a>
         </div>
       )}
       {confirmSwitch && (
         <p className="note">Tienes una sesión a medias. Pulsa otra vez la rutina para descartarla y empezar otra.</p>
-      )}
-      {!draft && (
-        <a className="pick new-routine" href="#ejercicios" onClick={() => sessionStorage.setItem('kynetia-ex-tab', 'routines')}>
-          <span className="code">+</span>
-          <span className="grow">
-            <b>Crear una rutina</b>
-            <small>Diseña la tuya en Ejercicios → Mis rutinas</small>
-          </span>
-        </a>
       )}
       <History workouts={state.workouts} customRoutines={state.customRoutines} onDelete={(id) => removeItem('workouts', id)} />
     </>

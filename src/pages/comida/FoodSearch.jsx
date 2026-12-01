@@ -1,0 +1,122 @@
+import { useState } from 'react';
+import { useStore } from '../../store/StoreContext.jsx';
+import { addDays, today } from '../../lib/dates.js';
+import { allFoods, findFood, portion, recentFoods } from '../../lib/nutrition.js';
+import { toNum } from '../../lib/training.js';
+
+const EMPTY_CUSTOM = { n: '', k: '', p: '', c: '', f: '', g: '100' };
+
+export default function FoodSearch({ meal, onAdd }) {
+  const { state, setState, notify } = useStore();
+  const [query, setQuery] = useState('');
+  const [picked, setPicked] = useState(null);
+  const [grams, setGrams] = useState('');
+  const [custom, setCustom] = useState(EMPTY_CUSTOM);
+
+  const q = query.trim().toLowerCase();
+  const results = q ? allFoods(state).filter((f) => f.n.toLowerCase().includes(q)).slice(0, 8) : [];
+  const recents = recentFoods(state, today(), addDays);
+
+  const pick = (food) => {
+    setPicked(food);
+    setGrams(String(food.g || 100));
+    setQuery('');
+  };
+
+  function addPicked(e) {
+    e.preventDefault();
+    const g = toNum(grams);
+    if (!g || g <= 0) return notify('Pon los gramos');
+    onAdd({ n: picked.n, g, ...portion(picked, g) });
+    setPicked(null);
+  }
+
+  function createFood(e) {
+    e.preventDefault();
+    const n = custom.n.trim();
+    if (!n) return notify('Ponle un nombre');
+    const food = { n, k: toNum(custom.k) || 0, p: toNum(custom.p) || 0, c: toNum(custom.c) || 0, f: toNum(custom.f) || 0, g: toNum(custom.g) || 100 };
+    setState((s) => ({ ...s, customFoods: [food, ...s.customFoods.filter((x) => x.n !== n)] }));
+    setCustom(EMPTY_CUSTOM);
+    pick(food);
+    notify('Alimento creado');
+  }
+
+  return (
+    <>
+      {recents.length > 0 && (
+        <>
+          <div className="chips">
+            {recents.map((x) => (
+              <button
+                key={x.n}
+                type="button"
+                onClick={() => {
+                  const food = findFood(state, x.n);
+                  if (food) onAdd({ n: food.n, g: x.g, ...portion(food, x.g) });
+                }}
+              >
+                {x.n} · {x.g} g
+              </button>
+            ))}
+          </div>
+          <p className="mute small">Recientes: un toque y se añaden con la misma cantidad.</p>
+        </>
+      )}
+
+      <input type="search" placeholder="Busca: pollo, avena, arroz…" aria-label="Buscar alimento" value={query} onChange={(e) => { setQuery(e.target.value); setPicked(null); }} />
+      {results.length > 0 && (
+        <div className="results">
+          {results.map((f) => (
+            <button key={f.n} type="button" onClick={() => pick(f)}>
+              <span>{f.n}</span>
+              <span className="mute small">
+                {f.k} kcal · {f.p} g prot / 100
+              </span>
+            </button>
+          ))}
+        </div>
+      )}
+      {q && !results.length && <p className="mute small">No está. Créalo abajo en «Alimento propio».</p>}
+
+      {picked && (
+        <form className="form form-grid picked" onSubmit={addPicked}>
+          <div className="full">
+            <b>{picked.n}</b>{' '}
+            <span className="mute small">
+              {picked.k} kcal · P {picked.p} · H {picked.c} · G {picked.f} por 100 g
+            </span>
+          </div>
+          <label>
+            Gramos
+            <input inputMode="decimal" value={grams} onChange={(e) => setGrams(e.target.value)} />
+          </label>
+          <button className="btn primary">Añadir a {meal}</button>
+        </form>
+      )}
+
+      <details className="disclosure">
+        <summary>Alimento propio</summary>
+        <form className="form form-grid" onSubmit={createFood}>
+          <label className="full">
+            Nombre
+            <input value={custom.n} onChange={(e) => setCustom({ ...custom, n: e.target.value })} maxLength={60} />
+          </label>
+          {[
+            ['k', 'kcal / 100 g'],
+            ['p', 'Proteína'],
+            ['c', 'Hidratos'],
+            ['f', 'Grasa'],
+            ['g', 'Ración (g)']
+          ].map(([k, label]) => (
+            <label key={k}>
+              {label}
+              <input inputMode="decimal" value={custom[k]} onChange={(e) => setCustom({ ...custom, [k]: e.target.value })} />
+            </label>
+          ))}
+          <button className="btn full">Crear alimento</button>
+        </form>
+      </details>
+    </>
+  );
+}
