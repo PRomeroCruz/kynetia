@@ -1,3 +1,4 @@
+import CountUp from '../components/CountUp.jsx';
 import { useRef, useState } from 'react';
 import Icon from '../components/Icon.jsx';
 import Ring from '../components/Ring.jsx';
@@ -111,7 +112,9 @@ export default function Comida() {
           {t ? (
             <div className="rings">
               <Ring value={total.k / t.k} size={132}>
-                <b className="ring-num">{fmt(total.k)}</b>
+                <b className="ring-num">
+                  <CountUp value={total.k} />
+                </b>
                 <small>de {fmt(t.k)} kcal</small>
               </Ring>
               <Ring value={total.p / t.p} size={132}>

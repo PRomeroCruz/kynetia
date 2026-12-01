@@ -4,7 +4,7 @@ import Icon from './Icon.jsx';
 import Avatar from './Avatar.jsx';
 import { SECTIONS } from '../data/sections.js';
 
-export default function Header({ route }) {
+export default function Header({ route, onSearch }) {
   const [open, setOpen] = useState(false);
 
   // Cierra el menú del móvil al cambiar de sección
@@ -32,6 +32,11 @@ export default function Header({ route }) {
           ))}
         </nav>
 
+        <button type="button" className="search-btn" onClick={onSearch} aria-label="Buscar (Ctrl + K)">
+          <Icon name="lupa" size={18} />
+          <span>Buscar</span>
+          <kbd>Ctrl K</kbd>
+        </button>
         <a className="avatar" href="#perfil" aria-label="Perfil">
           <Avatar size={36} />
         </a>

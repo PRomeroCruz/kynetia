@@ -1,4 +1,4 @@
-import { DELOAD, PHASES, ROUTINES } from '../data/plan.js';
+import { DELOAD, KM_PLAN, PHASES, ROUTINES } from '../data/plan.js';
 import { useGuide } from '../components/Guide.jsx';
 import { dayPlan, phaseOf } from '../lib/plan.js';
 import { DAY_NAMES, addDays, formatShort, today, weekOf, weekStart } from '../lib/dates.js';
@@ -11,17 +11,41 @@ export default function Plan() {
     <div className="page">
       <section className="card">
         <h2>Las 20 semanas</h2>
-        <div className="phases">
-          {PHASES.map((p) => (
-            <div key={p.n} style={{ flex: p.b - p.a + 1 }} className={current >= p.a && current <= p.b ? 'on' : ''}>
-              <b>{p.n}</b>
-              <small>
-                S{p.a}
-                {p.b > p.a ? `-${p.b}` : ''}
-              </small>
-            </div>
-          ))}
+        <div className="plan-track" aria-label={`Semana ${current} de 20`}>
+          {Array.from({ length: 20 }, (_, i) => i + 1).map((w) => {
+            const pi = PHASES.findIndex((p) => w >= p.a && w <= p.b);
+            return (
+              <span
+                key={w}
+                className={`ph${pi} ${w < current ? 'past' : ''} ${w === current ? 'now' : ''} ${DELOAD.includes(w) ? 'deload' : ''}`}
+                title={`Semana ${w} · ${PHASES[pi].n}${DELOAD.includes(w) ? ' · descarga' : ''}`}
+              >
+                {w === current && <i className="you">Estás aquí</i>}
+              </span>
+            );
+          })}
         </div>
+        <div className="phase-list">
+          {PHASES.map((p, i) => {
+            const on = current >= p.a && current <= p.b;
+            return (
+              <div key={p.n} className={on ? 'on' : ''}>
+                <span className={`dot ph${i}`} />
+                <span className="grow">
+                  <b>{p.n}</b>
+                  <small className="mute block">
+                    Semana{p.b > p.a ? `s ${p.a}-${p.b}` : ` ${p.a}`}
+                  </small>
+                </span>
+              </div>
+            );
+          })}
+        </div>
+        {phaseOf(Math.min(20, Math.max(1, current))) && (
+          <p className="phase-tip">
+            <b>{phaseOf(Math.min(20, Math.max(1, current))).n}:</b> {phaseOf(Math.min(20, Math.max(1, current))).tip}
+          </p>
+        )}
 
         {Array.from({ length: 20 }, (_, i) => i + 1).map((w) => (
           <details key={w} className="week-row" open={w === current}>
@@ -32,6 +56,7 @@ export default function Plan() {
               <span className="mute small">
                 {phaseOf(w).n}
                 {DELOAD.includes(w) ? ' · descarga' : ''}
+                {KM_PLAN[w] ? ` · ${KM_PLAN[w]} km` : ''}
                 {w === current ? ' · ahora' : ''}
               </span>
             </summary>

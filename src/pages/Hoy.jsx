@@ -1,3 +1,4 @@
+import CountUp from '../components/CountUp.jsx';
 import { useState } from 'react';
 import Ring from '../components/Ring.jsx';
 import { useStore } from '../store/StoreContext.jsx';
@@ -45,7 +46,9 @@ export default function Hoy() {
         </div>
         <div className="hero-row">
           <div className="countdown">
-            <span className="big-num">{daysLeft}</span>
+            <span className="big-num">
+              <CountUp value={daysLeft} />
+            </span>
             <span>
               <b>días</b>
               <br />

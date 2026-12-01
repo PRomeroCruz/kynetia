@@ -17,6 +17,10 @@ npm run dev
 
 Se abre en `http://localhost:5173`.
 
+## Atajos
+
+- **Ctrl + K** (o ⌘ + K en Mac): buscador rápido para ir a cualquier sección, añadir tu batido o ver la técnica de un ejercicio.
+
 ## Hoja de ruta
 
 | Fase | Contenido | Estado |

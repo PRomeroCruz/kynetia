@@ -1,3 +1,4 @@
+import CountUp from '../components/CountUp.jsx';
 import { useEffect, useState } from 'react';
 import WeightChart from '../components/WeightChart.jsx';
 import { useStore } from '../store/StoreContext.jsx';
@@ -78,7 +79,7 @@ export default function Metabolismo() {
             {t ? (
               <>
                 <p className="mega">
-                  {fmt(t.tdee)} <small>kcal</small>
+                  <CountUp value={t.tdee} /> <small>kcal</small>
                 </p>
                 <p className="mute small">{source[t.source]}</p>
               </>
