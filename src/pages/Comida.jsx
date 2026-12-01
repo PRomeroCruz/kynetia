@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import Icon from '../components/Icon.jsx';
 import Ring from '../components/Ring.jsx';
 import Meter from '../components/Meter.jsx';
 import MyMeals from './comida/MyMeals.jsx';
@@ -11,16 +12,22 @@ import { addDays, formatLong, formatShort, today } from '../lib/dates.js';
 import { currentMeal, dayFood, dayTotal, macroLine, sum, templatesOf } from '../lib/nutrition.js';
 import { targets } from '../lib/metabolism.js';
 import { uid } from '../lib/id.js';
+import { toNum } from '../lib/training.js';
+
+const HOURS = { Desayuno: '7-10 h', 'Media mañana': '11-12 h', Comida: '14-15 h', Merienda: '17-18 h', Cena: '21-22 h', Otros: 'Picoteo y extras' };
+const fmt = (n) => Math.round(n).toLocaleString('es-ES');
 
 const TOOLS = [
-  ['mine', 'Mis comidas'],
-  ['home', 'Plato de casa'],
-  ['dinner', 'Cenas'],
-  ['search', 'Buscar']
+  ['mine', 'Mis comidas', 'estrella'],
+  ['home', 'Plato de casa', 'plato'],
+  ['dinner', 'Cenas', 'luna'],
+  ['search', 'Buscar', 'lupa']
 ];
 
 export default function Comida() {
-  const { state, setState, addFood, removeFood, notify } = useStore();
+  const { state, setState, addFood, removeFood, setWeight, notify } = useStore();
+  const [peso, setPeso] = useState('');
+  const panel = useRef(null);
   const [d, setD] = useState(today());
   const [tool, setTool] = useState('mine');
   const [meal, setMeal] = useState(currentMeal());
@@ -35,6 +42,20 @@ export default function Comida() {
     addFood(d, { ...item, m: meal });
     notify(`Añadido a ${meal}: ${label || item.n}`);
   };
+
+  /* Elige la comida y lleva al panel de añadir (en móvil está debajo) */
+  function addTo(m) {
+    setMeal(m);
+    if (window.matchMedia('(max-width: 979px)').matches) panel.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function saveWeight(e) {
+    e.preventDefault();
+    const n = toNum(peso);
+    if (!n || n < 30 || n > 250) return notify('Pon un peso válido');
+    setWeight(today(), Math.round(n * 10) / 10);
+    notify('Peso guardado: ya tienes tus objetivos');
+  }
 
   function copyPreviousDay() {
     const prev = dayFood(state, addDays(d, -1));
@@ -54,54 +75,145 @@ export default function Comida() {
     notify(`Guardada en Mis comidas: ${name}`);
   }
 
+  const kcalFromMacros = total.p * 4 + total.c * 4 + total.f * 9 || 1;
+  const split = [
+    ['p', 'Proteína', total.p * 4],
+    ['c', 'Hidratos', total.c * 4],
+    ['f', 'Grasa', total.f * 9]
+  ];
+  const isToday = d === today();
+
   return (
     <div className="page">
-      <div className="grid-2">
-        {/* Resumen del día */}
-        <section className="card">
-          <div className="row between">
-            <button type="button" className="btn small-btn" aria-label="Día anterior" onClick={() => setD(addDays(d, -1))}>
-              ‹
-            </button>
-            <h2 className="cap no-margin">{d === today() ? 'Hoy' : formatLong(d)}</h2>
-            <button type="button" className="btn small-btn" aria-label="Día siguiente" onClick={() => setD(addDays(d, 1))}>
-              ›
-            </button>
+      {/* Resumen del día */}
+      <section className="card food-summary">
+        <div className="day-nav">
+          <button type="button" className="icon-btn" aria-label="Día anterior" onClick={() => setD(addDays(d, -1))}>
+            ‹
+          </button>
+          <div className="day-title">
+            <b className="cap">{isToday ? 'Hoy' : formatLong(d)}</b>
+            {!isToday && (
+              <button type="button" className="link-btn" onClick={() => setD(today())}>
+                Volver a hoy
+              </button>
+            )}
           </div>
+          <button type="button" className="icon-btn" aria-label="Día siguiente" onClick={() => setD(addDays(d, 1))}>
+            ›
+          </button>
+          <button type="button" className="btn small-btn copy-btn" onClick={copyPreviousDay}>
+            Copiar el día anterior
+          </button>
+        </div>
+
+        <div className="summary-body">
           {t ? (
-            <>
-              <div className="rings">
-                <Ring value={total.k / t.k} size={128}>
-                  <b className="ring-num">{Math.round(total.k)}</b>
-                  <small>de {t.k} kcal</small>
-                </Ring>
-                <Ring value={total.p / t.p} size={128}>
-                  <b className="ring-num">{Math.round(total.p)}</b>
-                  <small>de {t.p} g prot</small>
-                </Ring>
+            <div className="rings">
+              <Ring value={total.k / t.k} size={132}>
+                <b className="ring-num">{fmt(total.k)}</b>
+                <small>de {fmt(t.k)} kcal</small>
+              </Ring>
+              <Ring value={total.p / t.p} size={132}>
+                <b className="ring-num">{Math.round(total.p)}</b>
+                <small>de {t.p} g prot</small>
+              </Ring>
+            </div>
+          ) : (
+            <form className="weight-first" onSubmit={saveWeight}>
+              <b>Empieza por tu peso</b>
+              <p className="mute small">Con él calculo tus calorías y tu proteína del día.</p>
+              <div className="weigh-form">
+                <input inputMode="decimal" placeholder="kg" aria-label="Tu peso en kg" value={peso} onChange={(e) => setPeso(e.target.value)} />
+                <button className="btn primary">Guardar peso</button>
               </div>
-              <Meter label="Hidratos" value={total.c} target={t.c} />
-              <Meter label="Grasa" value={total.f} target={t.f} />
+            </form>
+          )}
+
+          <div className="summary-side">
+            {t ? (
               <p className="remain">
                 {remaining.k > 0 ? (
                   <>
-                    Te faltan <b>{Math.round(remaining.k)} kcal</b> y <b>{Math.max(0, Math.round(remaining.p))} g</b> de proteína.
+                    Te faltan <b>{fmt(remaining.k)} kcal</b> y <b>{Math.max(0, Math.round(remaining.p))} g</b> de proteína.
                   </>
                 ) : (
-                  <>Objetivo de calorías cumplido{remaining.p > 0 ? `, pero te faltan ${Math.round(remaining.p)} g de proteína` : ''}.</>
+                  <>Calorías cumplidas{remaining.p > 0 ? `, pero te faltan ${Math.round(remaining.p)} g de proteína` : ''}.</>
                 )}
               </p>
-            </>
-          ) : (
-            <p className="note">Apunta tu peso en Hoy o en Metabolismo y te calculo las calorías y la proteína del día.</p>
-          )}
-          <button type="button" className="btn small-btn" onClick={copyPreviousDay}>
-            Copiar el día anterior
-          </button>
+            ) : (
+              <p className="remain">
+                Llevas <b>{fmt(total.k)} kcal</b> y <b>{Math.round(total.p)} g</b> de proteína.
+              </p>
+            )}
+            <Meter label="Hidratos" value={total.c} target={t?.c} />
+            <Meter label="Grasa" value={total.f} target={t?.f} />
+            <div className="macro-split" aria-label="Reparto de calorías por macronutriente">
+              <div className="split-bar">
+                {split.map(([k, , v]) => (
+                  <i key={k} className={`m-${k}`} style={{ flexGrow: total.k ? v : 1 }} />
+                ))}
+              </div>
+              <div className="split-legend">
+                {split.map(([k, l, v]) => (
+                  <span key={k}>
+                    <i className={`m-${k}`} /> {l} {total.k ? Math.round((v / kcalFromMacros) * 100) : 0} %
+                  </span>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div className="food-layout">
+        {/* Diario por comidas */}
+        <section className="card diary">
+          <h2>Diario</h2>
+          {MEALS.map((m) => {
+            const list = items.filter((i) => i.m === m);
+            const s = sum(list);
+            return (
+              <div key={m} className={`meal-slot ${meal === m ? 'active' : ''} ${list.length ? '' : 'empty'}`}>
+                <div className="meal-slot-head">
+                  <div className="grow">
+                    <b>{m}</b>
+                    <small className="mute">{list.length ? `${fmt(s.k)} kcal · ${Math.round(s.p)} g prot` : HOURS[m]}</small>
+                  </div>
+                  {(list.length > 1 || (list.length === 1 && !list[0].src)) && (
+                    <button type="button" className="btn ghost small-btn" onClick={() => saveAsTemplate(m)}>
+                      Guardar
+                    </button>
+                  )}
+                  <button type="button" className="add-chip" onClick={() => addTo(m)} aria-label={`Añadir a ${m}`}>
+                    +
+                  </button>
+                </div>
+                {list.length > 0 && (
+                  <ul className="meal-items">
+                    {list.map((i) => (
+                      <li key={i.id}>
+                        <span className="grow">
+                          {i.n}
+                          <small className="mute block">
+                            {i.g ? `${i.g} g · ` : ''}
+                            {macroLine(i)}
+                          </small>
+                        </span>
+                        <button type="button" className="x-btn" aria-label={`Quitar ${i.n}`} onClick={() => removeFood(d, i.id)}>
+                          <Icon name="cerrar" size={14} />
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            );
+          })}
         </section>
 
         {/* Añadir */}
-        <section className="card">
+        <section className="card add-panel" ref={panel}>
           <div className="row between">
             <h2 className="no-margin">Añadir</h2>
             <label className="meal-pick">
@@ -113,9 +225,10 @@ export default function Comida() {
               </select>
             </label>
           </div>
-          <div className="tabs tabs-sm" role="tablist" aria-label="Formas de añadir">
-            {TOOLS.map(([id, label]) => (
+          <div className="tool-grid" role="tablist" aria-label="Formas de añadir">
+            {TOOLS.map(([id, label, icon]) => (
               <button key={id} role="tab" type="button" aria-selected={tool === id} className={tool === id ? 'on' : ''} onClick={() => setTool(id)}>
+                <Icon name={icon} size={18} />
                 {label}
               </button>
             ))}
@@ -126,43 +239,6 @@ export default function Comida() {
           {tool === 'search' && <FoodSearch d={d} meal={meal} onAdd={add} />}
         </section>
       </div>
-
-      {/* Registro */}
-      <section className="card">
-        <h2>Registro del día</h2>
-        {!items.length && <p className="mute">Nada apuntado este día. Empieza por tu batido en «Mis comidas».</p>}
-        {MEALS.map((m) => {
-          const list = items.filter((i) => i.m === m);
-          if (!list.length) return null;
-          const s = sum(list);
-          return (
-            <div key={m} className="meal-block">
-              <div className="row between">
-                <h3>
-                  {m} <span className="mute small">{Math.round(s.k)} kcal · {Math.round(s.p)} g prot</span>
-                </h3>
-                {(list.length > 1 || !list[0].src) && (
-                  <button type="button" className="btn small-btn ghost" onClick={() => saveAsTemplate(m)}>
-                    Guardar como comida
-                  </button>
-                )}
-              </div>
-              <ul className="history">
-                {list.map((i) => (
-                  <li key={i.id} className="row between">
-                    <span>
-                      {i.n} <span className="mute small">{i.g ? `${i.g} g · ` : ''}{macroLine(i)}</span>
-                    </span>
-                    <button type="button" className="btn small-btn ghost" onClick={() => removeFood(d, i.id)}>
-                      Quitar
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          );
-        })}
-      </section>
     </div>
   );
 }
