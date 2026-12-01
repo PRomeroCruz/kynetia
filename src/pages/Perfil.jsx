@@ -8,6 +8,7 @@ export default function Perfil() {
   const { state, updateSettings, importData, resetData, notify } = useStore();
   const { settings } = state;
   const [form, setForm] = useState({ nombre: settings.nombre, bio: settings.bio });
+  const [goals, setGoals] = useState({ aguaObj: settings.aguaObj, pasosObj: settings.pasosObj, suenoObj: settings.suenoObj });
   const [confirmReset, setConfirmReset] = useState(false);
   const fileRef = useRef(null);
 
@@ -44,6 +45,20 @@ export default function Perfil() {
     }
     updateSettings({ nombre, bio: form.bio.trim().slice(0, 80) });
     notify('Perfil guardado');
+  }
+
+  function onSaveGoals(e) {
+    e.preventDefault();
+    const n = (v) => parseFloat(String(v).replace(',', '.'));
+    const agua = Math.round(n(goals.aguaObj));
+    const pasos = Math.round(n(goals.pasosObj));
+    const sueno = n(goals.suenoObj);
+    if (!(agua >= 1 && agua <= 30 && pasos >= 1000 && pasos <= 50000 && sueno >= 4 && sueno <= 12)) {
+      notify('Revisa los objetivos: algún valor no es válido');
+      return;
+    }
+    updateSettings({ aguaObj: agua, pasosObj: pasos, suenoObj: sueno });
+    notify('Objetivos guardados');
   }
 
   function onExport() {
@@ -139,6 +154,29 @@ export default function Perfil() {
             </label>
             <button className="btn primary" type="submit">
               Guardar
+            </button>
+          </form>
+        </section>
+
+        <section className="card">
+          <h2>Objetivos diarios</h2>
+          <form className="form" onSubmit={onSaveGoals}>
+            <div className="form-3">
+              <label>
+                Vasos de agua
+                <input inputMode="numeric" value={goals.aguaObj} onChange={(e) => setGoals({ ...goals, aguaObj: e.target.value })} />
+              </label>
+              <label>
+                Pasos
+                <input inputMode="numeric" value={goals.pasosObj} onChange={(e) => setGoals({ ...goals, pasosObj: e.target.value })} />
+              </label>
+              <label>
+                Horas de sueño
+                <input inputMode="decimal" value={goals.suenoObj} onChange={(e) => setGoals({ ...goals, suenoObj: e.target.value })} />
+              </label>
+            </div>
+            <button className="btn primary" type="submit">
+              Guardar objetivos
             </button>
           </form>
         </section>

@@ -1,3 +1,4 @@
+import { uid } from '../lib/id.js';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 
 /* =========================================================
@@ -14,7 +15,11 @@ export const INITIAL_STATE = {
   settings: {
     nombre: 'Pablo',
     bio: '',
-    avatar: null // imagen en base64 (JPEG pequeño)
+    avatar: null, // imagen en base64 (JPEG pequeño)
+    // Objetivos diarios
+    aguaObj: 12, // vasos de 250 ml
+    pasosObj: 8000,
+    suenoObj: 7.5 // horas
   },
   // Se irán usando en las próximas fases
   body: [], // pesos y medidas
@@ -76,6 +81,24 @@ export function StoreProvider({ children }) {
     setState((s) => ({ ...s, settings: { ...s.settings, ...patch } }));
   }, []);
 
+  /* Hábitos de un día: agua, sueño, pasos, creatina, estado, entreno hecho… */
+  const setHabit = useCallback((d, patch) => {
+    setState((s) => {
+      const day = { ...(s.habits[d] || {}), ...patch };
+      Object.keys(day).forEach((k) => day[k] == null && delete day[k]);
+      return { ...s, habits: { ...s.habits, [d]: day } };
+    });
+  }, []);
+
+  /* Peso de un día (si ya hay registro ese día, se sustituye) */
+  const setWeight = useCallback((d, peso) => {
+    setState((s) => {
+      const others = s.body.filter((b) => b.d !== d);
+      const prev = s.body.find((b) => b.d === d) || { id: uid(), d };
+      return { ...s, body: [...others, { ...prev, peso }].sort((a, b) => (a.d < b.d ? -1 : 1)) };
+    });
+  }, []);
+
   const importData = useCallback((data) => {
     setState(merge(INITIAL_STATE, data));
   }, []);
@@ -83,8 +106,8 @@ export function StoreProvider({ children }) {
   const resetData = useCallback(() => setState(INITIAL_STATE), []);
 
   const value = useMemo(
-    () => ({ state, setState, updateSettings, importData, resetData, notify }),
-    [state, updateSettings, importData, resetData, notify]
+    () => ({ state, setState, updateSettings, setHabit, setWeight, importData, resetData, notify }),
+    [state, updateSettings, setHabit, setWeight, importData, resetData, notify]
   );
 
   return (

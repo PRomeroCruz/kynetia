@@ -1,11 +1,21 @@
 import Header from './components/Header.jsx';
 import Inicio from './pages/Inicio.jsx';
 import Perfil from './pages/Perfil.jsx';
+import Hoy from './pages/Hoy.jsx';
+import Plan from './pages/Plan.jsx';
 import Proximamente from './pages/Proximamente.jsx';
 import { SECTIONS } from './data/sections.js';
 import { useHashRoute } from './hooks/useHashRoute.js';
 
 const IDS = SECTIONS.map((s) => s.id);
+
+/* Páginas ya construidas. El resto muestra «en construcción». */
+const PAGES = {
+  inicio: <Inicio />,
+  hoy: <Hoy />,
+  plan: <Plan />,
+  perfil: <Perfil />
+};
 
 export default function App() {
   const route = useHashRoute(IDS, 'inicio');
@@ -15,9 +25,7 @@ export default function App() {
     <>
       <Header route={route} />
       <main id="main" className="main">
-        {route === 'inicio' && <Inicio />}
-        {route === 'perfil' && <Perfil />}
-        {!['inicio', 'perfil'].includes(route) && <Proximamente section={section} />}
+        {PAGES[route] ? PAGES[route] : <Proximamente section={section} />}
       </main>
     </>
   );

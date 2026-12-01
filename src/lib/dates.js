@@ -28,3 +28,12 @@ export const formatLong = (s) =>
 
 export const greeting = (hour = new Date().getHours()) =>
   hour < 6 ? 'Buenas noches' : hour < 14 ? 'Buenos días' : hour < 21 ? 'Buenas tardes' : 'Buenas noches';
+
+/* Día de la semana: 0 = lunes … 6 = domingo */
+export const dowOf = (s) => (parseISO(s).getDay() + 6) % 7;
+
+export const weekStart = (w) => addDays(START, (w - 1) * 7);
+
+export const formatShort = (s) => parseISO(s).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' });
+
+export const DAY_NAMES = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];

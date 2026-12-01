@@ -1,0 +1,274 @@
+import { useState } from 'react';
+import Ring from '../components/Ring.jsx';
+import { useStore } from '../store/StoreContext.jsx';
+import { dayPlan, phaseOf } from '../lib/plan.js';
+import { dayItems, dayScore, habitOf, hasData, moodAdvice, streaks } from '../lib/mission.js';
+import { DELOAD } from '../data/plan.js';
+import {
+  DAY_NAMES,
+  HYROX_DATE,
+  addDays,
+  diffDays,
+  dowOf,
+  formatLong,
+  today,
+  weekOf,
+  weekStart
+} from '../lib/dates.js';
+
+const fmt = (n) => Number(n).toLocaleString('es-ES');
+
+export default function Hoy() {
+  const { state, setHabit, setWeight, notify } = useStore();
+  const d = today();
+  const w = weekOf(d);
+  const wk = Math.min(20, Math.max(1, w));
+  const phase = phaseOf(w);
+  const plan = dayPlan(w, dowOf(d));
+  const h = habitOf(state, d);
+  const items = dayItems(state, d);
+  const done = items.filter((i) => i.done).length;
+  const score = items.length ? done / items.length : 0;
+  const streak = streaks(state);
+  const daysLeft = Math.max(0, diffDays(d, HYROX_DATE));
+  const advice = moodAdvice(h);
+
+  return (
+    <div className="page">
+      {/* Cabecera: semana, cuenta atrás y racha */}
+      <section className="card hero">
+        <div className="row between">
+          <span className="pill">
+            {w >= 1 && w <= 20 ? `Semana ${w} de 20 · ${phase?.n}` : w < 1 ? 'Empieza el 30 de noviembre' : 'Plan completado'}
+          </span>
+          {DELOAD.includes(w) && <span className="pill alt">Semana de descarga</span>}
+        </div>
+        <div className="hero-row">
+          <div className="countdown">
+            <span className="big-num">{daysLeft}</span>
+            <span>
+              <b>días</b>
+              <br />
+              para el HYROX Málaga
+            </span>
+          </div>
+          <div className="hero-streak">
+            <span className="stat-num">
+              {streak.current} <small>{streak.current === 1 ? 'día' : 'días'}</small>
+            </span>
+            <small>racha actual · mejor {streak.best}</small>
+          </div>
+        </div>
+        <div className="lanes" aria-label={`Semana ${wk} de 20`}>
+          {Array.from({ length: 20 }, (_, i) => (
+            <i key={i} className={i + 1 < w ? 'done' : i + 1 === w ? 'now' : ''} title={`Semana ${i + 1}`} />
+          ))}
+        </div>
+        {phase && <p className="tip">{phase.tip}</p>}
+      </section>
+
+      <div className="grid-2">
+        {/* Misión del día */}
+        <section className="card">
+          <div className="mission-head">
+            <Ring value={score} size={116}>
+              <b className="ring-num">{Math.round(score * 100)}%</b>
+              <small>
+                {done}/{items.length}
+              </small>
+            </Ring>
+            <div>
+              <h2>Misión de hoy</h2>
+              <p className="mute small cap">{formatLong(d)}</p>
+              <p className="small">
+                {score >= 1
+                  ? 'Misión cumplida. Hoy has hecho todo lo que tocaba.'
+                  : score >= 0.8
+                    ? 'Día ganado: cuenta para la racha. A por el 100 %.'
+                    : 'Llega al 80 % para sumar un día más a la racha.'}
+              </p>
+            </div>
+          </div>
+          {plan.note && plan.note !== 'Descanso' && <p className="note">{plan.note}</p>}
+          <ul className="mission">
+            {items.map((it) => (
+              <li key={it.key} className={it.done ? 'done' : ''}>
+                <span className="check" aria-hidden="true" />
+                <div className="grow">
+                  <b>{it.label}</b>
+                  <small>{it.detail}</small>
+                </div>
+                <MissionAction item={it} d={d} h={h} setHabit={setHabit} setWeight={setWeight} notify={notify} />
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <div className="stack">
+          {/* Cómo estás */}
+          <section className="card">
+            <h2>¿Cómo estás hoy?</h2>
+            <Scale label="Energía" value={h.energia} onChange={(v) => setHabit(d, { energia: v })} />
+            <Scale label="Agujetas" value={h.agujetas} onChange={(v) => setHabit(d, { agujetas: v })} />
+            {advice ? (
+              <p className="note">{advice}</p>
+            ) : (
+              <p className="mute small">Puntúa del 1 al 5 y te digo si hoy toca apretar o bajar.</p>
+            )}
+          </section>
+
+          {/* Agua */}
+          <section className="card">
+            <h2>Agua y sueño</h2>
+            <div className="glasses" style={{ '--n': state.settings.aguaObj }} aria-label={`${h.agua || 0} de ${state.settings.aguaObj} vasos`}>
+              {Array.from({ length: state.settings.aguaObj }, (_, i) => (
+                <i key={i} className={i < (h.agua || 0) ? 'on' : ''} />
+              ))}
+            </div>
+            <div className="row between small">
+              <span>
+                {h.agua || 0} de {state.settings.aguaObj} vasos · {fmt(((h.agua || 0) * 0.25).toFixed(2) * 1)} L
+              </span>
+              <span>
+                Sueño: <b>{h.sueno != null ? `${fmt(h.sueno)} h` : '—'}</b>
+              </span>
+            </div>
+          </section>
+
+          {/* Semana */}
+          <section className="card">
+            <div className="row between">
+              <h2>Semana {wk}</h2>
+              <a className="btn ghost small-btn" href="#plan">
+                Ver plan
+              </a>
+            </div>
+            <div className="week">
+              {DAY_NAMES.map((name, i) => {
+                const dd = addDays(weekStart(wk), i);
+                const p = dayPlan(wk, i);
+                const s = dd <= d && hasData(state, dd) ? dayScore(state, dd) : null;
+                const label = [p.gym, p.run && p.run !== 'Descanso' ? 'Correr' : null].filter(Boolean).join(' + ') || 'Descanso';
+                return (
+                  <div key={name} className={`day ${dd === d ? 'today' : ''}`}>
+                    <b>{name}</b>
+                    <small>{label}</small>
+                    <span className="day-score" style={{ '--p': s == null ? 0 : Math.round(s * 100) }}>
+                      {s == null ? '' : `${Math.round(s * 100)}%`}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* Acción de cada tarea de la misión */
+function MissionAction({ item, d, h, setHabit, setWeight, notify }) {
+  const [value, setValue] = useState('');
+
+  switch (item.key) {
+    case 'gym':
+    case 'run': {
+      const flag = item.key === 'gym' ? 'gymDone' : 'runDone';
+      return (
+        <button type="button" className={`btn small-btn ${h[flag] ? 'ok' : 'primary'}`} onClick={() => setHabit(d, { [flag]: !h[flag] })}>
+          {h[flag] ? 'Hecho' : 'Marcar'}
+        </button>
+      );
+    }
+    case 'agua':
+      return (
+        <Stepper
+          onMinus={() => setHabit(d, { agua: Math.max(0, (h.agua || 0) - 1) })}
+          onPlus={() => setHabit(d, { agua: (h.agua || 0) + 1 })}
+          label="vaso"
+        />
+      );
+    case 'sueno':
+      return (
+        <Stepper
+          onMinus={() => setHabit(d, { sueno: Math.max(0, (h.sueno ?? 7) - 0.5) })}
+          onPlus={() => setHabit(d, { sueno: Math.min(14, (h.sueno ?? 7) + 0.5) })}
+          label="media hora"
+        />
+      );
+    case 'crea':
+      return (
+        <button type="button" className={`btn small-btn ${h.crea ? 'ok' : ''}`} aria-pressed={!!h.crea} onClick={() => setHabit(d, { crea: !h.crea })}>
+          {h.crea ? 'Tomada' : 'Marcar'}
+        </button>
+      );
+    case 'pasos':
+    case 'peso': {
+      const isSteps = item.key === 'pasos';
+      if (!isSteps && item.done) return null;
+      const submit = (e) => {
+        e.preventDefault();
+        const n = parseFloat(String(value).replace(',', '.'));
+        if (isSteps) {
+          if (!Number.isFinite(n) || n < 0 || n > 100000) return notify('Pon un número de pasos válido');
+          setHabit(d, { pasos: Math.round(n) });
+          notify('Pasos guardados');
+        } else {
+          if (!Number.isFinite(n) || n < 30 || n > 250) return notify('Pon un peso válido');
+          setWeight(d, Math.round(n * 10) / 10);
+          notify('Peso guardado');
+        }
+        setValue('');
+      };
+      return (
+        <form className="inline-form" onSubmit={submit}>
+          <input
+            inputMode={isSteps ? 'numeric' : 'decimal'}
+            placeholder={isSteps ? 'Pasos' : 'kg'}
+            aria-label={isSteps ? 'Pasos de hoy' : 'Peso de hoy'}
+            value={value}
+            onChange={(e) => setValue(e.target.value)}
+          />
+          <button className="btn small-btn">OK</button>
+        </form>
+      );
+    }
+    default:
+      return null;
+  }
+}
+
+function Stepper({ onMinus, onPlus, label }) {
+  return (
+    <div className="stepper">
+      <button type="button" className="btn small-btn" onClick={onMinus} aria-label={`Quitar ${label}`}>
+        −
+      </button>
+      <button type="button" className="btn small-btn" onClick={onPlus} aria-label={`Añadir ${label}`}>
+        +
+      </button>
+    </div>
+  );
+}
+
+function Scale({ label, value, onChange }) {
+  return (
+    <div className="scale">
+      <span>{label}</span>
+      <div className="scale-btns">
+        {[1, 2, 3, 4, 5].map((n) => (
+          <button
+            key={n}
+            type="button"
+            className={value === n ? 'on' : ''}
+            aria-pressed={value === n}
+            onClick={() => onChange(value === n ? null : n)}
+          >
+            {n}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
