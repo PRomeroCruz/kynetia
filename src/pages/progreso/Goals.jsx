@@ -98,7 +98,7 @@ export default function Goals() {
                 <li key={goalName(g)}>
                   <span className="grow">
                     <b>{goalName(g)}</b>
-                    <small className="mute block">{GOAL_TYPES[g.type].label}</small>
+                    <small className="mute block">{g.why || GOAL_TYPES[g.type].label}</small>
                   </span>
                   <button type="button" className={`btn small-btn ${added ? 'ok' : ''}`} disabled={added} onClick={() => add([g], horizon)}>
                     {added ? 'Añadido' : '+ Añadir'}
@@ -108,7 +108,7 @@ export default function Goals() {
             })}
           </ul>
           <div className="row between">
-            <small className="mute">Se calculan con tus datos de ahora. Fecha límite: {HORIZONS_LIST.find((h) => h[0] === horizon)[2].toLowerCase()}.</small>
+            <small className="mute">Hechos para ti: tu objetivo, tu prueba, tu plan y tus marcas de ahora. Fecha límite: {HORIZONS_LIST.find((h) => h[0] === horizon)[2].toLowerCase()}.</small>
             <button type="button" className="btn primary small-btn" onClick={() => add(sugg[horizon], horizon)}>
               Añadir todos
             </button>

@@ -26,8 +26,7 @@ export async function resizeAvatar(file, size = 200) {
 export const isSafeImage = (src) => typeof src === 'string' && /^data:image\/(jpeg|png|webp);base64,/.test(src);
 
 export const initials = (name) =>
-  (name || 'K')
-    .trim()
+  ((name || '').replace(/[^\p{L}\s]/gu, ' ').trim() || 'K')
     .split(/\s+/)
     .slice(0, 2)
     .map((w) => w[0])

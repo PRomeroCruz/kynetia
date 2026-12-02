@@ -6107,45 +6107,72 @@ html.theme-anim *::before {
 }
 
 /* Descargar mis datos */
+.download-card > p {
+  max-width: 62ch;
+}
 .download-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-  margin: 12px 0;
+  gap: 12px;
+  margin: 16px 0 14px;
 }
 .download-opt {
-  display: grid;
-  justify-items: start;
-  gap: 4px;
-  padding: 14px;
-  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  min-height: 190px;
+  padding: 20px;
+  border-radius: 18px;
   border: 1px solid var(--line);
-  background: var(--card-2);
+  background: linear-gradient(160deg, rgb(var(--accent-rgb) / 0.07), transparent 55%), var(--card-2);
   color: var(--ink);
   text-align: left;
   text-decoration: none;
   font: inherit;
   cursor: pointer;
-  transition: border-color 0.2s, transform 0.2s var(--ease);
+  transition: border-color 0.2s, transform 0.2s var(--ease), box-shadow 0.2s;
 }
-.download-opt svg {
+.download-ico {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: rgb(var(--accent-rgb) / 0.12);
   color: var(--accent);
+  margin-bottom: 4px;
+}
+.download-opt b {
+  font: 700 20px/1.2 var(--font-title);
 }
 .download-opt small {
-  font-size: 12px;
+  font-size: 14px;
+  line-height: 1.45;
   color: var(--mute);
+}
+.download-go {
+  margin-top: auto;
+  padding-top: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent);
 }
 .download-opt:hover {
   border-color: var(--accent-line);
-  transform: translateY(-2px);
+  transform: translateY(-3px);
+  box-shadow: 0 14px 30px -18px rgb(var(--accent-rgb) / 0.6);
 }
 .file-link {
   cursor: pointer;
-  font-size: 13px;
+  font-size: 14px;
 }
-@media (max-width: 560px) {
+@media (max-width: 760px) {
   .download-grid {
     grid-template-columns: 1fr;
+  }
+  .download-opt {
+    min-height: 0;
   }
 }
 
@@ -6278,5 +6305,83 @@ html.theme-anim *::before {
     flex: none;
     padding: 0 14px;
     scroll-snap-align: start;
+  }
+}
+
+/* Acceso: entrar en la demo */
+.demo-box {
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+  margin-top: 14px;
+  text-align: center;
+}
+.demo-or {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  font-size: 12px;
+  color: var(--mute);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+.demo-or::before,
+.demo-or::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+.demo-btn {
+  width: 100%;
+  justify-content: center;
+}
+.demo-box small {
+  max-width: 40ch;
+  font-size: 12.5px;
+}
+
+/* Objetivos y sugeridos: nunca se queda una tarjeta sola a medio ancho.
+   Rejilla de 6 columnas: 3 por fila (2 de ancho cada una); la fila
+   incompleta se reparte el ancho entero. */
+.goals,
+.sugg-list {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+.goals > li,
+.sugg-list > li {
+  grid-column: span 2;
+}
+.goals > li:last-child:nth-child(3n + 1),
+.sugg-list > li:last-child:nth-child(3n + 1) {
+  grid-column: 1 / -1;
+}
+.goals > li:nth-last-child(2):nth-child(3n + 1),
+.goals > li:last-child:nth-child(3n + 2),
+.sugg-list > li:nth-last-child(2):nth-child(3n + 1),
+.sugg-list > li:last-child:nth-child(3n + 2) {
+  grid-column: span 3;
+}
+@media (max-width: 1000px) {
+  .goals > li,
+  .sugg-list > li,
+  .goals > li:last-child:nth-child(3n + 1),
+  .sugg-list > li:last-child:nth-child(3n + 1),
+  .goals > li:nth-last-child(2):nth-child(3n + 1),
+  .goals > li:last-child:nth-child(3n + 2),
+  .sugg-list > li:nth-last-child(2):nth-child(3n + 1),
+  .sugg-list > li:last-child:nth-child(3n + 2) {
+    grid-column: span 3;
+  }
+  .goals > li:last-child:nth-child(odd),
+  .sugg-list > li:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 640px) {
+  .goals > li,
+  .sugg-list > li {
+    grid-column: 1 / -1 !important;
   }
 }

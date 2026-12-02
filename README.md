@@ -1,202 +1,288 @@
+<div align="center">
+
+<img src="public/kynetia.svg" alt="Kynetia" width="96" />
+
 # Kynetia
 
-> Entrena. Registra. Evoluciona.
+**Entrena. Registra. Evoluciona.**
 
-Kynetia es una aplicación web responsive para planificar, registrar y seguir la actividad deportiva. Es el proyecto final del ciclo de Desarrollo de Aplicaciones Web de Pablo Andrés Romero Cruz.
+Aplicación web para planificar, registrar y seguir tu entrenamiento de gimnasio, carrera, natación e HYROX, tu comida y tu progreso.
 
-Está hecha con **React 19 + Vite**. El backend (Node.js + Express + PostgreSQL) llega en la última fase.
+[![Pruebas](https://github.com/PRomeroCruz/kynetia/actions/workflows/ci.yml/badge.svg)](https://github.com/PRomeroCruz/kynetia/actions/workflows/ci.yml)
+[![Web](https://img.shields.io/badge/web-kynetia.vercel.app-d4a85a)](https://kynetia.vercel.app)
+![React](https://img.shields.io/badge/React-19-61dafb?logo=react&logoColor=white)
+![Node](https://img.shields.io/badge/Node.js-Express-339933?logo=node.js&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Neon-4169e1?logo=postgresql&logoColor=white)
+![PWA](https://img.shields.io/badge/PWA-instalable-5a0fc8)
+
+### [👉 Pruébala en kynetia.vercel.app](https://kynetia.vercel.app)
+
+Pulsa **«Probar con datos de ejemplo»** para entrar en una cuenta con 10 semanas de datos, sin registrarte.
+
+</div>
+
+---
+
+<p align="center">
+  <img src="docs/screenshots/hoy.png" alt="Hoy: misión del día" width="100%" />
+</p>
+
+## Índice
+
+- [Qué es](#qué-es)
+- [Capturas](#capturas)
+- [Funciones](#funciones)
+- [Tecnologías](#tecnologías)
+- [Arquitectura](#arquitectura)
+- [Arrancar en local](#arrancar-en-local)
+- [Variables de entorno](#variables-de-entorno)
+- [Publicar en Vercel](#publicar-en-vercel)
+- [API](#api)
+- [Base de datos](#base-de-datos)
+- [Seguridad](#seguridad)
+- [Pruebas](#pruebas)
+- [Estructura del proyecto](#estructura-del-proyecto)
+- [Hoja de ruta](#hoja-de-ruta)
+- [Autor](#autor)
+
+## Qué es
+
+Kynetia es el **Trabajo de Fin de Grado del ciclo de Desarrollo de Aplicaciones Web** de Pablo Andrés Romero Cruz. Nace de una necesidad real: preparar una prueba (un HYROX, una media maratón…) mientras se entrena en el gimnasio, se corre y se controla la comida, sin tener cuatro apps distintas.
+
+Cada usuario elige su prueba y su fecha, y Kynetia le crea un **plan de 20 semanas** que termina ese día. Cada día le dice qué le toca (la **misión del día**), le deja registrarlo en segundos y le enseña cómo va: gráficas, objetivos, racha, logros y metabolismo real.
+
+Funciona en el móvil como una app (PWA), también **sin conexión** en el gimnasio, y sincroniza los datos con su cuenta.
+
+## Capturas
+
+| Entrar (con cuenta demo) | Entreno |
+|---|---|
+| ![Acceso](docs/screenshots/acceso.png) | ![Entreno](docs/screenshots/entreno.png) |
+| **Comida** | **Progreso y objetivos** |
+| ![Comida](docs/screenshots/comida.png) | ![Progreso](docs/screenshots/progreso.png) |
+| **Plan de 20 semanas** | **Perfil y datos** |
+| ![Plan](docs/screenshots/plan.png) | ![Perfil](docs/screenshots/perfil.png) |
+
+<p align="center"><img src="docs/screenshots/movil.png" alt="Kynetia en el móvil" width="300" /></p>
+
+## Funciones
+
+**Plan y día a día**
+- Plan de 20 semanas hacia **tu prueba** (HYROX, media maratón, 10 km, otra o sin prueba), con fases, semanas de descarga y cuenta atrás.
+- **Plan a medida**: días de gimnasio (3-6), tipo de rutina (torso/pierna, empuje/tirón/pierna, por grupos o cuerpo completo), músculos prioritarios y si corres, haces Hyrox o nadas.
+- **Hoy**: la misión del día (gimnasio, carrera, natación, pasos, agua, sueño, creatina, proteína, calorías y peso), el estado (energía y agujetas), la frase del día y la racha.
+- Días intercambiables y **sesiones más ligeras** automáticas si estás cansado.
+
+**Entreno**
+- Registro de series con cronómetro, descanso con aviso y vibración, sugerencia de peso (progresión) y récords.
+- Carrera, natación, tests de estaciones Hyrox y simulacros completos.
+- Biblioteca de ejercicios con figuras animadas, técnica y errores típicos; rutinas y ejercicios propios.
+
+**Comida y metabolismo**
+- Comidas guardadas, platos caseros, cenas con receta, buscador de alimentos y alimentos propios.
+- Proteína, hidratos y grasa del día con objetivos según tu meta (definir, mantener o volumen).
+- **Metabolismo real**: compara lo que comes con cómo cambia tu peso y corrige tu gasto calculado.
+
+**Progreso**
+- Gráficas de peso, volumen, kilómetros y marcas; calendario de actividad; resumen semanal y logros.
+- **Objetivos** con fecha límite (peso, fuerza, carrera, tiempos, racha, medidas, Hyrox…) y **objetivos sugeridos para cada usuario** según su meta, su prueba, su plan y sus marcas.
+- Medidas corporales en cm.
+
+**Cuenta y datos**
+- Cuenta obligatoria con sincronización entre dispositivos, aviso de conflictos y funcionamiento sin conexión.
+- Recuperación de contraseña por correo, panel de **administración** y **cuenta de demostración**.
+- Exportar a **Excel** (generado en el navegador, sin librerías), **informe mensual en PDF** y copia completa en JSON.
+- **Avisos push** con la app cerrada (Web Push implementado sin librerías).
+- Tema oscuro y claro, buscador rápido (**Ctrl + K**) e instalable como app.
+
+## Tecnologías
+
+| Parte | Tecnología |
+|---|---|
+| Frontend | React 19, Vite, CSS propio (variables y temas), hash routing, carga diferida de páginas |
+| Estado | Context API + `localStorage` (offline first) y sincronización con el servidor |
+| PWA | Manifest, service worker propio (red primero para páginas, caché para recursos) |
+| Backend | Node.js 20+ y Express 4 |
+| Base de datos | PostgreSQL 16 en [Neon](https://neon.tech) (Frankfurt) |
+| Despliegue | [Vercel](https://vercel.com): web estática + API como función + cron diario |
+| Correo | API de [Resend](https://resend.com) (sin SDK) |
+| Pruebas | `node:test` + GitHub Actions |
+
+Sin librerías de UI, de gráficas, de Excel ni de notificaciones: todo está hecho a mano.
+
+## Arquitectura
+
+```mermaid
+flowchart LR
+  subgraph Navegador["Navegador / móvil (PWA)"]
+    UI[React 19] --> Store[StoreContext<br/>localStorage]
+    Store <--> Sync[AccountContext<br/>sincronización]
+    SW[Service worker<br/>sin conexión]
+  end
+  Sync -- "HTTPS + cookie HttpOnly" --> API
+  subgraph Vercel
+    Static[Web estática<br/>dist/]
+    API[API Express<br/>api/index.js]
+    Cron[Cron 18:00 UTC] --> API
+  end
+  API --> DB[(PostgreSQL<br/>Neon)]
+  API --> Mail[Resend<br/>correo]
+  API --> Push[Web Push<br/>avisos]
+```
+
+Los datos se guardan primero en el dispositivo y se suben solos 1,5 s después de cada cambio. El servidor guarda el documento completo (con versión, para detectar conflictos) y además lo copia a **tablas relacionales** (entrenos, series, carreras, pesos y comida) para las estadísticas del panel de administración.
 
 ## Arrancar en local
 
-Necesitas [Node.js](https://nodejs.org) 20 o superior.
+Necesitas [Node.js](https://nodejs.org) 20.6 o superior y una base de datos PostgreSQL (la de Neon es gratis).
 
 ```bash
+git clone https://github.com/PRomeroCruz/kynetia.git
+cd kynetia
 npm install
-npm run dev
+cp .env.example .env        # pega tu DATABASE_URL
+npm run db:setup            # crea las tablas
+npm run dev                 # web y API en http://localhost:5173
 ```
 
-Se abre en `http://localhost:5173`.
+| Comando | Qué hace |
+|---|---|
+| `npm run dev` | Web y API en modo desarrollo |
+| `npm run build` | Versión final en `dist/` |
+| `npm run preview` | Sirve la versión final (para probar la PWA y el modo sin conexión) |
+| `npm run db:setup` | Crea o actualiza las tablas |
+| `npm run push:keys` | Genera las claves VAPID de los avisos |
+| `npm test` | Pruebas automáticas |
 
-## Plan de entrenamiento
+El primer usuario que se registra (o el de `ADMIN_EMAIL`) es el **administrador**.
 
-Por defecto, lunes a sábado (domingo descanso), torso / pierna con prioridad en pecho, hombro, brazos y pierna:
+## Variables de entorno
 
-| Día | Gimnasio | Además |
+| Variable | Obligatoria | Para qué |
 |---|---|---|
-| Lunes | P1 · Pierna cuádriceps | |
-| Martes | T1 · Torso pecho y hombro | Carrera |
-| Miércoles | T2 · Torso brazos y hombro | Natación suave |
-| Jueves | P2 · Pierna glúteo y femoral | |
-| Viernes | T3 · Torso pecho y brazos | Carrera |
-| Sábado | HX · Hyrox estaciones (o rondas) | Carrera larga o rondas |
+| `DATABASE_URL` | Sí | Conexión a PostgreSQL |
+| `ADMIN_EMAIL` | No | Correo que será administrador |
+| `APP_URL` | No | Dirección pública (enlaces de los correos) |
+| `DEMO` | No | `off` quita la cuenta de demostración |
+| `RESEND_API_KEY`, `MAIL_FROM` | No | Correos de recuperación de contraseña |
+| `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | No | Avisos push |
+| `CRON_SECRET` | No | Protege el cron diario de avisos |
+| `RATE_LIMIT` | No | `off` desactiva los límites (solo para pruebas) |
 
-- **Plan a medida** (Plan → Crear mi plan a medida): días de gimnasio, tipo de rutina, músculos prioritarios y si quieres correr, Hyrox o natación. Genera las rutinas y reparte la semana (`src/lib/generator.js`).
-- **Mover días** (Entreno → Gimnasio): toca un día y luego otro para intercambiarlos.
-- **Días de cansancio**: con energía 1-2 o agujetas 4-5 en Hoy, la sesión trae una serie menos por ejercicio.
-- **Natación**: pestaña propia en Entreno, con metros, minutos y ritmo por 100 m.
+`.env` está en `.gitignore`: nunca se sube al repositorio.
 
-## Objetivos
+## Publicar en Vercel
 
-En **Progreso → Objetivos**: peso, marca de fuerza, distancia o tiempo de carrera, sesiones, racha, días llegando a la proteína, test de estación Hyrox, tiempo total de HYROX y medidas corporales, cada uno con fecha límite. El botón **Sugeridos** propone objetivos para ahora, para el HYROX y para después, calculados con tus datos, y se añaden con un toque. En **Hoy** salen los tres más cercanos.
+1. En [vercel.com](https://vercel.com), **Add New → Project** y elige este repositorio. Vercel detecta Vite solo.
+2. En **Settings → Environment Variables**, añade al menos `DATABASE_URL`.
+3. **Deploy**. Desde entonces, cada `git push` publica la versión nueva.
+
+`vercel.json` envía `/api/*` a la función de `api/index.js`, programa el cron de avisos y hace que el service worker se actualice siempre.
+
+### Correo de recuperación (opcional)
+
+1. Crea una cuenta en [resend.com](https://resend.com) y una API key.
+2. Pon `RESEND_API_KEY` en `.env` y en Vercel.
+3. Con el remitente de pruebas (`onboarding@resend.dev`) solo llegan correos a tu propio email. Para enviar a cualquiera, verifica un dominio propio en Resend y cambia `MAIL_FROM`.
+
+Sin correo configurado, el administrador puede generar una **contraseña temporal** desde Admin.
+
+## API
+
+Todas las rutas empiezan por `/api` y responden JSON.
+
+| Método | Ruta | Descripción |
+|---|---|---|
+| GET | `/health` | Estado del servidor |
+| POST | `/auth/register` | Crear cuenta |
+| POST | `/auth/login` | Entrar |
+| POST | `/auth/demo` | Entrar en la cuenta de demostración |
+| POST | `/auth/logout` | Salir |
+| GET / PATCH / DELETE | `/auth/me` | Usuario actual, cambiar nombre, borrar cuenta |
+| POST | `/auth/password` | Cambiar contraseña |
+| POST | `/auth/forgot` · `/auth/reset` | Recuperar contraseña |
+| GET / PUT | `/data` | Descargar o guardar los datos (con control de versión y 409 si hay conflicto) |
+| GET | `/admin/stats` · `/admin/users` | Estadísticas y usuarios (solo admin) |
+| PATCH / DELETE | `/admin/users/:id` | Rol, bloqueo, contraseña temporal o borrar (solo admin) |
+| GET / POST | `/push/key` · `/push/subscribe` · `/push/unsubscribe` · `/push/test` | Avisos push |
+| GET | `/cron/reminders` | Avisos diarios (lo llama Vercel) |
+
+## Base de datos
+
+```mermaid
+erDiagram
+  users ||--o{ sessions : tiene
+  users ||--|| user_data : guarda
+  users ||--o{ workouts : registra
+  workouts ||--o{ workout_sets : contiene
+  users ||--o{ runs : registra
+  users ||--o{ body_weights : registra
+  users ||--o{ daily_nutrition : registra
+  users ||--o{ push_subscriptions : recibe
+  users ||--o{ password_resets : pide
+```
+
+El esquema completo está en [`server/schema.sql`](server/schema.sql).
+
+## Seguridad
+
+- Contraseñas con **scrypt** y sal aleatoria; nunca se guardan en claro.
+- Sesión en una cookie **HttpOnly**, `Secure` (en HTTPS) y `SameSite=Lax`; en la base de datos solo se guarda el hash SHA-256 del token.
+- Bloqueo de 15 minutos tras 5 intentos fallidos y **límite de peticiones por IP** (registro, acceso, recuperación, demo y API en general).
+- Enlaces de recuperación de un solo uso que caducan en 1 hora (se guarda solo su hash).
+- Las peticiones que cambian datos solo se aceptan desde la propia web (comprobación de origen).
+- Cada usuario solo lee y escribe sus datos; el rol de administrador se comprueba en el servidor.
+- Política de privacidad y aviso legal, con consentimiento explícito al registrarse.
 
 ## Pruebas
 
 ```bash
-npm test                                            # cálculos (1RM, metabolismo, plan, objetivos, Excel, cifrado)
-TEST_DATABASE_URL=postgresql://... npm test         # además, la API contra una base de datos de pruebas
+npm test                                         # cálculos: 1RM, metabolismo, plan, generador, objetivos, demo, Excel y cifrado
+TEST_DATABASE_URL=postgresql://... npm test      # además, la API contra una base de datos de pruebas vacía
 ```
 
-Usa una base de datos **vacía de pruebas** (por ejemplo, otra rama en Neon): las pruebas de la API borran los usuarios.
+GitHub Actions ejecuta las pruebas y la compilación en cada `push` (insignia de arriba).
 
-## Exportar
+## Estructura del proyecto
 
-- **Excel**: Perfil → Datos y copia → Descargar Excel. Un `.xlsx` con hojas de gimnasio, carrera, peso, comida y día a día (generado en el navegador, sin librerías).
-- **PDF**: Perfil → Datos y copia → Informe en PDF. Informe mensual listo para imprimir o guardar en PDF.
-
-## Atajos
-
-- **Ctrl + K** (o ⌘ + K en Mac): buscador rápido para ir a cualquier sección, añadir tu batido o ver la técnica de un ejercicio.
+```
+api/index.js            La API como función de Vercel
+server/                 Express: app, autenticación, correo, avisos push, límites y esquema SQL
+  routes/               auth, data, admin y push
+src/
+  main.jsx · App.jsx    Entrada y puerta de acceso (cuenta obligatoria)
+  pages/                Inicio, Hoy, Entreno, Comida, Progreso, Plan, Perfil, Admin, Acceso, Privacidad e Informe
+  components/           Cabecera, gráficas, iconos, buscador Ctrl + K, bienvenida, diálogos…
+  store/                StoreContext (datos) y AccountContext (cuenta y sincronización)
+  lib/                  Fechas, plan, generador, entrenos, comida, metabolismo, progreso, Excel, PWA y push
+  data/                 Plan, ejercicios, alimentos, recetas, frases, Hyrox y cuenta demo
+  styles/global.css     Tema y estilos
+tests/                  Pruebas unitarias y de la API (node:test)
+docs/screenshots/       Capturas del README
+```
 
 ## Hoja de ruta
 
 | Fase | Contenido | Estado |
 |---|---|---|
-| 1 | Base del proyecto: React + Vite, marca, menú responsive, navegación e inicio con la frase del día | ✅ |
-| 2 | Datos y guardado (Context + localStorage), Perfil, foto y copias de seguridad | ✅ |
-| 3 | Plan de 20 semanas, Hoy (misión del día, hábitos, estado) y racha | ✅ |
-| 4 | Entreno: registro de series, cronómetro, descanso, progresión, carrera, tests Hyrox e historial | ✅ |
-| 5 | Ejercicios: biblioteca con figuras animadas y guías, rutinas y ejercicios propios | ✅ |
-| 6 | Comida: mis comidas, platos de casa, cenas con receta, «¿qué ceno hoy?» y buscador | ✅ |
-| 7 | Metabolismo: gasto, mantenimiento, objetivos de calorías y metabolismo real | ✅ |
-| 8 | Progreso: gráficas, objetivos, calendario, resumen semanal y logros | ✅ |
-| 9 | PWA (instalable y sin conexión) y despliegue en Vercel | ✅ |
-| 10 | Backend: Node.js + Express + PostgreSQL, registro e inicio de sesión, y administración | ✅ |
+| 1 | Base: React + Vite, marca, menú responsive y frase del día | ✅ |
+| 2 | Datos y guardado, Perfil, foto y copias de seguridad | ✅ |
+| 3 | Plan de 20 semanas, Hoy (misión del día, hábitos) y racha | ✅ |
+| 4 | Entreno: series, cronómetro, descanso, progresión, carrera e Hyrox | ✅ |
+| 5 | Biblioteca de ejercicios con figuras animadas y rutinas propias | ✅ |
+| 6 | Comida: comidas guardadas, platos de casa, cenas y buscador | ✅ |
+| 7 | Metabolismo estimado y real | ✅ |
+| 8 | Progreso: gráficas, objetivos, calendario y logros | ✅ |
+| 9 | PWA instalable y sin conexión, despliegue en Vercel | ✅ |
+| 10 | Backend: Express + PostgreSQL, cuentas, sincronización y administración | ✅ |
+| 11 | Plan para cualquier prueba, avisos push, recuperar contraseña, privacidad, límites, pruebas y cuenta demo | ✅ |
 
-## Estructura
+Los cambios de cada versión están en el [CHANGELOG](CHANGELOG.md).
 
-```
-index.html
-vite.config.js
-public/                 Logo, iconos e imagen para redes
-src/
-  main.jsx              Punto de entrada
-  App.jsx               Elige qué página se muestra según la URL
-  components/           Header, Logo, Icon, Avatar, Ring, Meter, WeightChart, BarChart, LineChart, Heatmap, PageHeader, Footer, RestTimer, Elapsed, ExerciseFigure, Guide
-  pages/                Inicio, Hoy, Entreno (con Ejercicios), Comida, Progreso (con Metabolismo), Plan, Perfil, Admin y Privacidad
-  store/StoreContext.jsx Estado global y guardado en localStorage
-  hooks/useHashRoute.js Navegación por #secciones
-  data/                 Secciones, frases, plan, ejercicios, Hyrox, alimentos y recetas
-  lib/                  Fechas, imágenes, plan, misión, racha, entrenos, progresión y figuras animadas
-  styles/global.css     Tema y estilos
-```
+## Autor
 
-## Publicar en GitHub (fase 1)
+**Pablo Andrés Romero Cruz** · Técnico Superior en Desarrollo de Aplicaciones Web
 
-1. Crea en GitHub un repositorio vacío llamado `kynetia`, sin README.
-2. Dentro de la carpeta del proyecto:
+[GitHub](https://github.com/PRomeroCruz) · [LinkedIn](https://www.linkedin.com/in/pablo-romero-cruz-708b95419) · parocruz18@gmail.com
 
-```bash
-git init
-git branch -M main
-git add .
-git commit -m "Fase 1: base con React + Vite, marca, menú y frase del día"
-git remote add origin https://github.com/PRomeroCruz/kynetia.git
-git push -u origin main
-```
-
-En las fases siguientes basta con:
-
-```bash
-git add .
-git commit -m "Fase N: ..."
-git push
-```
-
-## Servidor, cuentas y base de datos (fase 10)
-
-La API está hecha con **Node.js + Express** y guarda los datos en **PostgreSQL**:
-
-- `server/app.js`: la API (`/api/auth`, `/api/data`, `/api/admin`).
-- `server/schema.sql`: las tablas (usuarios, sesiones, datos sincronizados, entrenos, series, carreras, pesos y comida por día).
-- `api/index.js`: la misma API como función de Vercel.
-
-Con `npm run dev` arrancan a la vez la web y la API. **Hace falta una cuenta para usar Kynetia**, así que la base de datos tiene que estar configurada (`DATABASE_URL`).
-
-### 1. Crear la base de datos (gratis, en Neon)
-
-1. Entra en [neon.tech](https://neon.tech) con tu cuenta de GitHub y crea un proyecto llamado `kynetia` (región Europa).
-2. Copia la **connection string** (empieza por `postgresql://`).
-
-### 2. Configurarla en tu ordenador
-
-```bash
-npm install                 # instala express y pg
-cp .env.example .env        # en Windows: copy .env.example .env
-```
-
-Abre `.env` y pega la dirección en `DATABASE_URL`. Después:
-
-```bash
-npm run db:setup            # crea las tablas
-npm run dev
-```
-
-Entra en **Cuenta → Crear cuenta**. El primer usuario que se registra es el **administrador** (o el correo que pongas en `ADMIN_EMAIL`) y ve la sección **Admin** en el menú.
-
-### 3. Configurarla en Vercel
-
-En tu proyecto de Vercel: **Settings → Environment Variables**, añade `DATABASE_URL` (y si quieres `ADMIN_EMAIL`) y vuelve a desplegar (**Deployments → Redeploy**).
-
-### 4. Avisos con la app cerrada (opcional)
-
-```bash
-npm run push:keys
-```
-
-Copia las dos líneas que salen (`VAPID_PUBLIC_KEY` y `VAPID_PRIVATE_KEY`) en tu `.env` y en Vercel. Añade también en Vercel `CRON_SECRET` con una contraseña larga inventada. Cada tarde (hacia las 19-20 h) Vercel ejecuta `/api/cron/reminders` y manda a cada usuario un resumen de lo que le queda por hacer. Se activan en **Perfil → Ajustes → Avisos** con la sesión iniciada y la versión publicada.
-
-Las notificaciones están hechas sin librerías: cifrado RFC 8291 (aes128gcm) y firma VAPID (RFC 8292) con el módulo `crypto` de Node.
-
-### 5. Recuperar la contraseña (opcional)
-
-1. Crea una cuenta gratis en [resend.com](https://resend.com) y una **API key**.
-2. Ponla en `.env` y en Vercel como `RESEND_API_KEY`, y `APP_URL` con la dirección de tu web.
-3. Con el remitente de pruebas (`onboarding@resend.dev`) Resend solo entrega correos a tu propio email. Para enviar a cualquiera, verifica un dominio propio en Resend y cambia `MAIL_FROM`.
-
-Sin `RESEND_API_KEY`, la pantalla de acceso avisa de que pidas al administrador una **contraseña temporal** (Admin → botón «Contraseña» en el usuario).
-
-### Seguridad
-
-- Contraseñas con **scrypt** y sal aleatoria; nunca se guardan en claro.
-- Sesión en una cookie **HttpOnly** y `SameSite=Lax`; en la base de datos solo se guarda el hash del token.
-- Bloqueo de 15 minutos tras 5 intentos fallidos y límite de peticiones por IP (registro, acceso, recuperación y API en general).
-- Enlaces de recuperación de un solo uso que caducan en 1 hora; se guarda solo su hash.
-- Política de privacidad y aviso legal (`#privacidad`), con consentimiento explícito al registrarse.
-- Las peticiones que cambian datos solo se aceptan desde la propia web.
-- Cada usuario solo puede leer y escribir sus datos; el panel de administración comprueba el rol en el servidor.
-
-### Sincronización
-
-Para entrar hace falta cuenta. Los datos se guardan primero en el dispositivo (si ya has entrado, funciona sin conexión) y se suben solos al servidor. Al cerrar sesión se quitan del dispositivo. Si dos dispositivos cambian lo mismo a la vez, la app pregunta qué versión quedarse.
-
-## Probar la versión instalable en tu ordenador
-
-El modo sin conexión y la instalación solo funcionan con la versión final (no con `npm run dev`):
-
-```bash
-npm run build     # crea la carpeta dist
-npm run preview   # la sirve en http://localhost:4173
-```
-
-Abre esa dirección en Chrome y pulsa el icono de instalar de la barra de direcciones.
-
-## Publicar en Vercel
-
-1. Entra en [vercel.com](https://vercel.com) con tu cuenta de GitHub.
-2. **Add New → Project** y elige el repositorio `kynetia`.
-3. Vercel detecta Vite solo: comando `npm run build` y carpeta `dist`. Pulsa **Deploy**.
-4. En un minuto tendrás una dirección tipo `kynetia.vercel.app`. Ábrela en el móvil y pulsa **Instalar** (Android) o **Compartir → Añadir a pantalla de inicio** (iPhone).
-
-Desde entonces, cada `git push` publica la versión nueva sola. El archivo `vercel.json` hace que el service worker (`public/sw.js`) se actualice siempre.
-
-> Tus datos se guardan en el navegador de cada dispositivo. Para pasarlos del ordenador al móvil, usa **Perfil → Datos y copia → Descargar copia** y **Restaurar copia**. En la fase 10 se guardarán en tu cuenta.
+Distribuido bajo la [licencia MIT](LICENSE).

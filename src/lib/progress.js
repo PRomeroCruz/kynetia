@@ -6,6 +6,7 @@ import { dayScore, hasData, streaks } from './mission.js';
 import { e1rm, exInfo, mmss, sessionVolume } from './training.js';
 import { currentWeight } from './nutrition.js';
 import { KM_PLAN } from '../data/plan.js';
+import { DEFAULT_CONFIG } from './generator.js';
 
 /* =========================================================
    Progreso: semanas, calendario, objetivos y logros
@@ -224,54 +225,130 @@ export function makeGoal(state, g) {
   const start = goalValue(state, g);
   const goal = { ...g, start: start ?? null, created: today(), due: dueDate(g.dueKey || g.due) };
   delete goal.dueKey;
+  delete goal.why;
   return { ...goal, n: goalName(goal) };
 }
 
 export const sameGoal = (a, b) => a.type === b.type && a.target === b.target && (a.ex || '') === (b.ex || '') && (a.st || '') === (b.st || '') && (a.km || 0) === (b.km || 0) && (a.measure || '') === (b.measure || '');
 
-/* Objetivos sugeridos, calculados con tus datos de ahora */
+/* Ejercicio estrella de cada prioridad (el primero que ya hayas registrado, si hay) */
+const PRIO_LIFTS = {
+  pecho: [['Press banca en Smith', 70], ['Press inclinado con mancuernas', 28]],
+  hombro: [['Press de hombros con mancuernas', 24], ['Elevación lateral en máquina', 35]],
+  brazos: [['Curl predicador en máquina', 35], ['Extensión de tríceps en polea', 35]],
+  pierna: [['Sentadilla hack', 120], ['Peso muerto rumano', 100]],
+  espalda: [['Jalón al pecho', 70], ['Remo sentado agarre en V', 70]]
+};
+const OBJ_TEXT = { definir: 'definir', mantener: 'mantener', volumen: 'volumen' };
+
+/* Objetivos sugeridos, según lo que pide cada usuario:
+   su objetivo (definir / mantener / volumen), su prueba, su plan
+   (días, prioridades, si corre o hace Hyrox) y sus marcas de ahora */
 export function suggestedGoals(state) {
-  const w = currentWeight(state) || 80;
+  const s = state.settings || {};
+  const obj = OBJ_TEXT[s.objetivo] ? s.objetivo : 'volumen';
+  const cfg = { ...DEFAULT_CONFIG, ...(state.plan?.config || {}) };
+  const tipo = EVENT.tipo;
+  const hyrox = tipo === 'hyrox' || (tipo === 'ninguna' && cfg.hyrox !== false);
+  const runner = cfg.run !== false || tipo === 'media' || tipo === '10k';
+  const prio = (cfg.prio?.length ? cfg.prio : ['pecho', 'pierna']).filter((p) => PRIO_LIFTS[p]);
+  const w = currentWeight(state);
+  const half = (n) => Math.round(n * 2) / 2;
   const r5 = (n) => Math.round(n / 2.5) * 2.5;
-  const lift = (ex, fallback, pct) => {
-    const h = liftHistory(state, ex);
-    const best = h.length ? Math.max(...h.map((p) => p.v)) : null;
-    return { type: 'ejercicio', ex, target: best ? r5(best * pct) : fallback };
+  const r5i = (n) => Math.max(5, Math.round(n / 5) * 5);
+  const weeksToEvent = Math.max(4, Math.round(diffDays(today(), HYROX_DATE) / 7));
+  const why = {
+    peso: `Por tu objetivo: ${GOALS_LABEL[obj]}`,
+    prio: (p) => `Tu prioridad: ${PRIO_LABEL[p]}`,
+    run: tipo === 'media' ? 'Para tu media maratón' : tipo === '10k' ? 'Para tus 10 km' : 'Porque corres en tu plan',
+    hyrox: 'Para tu HYROX',
+    days: `Con ${cfg.days} días de gimnasio por semana`
   };
-  const arm = [...(state.measures || [])].filter((m) => m.brazo).sort((a, b) => (a.d < b.d ? 1 : -1))[0]?.brazo;
-  // No se sugiere lo que ya has conseguido
-  const pending = (list) => list.filter((g) => !goalProgress(state, g).done);
+
+  // Fuerza: el ejercicio de cada prioridad que ya hayas hecho; si no, el primero
+  const lift = (p, i, pct) => {
+    const options = PRIO_LIFTS[p];
+    const pickEx = options.find(([ex]) => liftHistory(state, ex).length) || options[i % options.length];
+    const [ex, fallback] = pickEx;
+    const h = liftHistory(state, ex);
+    const best = h.length ? Math.max(...h.map((q) => q.v)) : null;
+    return { type: 'ejercicio', ex, target: r5(best ? best * pct : (fallback * pct) / 1.08), why: why.prio(p) };
+  };
+  const lifts = (pct, n) => prio.slice(0, n).map((p, i) => lift(p, i, pct));
+
+  // Peso corporal según el objetivo (definir baja, volumen sube, mantener no toca la báscula)
+  const weight = (ahora, evento, despues) => (w && obj !== 'mantener' ? [ahora, evento, despues].map((d) => ({ type: 'peso', target: half(w + (obj === 'definir' ? -d : d)), why: why.peso })) : [null, null, null]);
+  const [pesoA, pesoE, pesoD] = obj === 'definir' ? weight(2, 4, 6) : weight(1.5, 3, 5);
+
+  // Medidas: cintura si defines o mantienes (si ya te la has medido), brazo si haces volumen
+  const lastMeasure = (k) => [...(state.measures || [])].filter((m) => m[k] != null).sort((a, b) => (a.d < b.d ? 1 : -1))[0]?.[k];
+  const cintura = lastMeasure('cintura');
+  const brazo = lastMeasure('brazo');
+  const measure = (cm) =>
+    obj === 'volumen' || !cintura
+      ? { type: 'medida', measure: 'brazo', target: brazo ? Math.round(brazo + cm) : 38, why: 'Más músculo, medido en cm' }
+      : { type: 'medida', measure: 'cintura', target: Math.round(cintura - cm * 2), why: 'Menos cintura, la mejor señal de que pierdes grasa' };
+
+  // Carrera: la siguiente distancia por encima de la que ya corres
+  const longest = Math.max(0, ...state.runs.map((r) => r.km || 0));
+  const nextKm = [3, 5, 10, 15, 21.1].find((k) => k > longest) || 21.1;
+  const pace5 = goalValue(state, { type: 'tiempo', km: 5 });
+  const run = (g) => (runner ? [{ ...g, why: why.run }] : []);
+  const eventRun =
+    tipo === 'media'
+      ? [{ type: 'carrera', target: 21.1 }, { type: 'tiempo', km: 21.1, target: 2 * 3600 + 10 * 60 }]
+      : tipo === '10k'
+        ? [{ type: 'carrera', target: 10 }, { type: 'tiempo', km: 10, target: pace5 ? Math.round((pace5 * 2.1) / 15) * 15 : 55 * 60 }]
+        : [
+          nextKm < 10 ? { type: 'carrera', target: 10 } : { type: 'tiempo', km: 10, target: pace5 ? Math.round((pace5 * 2.05) / 30) * 30 : 55 * 60 },
+          { type: 'tiempo', km: 5, target: pace5 ? Math.round((pace5 * 0.94) / 15) * 15 : 27 * 60 }
+        ];
+
+  // Hyrox: tu mejor simulacro menos un poco, o una marca de inicio razonable
+  const sims = state.hyroxSims.map((x) => x.sec);
+  const bestSim = sims.length ? Math.min(...sims) : null;
+  const hyroxGoals = hyrox
+    ? [
+        { type: 'estacion', st: 'ski', target: 270, why: why.hyrox },
+        { type: 'estacion', st: 'wb', target: 360, why: why.hyrox },
+        { type: 'hyrox', target: bestSim ? Math.round((bestSim * 0.95) / 60) * 60 : 105 * 60, why: why.hyrox }
+      ]
+    : [];
+
+  const sessions = state.workouts.length;
+  // Se mira con su punto de partida (así sabe si es para bajar, como el peso al definir)
+  const clean = (list) => list.filter(Boolean).filter((g) => !goalProgress(state, { ...g, start: goalValue(state, g) }).done);
   return {
-    ahora: pending([
-      { type: 'peso', target: Math.round((w + 1.5) * 2) / 2 },
-      { type: 'carrera', target: 3 },
-      { type: 'carrera', target: 5 },
-      { type: 'sesiones', target: 25 },
-      { type: 'racha', target: 14 },
-      { type: 'proteina', target: 10 },
-      lift('Press inclinado con mancuernas', 30, 1.08),
-      lift('Elevación lateral en máquina', 40, 1.1)
+    ahora: clean([
+      pesoA,
+      ...lifts(1.08, 2),
+      ...run({ type: 'carrera', target: nextKm }),
+      { type: 'sesiones', target: sessions + r5i(cfg.days * 8 * 0.85), why: why.days },
+      { type: 'racha', target: 14, why: 'La constancia es lo que más cuenta' },
+      { type: 'proteina', target: Math.max(10, goalValue(state, { type: 'proteina' }) + 10), why: obj === 'definir' ? 'Clave para no perder músculo mientras defines' : 'Clave para ganar músculo' },
+      measure(1)
     ]),
-    hyrox: pending([
-      { type: 'peso', target: Math.round((w + 3.5) * 2) / 2 },
-      { type: 'carrera', target: EVENT.tipo === 'media' ? 21.1 : 10 },
-      { type: 'tiempo', km: 5, target: 27 * 60 },
-      ...(EVENT.tipo === 'media' ? [{ type: 'tiempo', km: 21.1, target: 2 * 3600 + 10 * 60 }] : EVENT.tipo === '10k' ? [{ type: 'tiempo', km: 10, target: 55 * 60 }] : [{ type: 'tiempo', km: 1, target: 5 * 60 }]),
-      { type: 'sesiones', target: 100 },
-      ...(EVENT.tipo === 'hyrox' ? [{ type: 'estacion', st: 'ski', target: 270 }, { type: 'hyrox', target: 105 * 60 }] : []),
-      lift('Sentadilla hack', 140, 1.15),
-      lift('Peso muerto', 140, 1.15)
+    hyrox: clean([
+      pesoE,
+      ...lifts(1.15, 3),
+      ...(runner ? eventRun.map((g) => ({ ...g, why: why.run })) : []),
+      ...hyroxGoals.filter((g) => tipo === 'hyrox' || g.type !== 'hyrox'),
+      { type: 'sesiones', target: sessions + r5i(cfg.days * weeksToEvent * 0.85), why: why.days },
+      { type: 'racha', target: 30, why: 'Un mes sin fallar' }
     ]),
-    verano: pending([
-      { type: 'carrera', target: 21.1 },
-      { type: 'tiempo', km: 21.1, target: 2 * 3600 },
-      { type: 'peso', target: Math.round((w + 5) * 2) / 2 },
-      lift('Press banca en Smith', 100, 1.2),
-      { type: 'sesiones', target: 250 },
-      { type: 'medida', measure: 'brazo', target: arm ? Math.round(arm + 2) : 38 }
+    verano: clean([
+      pesoD,
+      ...lifts(1.25, 4),
+      ...run({ type: 'carrera', target: 21.1 }),
+      ...(runner && tipo === 'media' ? [{ type: 'tiempo', km: 21.1, target: 2 * 3600, why: why.run }] : []),
+      { type: 'sesiones', target: sessions + r5i(cfg.days * 30 * 0.85), why: why.days },
+      measure(2)
     ])
   };
 }
+
+const GOALS_LABEL = { definir: 'definir', mantener: 'mantener tu peso', volumen: 'volumen limpio' };
+const PRIO_LABEL = { pecho: 'pecho', hombro: 'hombros', brazos: 'brazos', pierna: 'piernas y glúteo', espalda: 'espalda' };
 
 /* ---------- Logros ---------- */
 export function badges(state) {

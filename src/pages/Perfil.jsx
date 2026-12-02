@@ -476,33 +476,7 @@ export default function Perfil() {
           <div className="grid-2">
             <AccountCard />
 
-            <section className="card download-card">
-              <h2>Descargar mis datos</h2>
-              <p className="mute small">Tus datos ya están guardados en tu cuenta. Aquí puedes llevártelos para guardarlos, enseñarlos o pasarlos a otra app.</p>
-              <div className="download-grid">
-                <button type="button" className="download-opt" onClick={() => { downloadExcel(state); notify('Excel descargado'); }}>
-                  <Icon name="calendario" size={20} />
-                  <b>Excel</b>
-                  <small>Una hoja por tipo de dato</small>
-                </button>
-                <a className="download-opt" href="#informe">
-                  <Icon name="progreso" size={20} />
-                  <b>Informe PDF</b>
-                  <small>Resumen de cada mes</small>
-                </a>
-                <button type="button" className="download-opt" onClick={onExport}>
-                  <Icon name="escudo" size={20} />
-                  <b>Copia completa</b>
-                  <small>{settings.lastBackup ? `Última: ${formatShort(settings.lastBackup)}` : 'Archivo .json'} · {nf(storageSize() / 1024)} KB</small>
-                </button>
-              </div>
-              <label className="link-btn file-link">
-                Restaurar una copia
-                <input type="file" accept="application/json,.json" onChange={onImport} hidden />
-              </label>
-            </section>
-
-            <section className="card install-card span-2">
+            <section className="card install-card">
               <h2>Instalar en el móvil</h2>
               {inst.installed ? (
                 <p className="advice tone-ok">Ya estás usando Kynetia como app instalada.</p>
@@ -524,6 +498,35 @@ export default function Perfil() {
                   Cuando esté publicada (con <code>npm run build</code> o en Vercel), el navegador te dejará instalarla desde aquí o desde su menú: «Instalar aplicación» o «Añadir a pantalla de inicio».
                 </p>
               )}
+            </section>
+
+            <section className="card download-card span-2">
+              <h2>Descargar mis datos</h2>
+              <p className="mute small">Tus datos ya están guardados en tu cuenta. Aquí puedes llevártelos para guardarlos, enseñarlos o pasarlos a otra app.</p>
+              <div className="download-grid">
+                <button type="button" className="download-opt" onClick={() => { downloadExcel(state); notify('Excel descargado'); }}>
+                  <span className="download-ico"><Icon name="calendario" size={26} /></span>
+                  <b>Excel</b>
+                  <small>Una hoja por tipo de dato: entrenos, carreras, comida, peso y medidas.</small>
+                  <span className="download-go">Descargar .xlsx →</span>
+                </button>
+                <a className="download-opt" href="#informe">
+                  <span className="download-ico"><Icon name="progreso" size={26} /></span>
+                  <b>Informe PDF</b>
+                  <small>El resumen de cada mes con gráficas, listo para imprimir o guardar.</small>
+                  <span className="download-go">Abrir informe →</span>
+                </a>
+                <button type="button" className="download-opt" onClick={onExport}>
+                  <span className="download-ico"><Icon name="escudo" size={26} /></span>
+                  <b>Copia completa</b>
+                  <small>Todo en un archivo para restaurarlo cuando quieras. {settings.lastBackup ? `Última: ${formatShort(settings.lastBackup)}.` : ''}</small>
+                  <span className="download-go">Descargar .json · {nf(storageSize() / 1024)} KB →</span>
+                </button>
+              </div>
+              <label className="link-btn file-link">
+                Restaurar una copia
+                <input type="file" accept="application/json,.json" onChange={onImport} hidden />
+              </label>
             </section>
 
             <section className="card span-2 about-card">

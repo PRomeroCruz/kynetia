@@ -44,7 +44,7 @@ export function toRows(data) {
 }
 
 /* Rellena las tablas relacionales del usuario (borra y vuelve a escribir) */
-async function mirror(userId, data) {
+export async function mirror(userId, data) {
   const r = toRows(data);
   await transaction(async (db) => {
     await db.query('DELETE FROM workouts WHERE user_id = $1', [userId]);
