@@ -10,7 +10,6 @@ const SYNC_LABEL = { saved: 'sincronizado', saving: 'guardando', offline: 'sin c
 export default function Header({ route, onSearch }) {
   const [open, setOpen] = useState(false);
   const { user, server, sync } = useAccount();
-  const [collapsed, setCollapsed] = useState(false);
   const barRef = useRef(null);
   const navRef = useRef(null);
   const visible = SECTIONS.filter((s) => !s.hidden && (!s.admin || user?.role === 'admin'));
@@ -19,29 +18,50 @@ export default function Header({ route, onSearch }) {
   useEffect(() => setOpen(false), [route]);
 
   // Si las secciones no caben en una línea, se pasan al botón de menú (nunca se parten en dos filas)
-  useLayoutEffect(() => {
+  // Para que el menú quepa en una línea: 0 = completo, 1 = compacto (buscador solo con icono),
+  // 2 = secciones más juntas, 3 = botón de menú. Se prueba del más grande al más pequeño antes de pintar.
+  const [level, setLevel] = useState(0);
+  const [, setTick] = useState(0);
+  const lastWidth = useRef(0);
+
+  const fits = () => {
     const bar = barRef.current;
     const nav = navRef.current;
-    if (!bar || !nav) return undefined;
-    const measure = () => {
-      if (window.innerWidth <= 979) return setCollapsed(false);
-      const cs = getComputedStyle(bar);
-      const gap = parseFloat(cs.columnGap) || 0;
-      const pad = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
-      const others = [...bar.children].filter((c) => c !== nav && !c.classList.contains('menu-btn') && getComputedStyle(c).display !== 'none');
-      const avail = bar.clientWidth - pad - others.reduce((a, c) => a + c.offsetWidth, 0) - gap * others.length;
-      const links = [...nav.children];
-      const need = links.reduce((a, c) => a + c.offsetWidth, 0) + (parseFloat(getComputedStyle(nav).columnGap) || 0) * (links.length - 1);
-      setCollapsed(need > avail + 1);
-    };
-    measure();
-    const ro = new ResizeObserver(measure);
+    if (!bar || !nav) return true;
+    const cs = getComputedStyle(bar);
+    const gap = parseFloat(cs.columnGap) || 0;
+    const pad = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
+    const others = [...bar.children].filter((c) => c !== nav && !c.classList.contains('menu-btn') && getComputedStyle(c).display !== 'none');
+    const avail = bar.clientWidth - pad - others.reduce((a, c) => a + c.offsetWidth, 0) - gap * others.length;
+    const links = [...nav.children];
+    const need = links.reduce((a, c) => a + c.offsetWidth, 0) + (parseFloat(getComputedStyle(nav).columnGap) || 0) * (links.length - 1);
+    return need <= avail + 1;
+  };
+
+  useLayoutEffect(() => {
+    if (window.innerWidth <= 979) return;
+    if (level < 3 && !fits()) setLevel(level + 1);
+  });
+
+  useLayoutEffect(() => {
+    const bar = barRef.current;
+    if (!bar) return undefined;
+    // Al cambiar el ancho de la ventana se vuelve a probar desde el modo completo
+    const ro = new ResizeObserver(() => {
+      if (Math.abs(window.innerWidth - lastWidth.current) < 2) return;
+      lastWidth.current = window.innerWidth;
+      setLevel(0);
+      setTick((t) => t + 1); // fuerza a medir otra vez aunque ya estuviera en 0
+    });
     ro.observe(bar);
     return () => ro.disconnect();
-  }, [visible.length, user, server]);
+  }, []);
+
+  useLayoutEffect(() => setLevel(0), [visible.length, user, server]);
+  const collapsed = level === 3;
 
   return (
-    <header className={`top ${open ? 'is-open' : ''} ${collapsed ? 'collapsed' : ''}`}>
+    <header className={`top ${open ? 'is-open' : ''} ${level >= 1 ? 'compact' : ''} ${level === 2 ? 'tight' : ''} ${collapsed ? 'collapsed' : ''}`}>
       <div className="bar" ref={barRef}>
         <a className="brand" href="#inicio" aria-label="Kynetia, inicio">
           <Logo />

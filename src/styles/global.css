@@ -5500,3 +5500,30 @@ html.theme-anim *::before {
   place-items: center;
   animation: breathe 1.4s ease-in-out infinite;
 }
+
+/* Cabecera compacta: buscador solo con icono y secciones más juntas */
+@media (min-width: 980px) {
+  .top.compact .search-btn span,
+  .top.compact .search-btn kbd {
+    display: none;
+  }
+  .top.compact .search-btn {
+    width: 38px;
+    padding: 0;
+    justify-content: center;
+  }
+  .top.compact:not(.is-open) .nav a {
+    padding: 8px 8px;
+    font-size: 13.5px;
+  }
+}
+
+@media (min-width: 980px) {
+  .top.tight:not(.is-open) .nav a {
+    padding: 7px 6px;
+    font-size: 13px;
+  }
+  .top.tight .bar {
+    gap: 8px;
+  }
+}
