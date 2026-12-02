@@ -1,53 +1,69 @@
 <div align="center">
 
-# Kynetia
+<h1>Kynetia</h1>
 
-**Entrena. Registra. Evoluciona.**
+<p><strong>Entrena. Registra. Evoluciona.</strong></p>
 
-Tu entrenamiento, tu comida y tu progreso en una sola app.
+<p>Planificación y seguimiento de entrenamiento, nutrición y progreso en una sola aplicación.</p>
 
-[![Probar Kynetia](https://img.shields.io/badge/Probar_la_demo-kynetia.vercel.app-111?style=for-the-badge)](https://kynetia.vercel.app)
-![React](https://img.shields.io/badge/React_19-20232A?logo=react&logoColor=61DAFB)
-![Node](https://img.shields.io/badge/Node.js-339933?logo=nodedotjs&logoColor=white)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white)
-![PWA](https://img.shields.io/badge/PWA-5A0FC8?logo=pwa&logoColor=white)
+<p>
+  <a href="https://kynetia.vercel.app"><strong>Ver demo</strong></a>
+  &nbsp;·&nbsp;
+  <a href="docs/TECNICO.md">Documentación técnica</a>
+  &nbsp;·&nbsp;
+  <a href="#autor">Autor</a>
+</p>
+
+<p>
+  <img src="https://img.shields.io/badge/React-19-20232A?style=flat-square&logo=react&logoColor=61DAFB" alt="React 19">
+  <img src="https://img.shields.io/badge/Node.js-Express-339933?style=flat-square&logo=nodedotjs&logoColor=white" alt="Node.js">
+  <img src="https://img.shields.io/badge/PostgreSQL-16-4169E1?style=flat-square&logo=postgresql&logoColor=white" alt="PostgreSQL">
+  <img src="https://img.shields.io/badge/PWA-offline-5A0FC8?style=flat-square&logo=pwa&logoColor=white" alt="PWA">
+  <img src="https://img.shields.io/badge/licencia-MIT-555?style=flat-square" alt="Licencia MIT">
+</p>
+
+<br>
+
+<img src="docs/screenshots/hoy.png" width="30%" alt="Hoy">
+&nbsp;
+<img src="docs/screenshots/entreno.png" width="30%" alt="Entreno">
+&nbsp;
+<img src="docs/screenshots/progreso.png" width="30%" alt="Progreso">
 
 </div>
 
----
+<br>
 
-Kynetia es una aplicación web para quien prepara una prueba, como un **HYROX**, una **media maratón** o un **10 km**, mientras entrena en el gimnasio y cuida su alimentación. Reúne en un solo sitio lo que normalmente lleva cuatro apps distintas.
+## Sobre la aplicación
 
-Eliges tu prueba y la fecha, y Kynetia te prepara un **plan de 20 semanas**. Cada día te dice qué te toca, lo registras en segundos y ves cómo vas avanzando.
+Kynetia está pensada para quien prepara una prueba, como un HYROX, una media maratón o un 10 km, sin dejar el gimnasio ni descuidar la alimentación. El usuario indica su objetivo y su fecha, y la aplicación genera un plan de veinte semanas adaptado a su disponibilidad. Cada día muestra la sesión correspondiente, permite registrarla en segundos y refleja la evolución con datos reales.
 
-> En la demo, pulsa **«Probar con datos de ejemplo»** y entrarás en una cuenta con 10 semanas de uso, sin registrarte.
+> Para explorarla sin registrarse, accede a la [demo](https://kynetia.vercel.app) y selecciona **Probar con datos de ejemplo**.
 
-## Capturas
+## Funcionalidades
 
-<!-- Deja aquí las mismas imágenes de docs/screenshots/ que ya tienes -->
-| Hoy | Entreno | Progreso |
-|:---:|:---:|:---:|
-| ![Hoy](docs/screenshots/hoy.png) | ![Entreno](docs/screenshots/entreno.png) | ![Progreso](docs/screenshots/progreso.png) |
+|  |  |
+|---|---|
+| **Planificación** | Plan de 20 semanas hacia la prueba elegida, con fases, descargas y ajuste según la fatiga. |
+| **Entrenamiento** | Registro de series, carrera, natación y simulacros HYROX, con progresión de cargas y récords. |
+| **Nutrición** | Control de macronutrientes según el objetivo y cálculo del gasto energético a partir de la evolución del peso. |
+| **Progreso** | Gráficas, objetivos con fecha límite, calendario de actividad y logros. |
+| **Multiplataforma** | Instalable como app, uso sin conexión y sincronización entre dispositivos. |
 
-## Qué puedes hacer
+## Tecnología
 
-- 🗓️ **Seguir un plan a tu medida**: 20 semanas hasta el día de tu prueba, según los días que entrenes y tu tipo de rutina.
-- 🏋️ **Registrar tus entrenos**: series con cronómetro y descanso, carrera, natación y simulacros de HYROX, con sugerencias de peso y tus récords.
-- 🥗 **Controlar tu comida**: macros del día según tu objetivo y un cálculo de metabolismo que se ajusta a cómo cambia tu peso.
-- 📈 **Ver tu progreso**: gráficas, objetivos con fecha, racha, calendario y logros.
-- 📱 **Usarla como una app más**: se instala en el móvil, funciona sin conexión en el gimnasio y sincroniza tus datos entre dispositivos.
+Frontend en **React 19** y **Vite**, backend en **Node.js** con **Express** y base de datos **PostgreSQL**, desplegado en **Vercel**. Las gráficas, la exportación a Excel y las notificaciones push se han desarrollado sin librerías externas.
 
-## Cómo está hecha
+La instalación, la API, el modelo de datos y las medidas de seguridad se detallan en la [documentación técnica](docs/TECNICO.md).
 
-React 19 + Vite en el frontend, Node.js + Express y PostgreSQL en el backend, y todo desplegado en Vercel. Las gráficas, la exportación a Excel y las notificaciones push están **hechas a mano, sin librerías externas**.
+## Autor
 
-La instalación, la API, la base de datos y la seguridad están explicadas en la **[documentación técnica](docs/TECNICO.md)**.
+**Pablo Andrés Romero Cruz** · Técnico Superior en Desarrollo de Aplicaciones Web
 
-## Sobre el proyecto
+Proyecto desarrollado como Trabajo de Fin de Grado del C.F.G.S. en Desarrollo de Aplicaciones Web.
 
-Kynetia es mi **Trabajo de Fin de Grado** del C.F.G.S. en Desarrollo de Aplicaciones Web. Nació de una necesidad real: preparar un HYROX y una media maratón sin tener los datos repartidos en varias aplicaciones.
+[GitHub](https://github.com/PRomeroCruz) · [LinkedIn](https://www.linkedin.com/in/pablo-romero-cruz-708b95419) · [parocruz18@gmail.com](mailto:parocruz18@gmail.com)
 
-**Pablo Andrés Romero Cruz**
-[GitHub](https://github.com/PRomeroCruz) · [LinkedIn](https://www.linkedin.com/in/pablo-romero-cruz-708b95419) · parocruz18@gmail.com
+<br>
 
-<sub>Licencia MIT</sub>
+<sub>Distribuido bajo la licencia MIT.</sub>
