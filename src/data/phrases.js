@@ -61,3 +61,12 @@ export const PHRASES = [
   'La línea de meta no recuerda tus excusas. Recuerda tu preparación.',
   'Hoy es otro ladrillo. Ponlo bien.'
 ];
+
+/* Frase del día. Si no preparas un HYROX, se saltan las que hablan de él */
+import { EVENT, START, diffDays, today } from '../lib/dates.js';
+
+export function phraseOfDay(offset = 0) {
+  const list = EVENT.tipo === 'hyrox' ? PHRASES : PHRASES.filter((p) => !/Málaga|HYROX|Hyrox|[Aa]bril|trineo|wall ball|estaci[oó]n/.test(p));
+  const i = diffDays(START, today()) + offset;
+  return list[((i % list.length) + list.length) % list.length];
+}

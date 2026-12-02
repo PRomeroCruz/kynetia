@@ -24,6 +24,7 @@ export default function Admin() {
   const [q, setQ] = useState('');
   const [error, setError] = useState('');
   const [confirm, setConfirm] = useState(null);
+  const [temp, setTemp] = useState(null); // { name, pass }
 
   const loadUsers = useCallback(
     (query = '') =>
@@ -64,6 +65,15 @@ export default function Admin() {
       const r = await api(`/admin/users/${u.id}`, { method: 'PATCH', body: patch });
       setUsers((list) => list.map((x) => (x.id === u.id ? { ...x, ...r.user } : x)));
       notify(msg);
+    } catch (e) {
+      notify(e.message);
+    }
+  }
+
+  async function tempPassword(u) {
+    try {
+      const r = await api(`/admin/users/${u.id}`, { method: 'PATCH', body: { resetPassword: true } });
+      setTemp({ name: u.name, email: u.email, pass: r.tempPassword });
     } catch (e) {
       notify(e.message);
     }
@@ -144,6 +154,26 @@ export default function Admin() {
         </section>
       )}
 
+      {temp && (
+        <section className="card temp-pass">
+          <div className="row between">
+            <div>
+              <h2 className="no-margin">Contraseña temporal de {temp.name}</h2>
+              <p className="mute small no-margin">Dásela a {temp.email} por un canal seguro. Que la cambie al entrar (Perfil → Datos y copia → Cambiar contraseña). Sus sesiones abiertas se han cerrado.</p>
+            </div>
+            <button type="button" className="btn ghost small-btn" onClick={() => setTemp(null)}>
+              Cerrar
+            </button>
+          </div>
+          <div className="row">
+            <code className="temp-code">{temp.pass}</code>
+            <button type="button" className="btn small-btn" onClick={() => navigator.clipboard?.writeText(temp.pass).then(() => notify('Copiada'))}>
+              Copiar
+            </button>
+          </div>
+        </section>
+      )}
+
       <section className="card">
         <div className="row between">
           <h2 className="no-margin">Usuarios</h2>
@@ -192,6 +222,9 @@ export default function Admin() {
                           </button>
                           <button type="button" className="btn small-btn" onClick={() => act(u, { blocked: !u.blocked }, u.blocked ? 'Cuenta desbloqueada' : 'Cuenta bloqueada')}>
                             {u.blocked ? 'Desbloquear' : 'Bloquear'}
+                          </button>
+                          <button type="button" className="btn small-btn" onClick={() => tempPassword(u)} title="Si ha olvidado la contraseña">
+                            Contraseña
                           </button>
                           <button type="button" className={`btn small-btn ${confirm === u.id ? 'danger' : 'ghost'}`} onClick={() => remove(u)}>
                             {confirm === u.id ? '¿Borrar?' : 'Borrar'}

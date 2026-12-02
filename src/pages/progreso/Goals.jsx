@@ -3,13 +3,13 @@ import { useStore } from '../../store/StoreContext.jsx';
 import { DEADLINES, GOAL_TYPES, MEASURE_NAMES, RUN_DISTANCES, goalFormat, goalName, goalProgress, makeGoal, sameGoal, suggestedGoals } from '../../lib/progress.js';
 import { STATIONS } from '../../data/hyrox.js';
 import { allExerciseNames, exInfo, parseTime, toNum } from '../../lib/training.js';
-import { diffDays, formatShort, today } from '../../lib/dates.js';
+import { EVENT, HYROX_DATE, diffDays, formatShort, today } from '../../lib/dates.js';
 import { uid } from '../../lib/id.js';
 
 const EMPTY = { type: 'peso', ex: 'Press banca en Smith', km: 5, st: 'ski', measure: 'brazo', target: '', due: 'hyrox', date: '' };
-const HORIZONS = [
+const horizons = () => [
   ['ahora', 'Ahora', 'Próximas 8 semanas'],
-  ['hyrox', 'HYROX', 'Hasta el 14 de abril'],
+  ['hyrox', EVENT.real ? EVENT.nombre : 'Fin del ciclo', `Hasta el ${formatShort(HYROX_DATE)}`],
   ['verano', 'Después', 'Verano 2027']
 ];
 
@@ -22,6 +22,7 @@ export default function Goals() {
   const type = GOAL_TYPES[form.type];
   const lifts = allExerciseNames().filter((n) => exInfo(n).unit === 'kg');
   const sugg = suggestedGoals(state);
+  const HORIZONS_LIST = horizons();
 
   // Desde el buscador (Ctrl + K) se puede abrir directamente la lista de sugeridos
   useEffect(() => {
@@ -84,7 +85,7 @@ export default function Goals() {
       {mode === 'suggest' && (
         <div className="suggest-goals">
           <div className="tabs tabs-sm" role="tablist" aria-label="Plazo">
-            {HORIZONS.map(([id, l, hint]) => (
+            {HORIZONS_LIST.map(([id, l, hint]) => (
               <button key={id} type="button" role="tab" aria-selected={horizon === id} className={horizon === id ? 'on' : ''} onClick={() => setHorizon(id)} title={hint}>
                 {l}
               </button>
@@ -107,7 +108,7 @@ export default function Goals() {
             })}
           </ul>
           <div className="row between">
-            <small className="mute">Se calculan con tus datos de ahora. Fecha límite: {HORIZONS.find((h) => h[0] === horizon)[2].toLowerCase()}.</small>
+            <small className="mute">Se calculan con tus datos de ahora. Fecha límite: {HORIZONS_LIST.find((h) => h[0] === horizon)[2].toLowerCase()}.</small>
             <button type="button" className="btn primary small-btn" onClick={() => add(sugg[horizon], horizon)}>
               Añadir todos
             </button>

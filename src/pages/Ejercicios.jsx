@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Library from './ejercicios/Library.jsx';
 import MyRoutines from './ejercicios/MyRoutines.jsx';
 import MyExercises from './ejercicios/MyExercises.jsx';
@@ -9,16 +9,15 @@ const TABS = [
   ['exercises', 'Mis ejercicios']
 ];
 
-export default function Ejercicios() {
-  const [tab, setTab] = useState(() => {
-    const wanted = sessionStorage.getItem('kynetia-ex-tab');
+export default function Ejercicios({ embedded = false }) {
+  const [tab, setTab] = useState(() => sessionStorage.getItem('kynetia-ex-tab') || 'lib');
+  useEffect(() => {
     sessionStorage.removeItem('kynetia-ex-tab');
-    return wanted || 'lib';
-  });
+  }, []);
 
   return (
-    <div className="page">
-      <div className="tabs" role="tablist" aria-label="Ejercicios">
+    <div className={embedded ? 'stack' : 'page'}>
+      <div className={`tabs ${embedded ? 'tabs-sm sub-tabs' : ''}`} role="tablist" aria-label="Ejercicios">
         {TABS.map(([id, label]) => (
           <button key={id} role="tab" type="button" aria-selected={tab === id} className={tab === id ? 'on' : ''} onClick={() => setTab(id)}>
             {label}

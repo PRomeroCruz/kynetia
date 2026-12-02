@@ -1,7 +1,9 @@
 import express from 'express';
 import { query } from '../db.js';
 import { HttpError, handle } from '../http.js';
+import { createHash, randomBytes } from 'node:crypto';
 import { endSession, fakeVerify, hashPassword, publicUser, requireUser, startSession, verifyPassword } from '../auth.js';
+import { mailConfigured, resetEmail, sendMail } from '../mail.js';
 
 const router = express.Router();
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -112,6 +114,57 @@ router.post(
     await query('DELETE FROM sessions WHERE user_id = $1', [req.user.id]);
     await startSession(req, res, req.user.id);
     res.json({ ok: true });
+  })
+);
+
+const sha = (t) => createHash('sha256').update(t).digest('hex');
+
+/* Origen de la web (para el enlace del correo) */
+function siteOrigin(req) {
+  if (process.env.APP_URL) return process.env.APP_URL.replace(/\/$/, '');
+  const proto = req.headers['x-forwarded-proto'] || (req.secure ? 'https' : 'http');
+  return `${proto}://${req.headers['x-forwarded-host'] || req.headers.host}`;
+}
+
+/* Olvidé mi contraseña: manda un enlace por correo.
+   Responde siempre igual para no revelar qué correos están registrados. */
+router.post(
+  '/forgot',
+  handle(async (req, res) => {
+    const email = String(req.body?.email || '').trim().toLowerCase();
+    if (!EMAIL.test(email)) throw new HttpError(400, 'Escribe un correo válido.');
+    if (!mailConfigured()) return res.json({ ok: true, mail: false });
+    const { rows } = await query('SELECT id, name FROM users WHERE email = $1 AND NOT blocked', [email]);
+    if (rows[0]) {
+      const token = randomBytes(32).toString('base64url');
+      await query('DELETE FROM password_resets WHERE user_id = $1 OR expires_at < now()', [rows[0].id]);
+      await query("INSERT INTO password_resets (token_hash, user_id, expires_at) VALUES ($1, $2, now() + interval '1 hour')", [sha(token), rows[0].id]);
+      await sendMail({ to: email, ...resetEmail(rows[0].name, `${siteOrigin(req)}/#restablecer=${token}`) });
+    }
+    res.json({ ok: true, mail: true });
+  })
+);
+
+/* Poner la contraseña nueva con el enlace del correo */
+router.post(
+  '/reset',
+  handle(async (req, res) => {
+    const token = String(req.body?.token || '');
+    const password = String(req.body?.password || '');
+    if (password.length < 8 || password.length > 200) throw new HttpError(400, 'La contraseña debe tener al menos 8 caracteres.');
+    const { rows } = await query(
+      `UPDATE password_resets SET used = true
+        WHERE token_hash = $1 AND NOT used AND expires_at > now()
+        RETURNING user_id`,
+      [sha(token)]
+    );
+    if (!rows[0]) throw new HttpError(400, 'El enlace no es válido o ha caducado. Pide otro.');
+    const id = rows[0].user_id;
+    await query('UPDATE users SET password_hash = $2, failed_logins = 0, locked_until = NULL WHERE id = $1', [id, await hashPassword(password)]);
+    await query('DELETE FROM sessions WHERE user_id = $1', [id]);
+    const u = await query('SELECT id, email, name, role FROM users WHERE id = $1', [id]);
+    await startSession(req, res, id);
+    res.json({ user: publicUser(u.rows[0]) });
   })
 );
 

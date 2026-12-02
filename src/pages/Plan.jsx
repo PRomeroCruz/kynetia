@@ -1,17 +1,28 @@
 import { useState } from 'react';
 import { DELOAD, KM_PLAN, PHASES } from '../data/plan.js';
 import PlanWizard from './plan/PlanWizard.jsx';
+import EventPicker from '../components/EventPicker.jsx';
 import { useStore } from '../store/StoreContext.jsx';
 import { SPLITS, PRIORITIES } from '../lib/generator.js';
 import { useGuide } from '../components/Guide.jsx';
 import { DEFAULT_TEMPLATE, dayPlan, phaseOf, planRoutines, routineName } from '../lib/plan.js';
-import { DAY_NAMES, addDays, formatShort, today, weekOf, weekStart } from '../lib/dates.js';
+import { DAY_NAMES, DEFAULT_EVENT, EVENT, HYROX_DATE, START, addDays, formatLong, formatShort, today, weekOf, weekStart } from '../lib/dates.js';
 
 export default function Plan() {
   const current = weekOf(today());
   const { open } = useGuide();
   const { state, setState, notify } = useStore();
   const [wizard, setWizard] = useState(false);
+  const [editEvent, setEditEvent] = useState(null);
+
+  function saveEvent() {
+    const e = editEvent;
+    if (e.tipo !== 'ninguna' && !e.fecha) return notify('Elige la fecha de la prueba');
+    const evento = e.tipo === 'ninguna' ? { tipo: 'ninguna', inicio: today() } : { tipo: e.tipo, nombre: (e.nombre || '').trim() || 'Mi prueba', fecha: e.fecha };
+    setState((s) => ({ ...s, settings: { ...s.settings, evento }, daySwaps: {} }));
+    setEditEvent(null);
+    notify('Plan recalculado para tu prueba');
+  }
   const cfg = state.plan?.config;
   const template = state.plan?.template || DEFAULT_TEMPLATE;
   const routines = planRoutines();
@@ -19,6 +30,36 @@ export default function Plan() {
   return (
     <div className="page">
       {wizard && <PlanWizard onClose={() => setWizard(false)} />}
+
+      <section className="card event-card">
+        <div className="row between">
+          <div>
+            <p className="eyebrow">Tu prueba</p>
+            <h2 className="no-margin">{EVENT.real ? EVENT.nombre : 'Sin prueba · ciclos de 20 semanas'}</h2>
+            <p className="mute small no-margin">
+              {EVENT.real ? `${formatLong(HYROX_DATE)} · ` : ''}el plan va del {formatShort(START)} al {formatShort(addDays(START, 139))}
+            </p>
+          </div>
+          {!editEvent && (
+            <button type="button" className="btn" onClick={() => setEditEvent({ ...(state.settings.evento || DEFAULT_EVENT) })}>
+              Cambiar prueba
+            </button>
+          )}
+        </div>
+        {editEvent && (
+          <div className="event-edit">
+            <EventPicker value={editEvent} onChange={setEditEvent} />
+            <div className="row">
+              <button type="button" className="btn primary" onClick={saveEvent}>
+                Guardar y recalcular
+              </button>
+              <button type="button" className="btn ghost" onClick={() => setEditEvent(null)}>
+                Cancelar
+              </button>
+            </div>
+          </div>
+        )}
+      </section>
 
       <section className="card my-plan">
         <div className="row between">

@@ -67,7 +67,18 @@ router.patch(
   '/users/:id',
   handle(async (req, res) => {
     const id = targetId(req);
-    const { role, blocked } = req.body || {};
+    const { role, blocked, resetPassword } = req.body || {};
+    // Contraseña temporal (si el usuario la olvidó y no hay correo configurado)
+    if (resetPassword === true) {
+      const { randomInt } = await import('node:crypto');
+      const abc = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      const temp = Array.from({ length: 10 }, () => abc[randomInt(abc.length)]).join('');
+      const { hashPassword } = await import('../auth.js');
+      const r = await query('UPDATE users SET password_hash = $2, failed_logins = 0, locked_until = NULL WHERE id = $1 RETURNING id', [id, await hashPassword(temp)]);
+      if (!r.rows[0]) throw new HttpError(404, 'Ese usuario no existe.');
+      await query('DELETE FROM sessions WHERE user_id = $1', [id]);
+      return res.json({ tempPassword: temp });
+    }
     if (role !== undefined && !['user', 'admin'].includes(role)) throw new HttpError(400, 'Rol no válido.');
     const { rows } = await query(
       `UPDATE users SET role = coalesce($2, role), blocked = coalesce($3, blocked)

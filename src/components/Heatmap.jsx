@@ -1,4 +1,4 @@
-import { formatLong } from '../lib/dates.js';
+import { EVENT, formatLong } from '../lib/dates.js';
 
 const LEVELS = ['Sin datos', 'Menos del 25 %', '25-50 %', '50-75 %', '75-100 %'];
 
@@ -21,7 +21,7 @@ export default function Heatmap({ weeks, labels = true, legend = true, weekLabel
                 <i
                   key={c.d}
                   className={`lv${c.level} ${c.hyrox ? 'goal-day' : ''}`}
-                  title={`${formatLong(c.d)}${c.hyrox ? ' · HYROX Málaga' : ''}${c.level >= 0 ? ` · ${LEVELS[c.level]}` : ''}`}
+                  title={`${formatLong(c.d)}${c.hyrox ? ` · ${EVENT.nombre}` : ''}${c.level >= 0 ? ` · ${LEVELS[c.level]}` : ''}`}
                 />
               ))}
               {weekLabel && <small>{weekLabel(w)}</small>}

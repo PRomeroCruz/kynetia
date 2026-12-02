@@ -39,6 +39,15 @@ Por defecto, lunes a sábado (domingo descanso), torso / pierna con prioridad en
 
 En **Progreso → Objetivos**: peso, marca de fuerza, distancia o tiempo de carrera, sesiones, racha, días llegando a la proteína, test de estación Hyrox, tiempo total de HYROX y medidas corporales, cada uno con fecha límite. El botón **Sugeridos** propone objetivos para ahora, para el HYROX y para después, calculados con tus datos, y se añaden con un toque. En **Hoy** salen los tres más cercanos.
 
+## Pruebas
+
+```bash
+npm test                                            # cálculos (1RM, metabolismo, plan, objetivos, Excel, cifrado)
+TEST_DATABASE_URL=postgresql://... npm test         # además, la API contra una base de datos de pruebas
+```
+
+Usa una base de datos **vacía de pruebas** (por ejemplo, otra rama en Neon): las pruebas de la API borran los usuarios.
+
 ## Exportar
 
 - **Excel**: Perfil → Datos y copia → Descargar Excel. Un `.xlsx` con hojas de gimnasio, carrera, peso, comida y día a día (generado en el navegador, sin librerías).
@@ -73,7 +82,7 @@ src/
   main.jsx              Punto de entrada
   App.jsx               Elige qué página se muestra según la URL
   components/           Header, Logo, Icon, Avatar, Ring, Meter, WeightChart, BarChart, LineChart, Heatmap, PageHeader, Footer, RestTimer, Elapsed, ExerciseFigure, Guide
-  pages/                Inicio, Hoy, Entreno, Ejercicios, Comida, Progreso, Metabolismo, Plan y Perfil
+  pages/                Inicio, Hoy, Entreno (con Ejercicios), Comida, Progreso (con Metabolismo), Plan, Perfil, Admin y Privacidad
   store/StoreContext.jsx Estado global y guardado en localStorage
   hooks/useHashRoute.js Navegación por #secciones
   data/                 Secciones, frases, plan, ejercicios, Hyrox, alimentos y recetas
@@ -148,11 +157,21 @@ Copia las dos líneas que salen (`VAPID_PUBLIC_KEY` y `VAPID_PRIVATE_KEY`) en tu
 
 Las notificaciones están hechas sin librerías: cifrado RFC 8291 (aes128gcm) y firma VAPID (RFC 8292) con el módulo `crypto` de Node.
 
+### 5. Recuperar la contraseña (opcional)
+
+1. Crea una cuenta gratis en [resend.com](https://resend.com) y una **API key**.
+2. Ponla en `.env` y en Vercel como `RESEND_API_KEY`, y `APP_URL` con la dirección de tu web.
+3. Con el remitente de pruebas (`onboarding@resend.dev`) Resend solo entrega correos a tu propio email. Para enviar a cualquiera, verifica un dominio propio en Resend y cambia `MAIL_FROM`.
+
+Sin `RESEND_API_KEY`, la pantalla de acceso avisa de que pidas al administrador una **contraseña temporal** (Admin → botón «Contraseña» en el usuario).
+
 ### Seguridad
 
 - Contraseñas con **scrypt** y sal aleatoria; nunca se guardan en claro.
 - Sesión en una cookie **HttpOnly** y `SameSite=Lax`; en la base de datos solo se guarda el hash del token.
-- Bloqueo de 15 minutos tras 5 intentos fallidos.
+- Bloqueo de 15 minutos tras 5 intentos fallidos y límite de peticiones por IP (registro, acceso, recuperación y API en general).
+- Enlaces de recuperación de un solo uso que caducan en 1 hora; se guarda solo su hash.
+- Política de privacidad y aviso legal (`#privacidad`), con consentimiento explícito al registrarse.
 - Las peticiones que cambian datos solo se aceptan desde la propia web.
 - Cada usuario solo puede leer y escribir sus datos; el panel de administración comprueba el rol en el servidor.
 

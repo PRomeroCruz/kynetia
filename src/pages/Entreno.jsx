@@ -1,23 +1,23 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import GymTab from './entreno/GymTab.jsx';
 import RunTab from './entreno/RunTab.jsx';
 import HyroxTab from './entreno/HyroxTab.jsx';
 import SwimTab from './entreno/SwimTab.jsx';
+import Ejercicios from './Ejercicios.jsx';
 
 const TABS = [
   ['gym', 'Gimnasio'],
   ['run', 'Carrera'],
   ['hyrox', 'Hyrox'],
-  ['swim', 'Natación']
+  ['swim', 'Natación'],
+  ['ejercicios', 'Ejercicios']
 ];
 
 export default function Entreno() {
-  const [tab, setTab] = useState(() => {
-    // Desde Hoy se puede pedir abrir directamente la pestaña de carrera
-    const wanted = sessionStorage.getItem('kynetia-tab');
+  const [tab, setTab] = useState(() => sessionStorage.getItem('kynetia-tab') || 'gym');
+  useEffect(() => {
     sessionStorage.removeItem('kynetia-tab');
-    return wanted || 'gym';
-  });
+  }, []);
 
   return (
     <div className="page">
@@ -32,6 +32,7 @@ export default function Entreno() {
       {tab === 'run' && <RunTab />}
       {tab === 'hyrox' && <HyroxTab />}
       {tab === 'swim' && <SwimTab />}
+      {tab === 'ejercicios' && <Ejercicios embedded />}
     </div>
   );
 }

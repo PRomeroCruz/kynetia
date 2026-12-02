@@ -97,3 +97,11 @@ CREATE TABLE IF NOT EXISTS push_subscriptions (
   created_at  timestamptz NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS push_user_idx ON push_subscriptions(user_id);
+
+-- Enlaces para restablecer la contraseña (solo se guarda el hash; caducan en 1 hora)
+CREATE TABLE IF NOT EXISTS password_resets (
+  token_hash  text PRIMARY KEY,
+  user_id     uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  expires_at  timestamptz NOT NULL,
+  used        boolean NOT NULL DEFAULT false
+);

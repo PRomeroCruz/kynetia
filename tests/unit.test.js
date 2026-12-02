@@ -1,0 +1,131 @@
+/* Pruebas de los cálculos de Kynetia: npm test */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+
+import { e1rm, mmss, parseTime, repRange } from '../src/lib/training.js';
+import { bmr, targets } from '../src/lib/metabolism.js';
+import { generatePlan } from '../src/lib/generator.js';
+import { dayPlan, setActivePlan } from '../src/lib/plan.js';
+import { goalProgress, makeGoal, suggestedGoals } from '../src/lib/progress.js';
+import { EVENT, START, addDays, mondayOf, weekOf } from '../src/lib/dates.js';
+import { buildXlsx } from '../src/lib/xlsx.js';
+import { encrypt } from '../server/push.js';
+import { EXERCISES } from '../src/data/exercises.js';
+
+const base = (extra = {}) => ({
+  settings: { altura: 184, edad: 23, sexo: 'h', objetivo: 'volumen', pasosObj: 8000, ...extra.settings },
+  body: [],
+  runs: [],
+  workouts: [],
+  food: {},
+  habits: {},
+  hyroxTests: [],
+  hyroxSims: [],
+  measures: [],
+  swims: [],
+  customRoutines: [],
+  ...extra,
+  settings: { altura: 184, edad: 23, sexo: 'h', objetivo: 'volumen', pasosObj: 8000, ...(extra.settings || {}) }
+});
+
+test('1RM con la fórmula de Epley', () => {
+  assert.equal(e1rm(100, 1), 100 * (1 + 1 / 30));
+  assert.equal(Math.round(e1rm(100, 10)), 133);
+  assert.equal(e1rm(100, 20), e1rm(100, 12), 'como mucho cuenta 12 repeticiones');
+  assert.equal(e1rm(0, 10), 0);
+});
+
+test('tiempos: texto a segundos y al revés', () => {
+  assert.equal(parseTime('4:30'), 270);
+  assert.equal(parseTime('1:35:00'), 5700);
+  assert.equal(parseTime('abc'), null);
+  assert.equal(mmss(270), '4:30');
+  assert.equal(mmss(5700), '1:35:00');
+  assert.deepEqual(repRange('6-8'), [6, 8]);
+});
+
+test('gasto basal (Mifflin-St Jeor y Katch-McArdle)', () => {
+  assert.equal(bmr({ peso: 80, altura: 184, edad: 23, sexo: 'h' }), Math.round(800 + 1150 - 115 + 5));
+  assert.equal(bmr({ peso: 80, grasa: 15 }), Math.round(370 + 21.6 * 68));
+  assert.equal(bmr({ peso: null }), null);
+});
+
+test('objetivos de calorías y proteína según el objetivo', () => {
+  const s = base({ body: [{ d: '2026-12-01', peso: 80 }] });
+  const vol = targets(s);
+  const def = targets({ ...s, settings: { ...s.settings, objetivo: 'definir' } });
+  assert.ok(vol.k > def.k, 'volumen come más que definición');
+  assert.equal(vol.p, 160, '2 g de proteína por kg');
+  assert.equal(def.p, 176, '2,2 g por kg al definir');
+  assert.equal(targets(base()), null, 'sin peso no hay objetivos');
+});
+
+test('generador de plan: rutinas válidas y semana bien repartida', () => {
+  for (const cfg of [{}, { split: 'ppl', days: 5 }, { split: 'bro', days: 6, hyrox: false }, { split: 'full', days: 3 }]) {
+    const p = generatePlan(cfg);
+    const names = Object.values(p.routines).flatMap((r) => r.ex.map((e) => e[0]));
+    assert.ok(names.every((n) => EXERCISES[n]), 'todos los ejercicios existen en la biblioteca');
+    assert.equal(p.template.length, 7);
+    assert.ok(!p.template[6].gym, 'el domingo es descanso');
+    const gymDays = p.template.filter((t) => t.gym).length;
+    assert.equal(gymDays, Math.max(3, Math.min(6, cfg.days ?? 6)));
+    p.template.forEach((t) => {
+      if (t.run && t.run !== 'sat' && t.gym) assert.ok(!p.routines[t.gym].n.startsWith('Pierna'), 'nunca se corre el día de pierna');
+    });
+    Object.values(p.routines).forEach((r) => {
+      const sets = r.ex.reduce((a, e) => a + e[1], 0);
+      assert.ok(sets >= 15 && sets <= 30, `${r.n}: ${sets} series`);
+    });
+  }
+});
+
+test('plan: la prueba marca las fechas y se pueden cambiar días', () => {
+  setActivePlan(base({ settings: { evento: { tipo: 'media', nombre: 'Media de Sevilla', fecha: '2027-02-21' } } }));
+  assert.equal(EVENT.nombre, 'Media de Sevilla');
+  assert.equal(weekOf('2027-02-21'), 20, 'la prueba cae en la semana 20');
+  assert.equal(START, addDays(mondayOf('2027-02-21'), -133));
+  const w = 10;
+  const mon = addDays(START, (w - 1) * 7);
+  const before = [dayPlan(w, 0).gym, dayPlan(w, 1).gym];
+  setActivePlan(base({ settings: { evento: { tipo: 'media', nombre: 'Media de Sevilla', fecha: '2027-02-21' } }, daySwaps: { [mon]: addDays(mon, 1), [addDays(mon, 1)]: mon } }));
+  assert.deepEqual([dayPlan(w, 0).gym, dayPlan(w, 1).gym], [...before].reverse());
+  assert.ok(!/Hyrox/.test(dayPlan(15, 1).run || ''), 'sin HYROX no aparecen rondas Hyrox');
+  setActivePlan(base());
+});
+
+test('objetivos: cuanto más mejor y cuanto menos mejor', () => {
+  const s = base({ runs: [{ d: '2026-12-01', km: 5, min: 30 }] });
+  const dist = makeGoal(s, { type: 'carrera', target: 10 });
+  assert.equal(goalProgress(s, dist).pct, 0, 'empieza en 5 km');
+  const s2 = { ...s, runs: [...s.runs, { d: '2026-12-08', km: 7.5, min: 45 }] };
+  assert.equal(goalProgress(s2, dist).pct, 0.5);
+  const time = makeGoal(s, { type: 'tiempo', km: 5, target: 27 * 60 });
+  assert.equal(goalProgress(s, time).done, false);
+  const s3 = { ...s, runs: [...s.runs, { d: '2026-12-10', km: 5, min: 26 }] };
+  assert.equal(goalProgress(s3, time).done, true, '26 min cumple «menos de 27»');
+  const cut = makeGoal(base({ measures: [{ d: '2026-12-01', cintura: 84 }] }), { type: 'medida', measure: 'cintura', target: 80 });
+  assert.equal(goalProgress(base({ measures: [{ d: '2026-12-20', cintura: 82 }] }), cut).pct, 0.5, 'bajar cintura');
+  const sugg = suggestedGoals(base({ runs: [{ d: '2026-12-01', km: 3.2, min: 20 }] }));
+  assert.ok(!sugg.ahora.some((g) => g.type === 'carrera' && g.target === 3), 'no sugiere lo ya conseguido');
+});
+
+test('Excel: es un ZIP válido con sus hojas', async () => {
+  const blob = buildXlsx([{ name: 'Prueba', columns: [{ h: 'Fecha', type: 'date' }, { h: 'Kg', type: 'num' }], rows: [['2026-12-01', 72.5]] }]);
+  const bytes = new Uint8Array(await blob.arrayBuffer());
+  assert.deepEqual([...bytes.slice(0, 4)], [0x50, 0x4b, 0x03, 0x04], 'cabecera ZIP');
+  const text = new TextDecoder().decode(bytes);
+  assert.ok(text.includes('xl/worksheets/sheet1.xml'));
+  assert.ok(text.includes('<v>72.5</v>'));
+});
+
+test('notificaciones: cifrado según el ejemplo oficial (RFC 8291)', () => {
+  const out = encrypt(
+    'When I grow up, I want to be a watermelon',
+    { p256dh: 'BCVxsr7N_eNgVRqvHtD0zTZsEc6-VV-JvLexhqUzORcxaOzi6-AYWXvTBHm4bjyPjs7Vd8pZGH6SRpkNtoIAiw4', auth: 'BTBZMqHH6r4Tts7J_aSIgg' },
+    { asPrivate: 'yfWPiYE-n46HLnH0KqZOF1fJJU3MYrct3AELtAQ-oRw', salt: 'DGv6ra1nlYgDCS1FRnbzlw' }
+  );
+  assert.equal(
+    out.toString('base64url'),
+    'DGv6ra1nlYgDCS1FRnbzlwAAEABBBP4z9KsN6nGRTbVYI_c7VJSPQTBtkgcy27mlmlMoZIIgDll6e3vCYLocInmYWAmS6TlzAC8wEqKK6PBru3jl7A_yl95bQpu6cVPTpK4Mqgkf1CXztLVBSt2Ks3oZwbuwXPXLWyouBWLVWGNWQexSgSxsj_Qulcy4a-fN'
+  );
+});

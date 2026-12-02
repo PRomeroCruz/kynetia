@@ -1,12 +1,13 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import BarChart from '../components/BarChart.jsx';
 import LineChart from '../components/LineChart.jsx';
 import WeightChart from '../components/WeightChart.jsx';
 import Heatmap from '../components/Heatmap.jsx';
 import Icon from '../components/Icon.jsx';
 import Goals from './progreso/Goals.jsx';
+import Metabolismo from './Metabolismo.jsx';
 import { useStore } from '../store/StoreContext.jsx';
-import { addDays, diffDays, formatShort, today } from '../lib/dates.js';
+import { EVENT, HYROX_DATE, addDays, diffDays, formatShort, today } from '../lib/dates.js';
 import { badges, calendar, lastWeeks, liftHistory, loggedLifts } from '../lib/progress.js';
 import { trend, weights } from '../lib/metabolism.js';
 import { nf } from '../lib/training.js';
@@ -19,7 +20,7 @@ const RANGES = [
 
 const pct = (n) => (n == null ? '—' : `${Math.round(n * 100)} %`);
 
-export default function Progreso() {
+function Resumen() {
   const { state } = useStore();
   const [range, setRange] = useState(12);
   const lifts = loggedLifts(state);
@@ -97,11 +98,11 @@ export default function Progreso() {
           <div>
             <h2 className="no-margin">Calendario del plan</h2>
             <p className="mute small no-margin">
-              Cada cuadro es un día: cuanto más dorado, más misión cumpliste. El último borde marca el HYROX.
+              Cada cuadro es un día: cuanto más dorado, más misión cumpliste. El borde azul marca {EVENT.real ? EVENT.nombre : 'el final del ciclo'}.
             </p>
           </div>
           <span className="pill">
-            {Math.max(0, diffDays(today(), '2027-04-14'))} días para el HYROX
+            {Math.max(0, diffDays(today(), HYROX_DATE))} {EVENT.real ? `días para ${EVENT.nombre}` : 'días de ciclo'}
           </span>
         </div>
         <Heatmap weeks={cal.weeks} weekLabel={(w) => (w % 4 === 0 ? `S${w + 1}` : '')} />
@@ -179,6 +180,31 @@ export default function Progreso() {
             ))}
           </div>
         </section>
+    </div>
+  );
+}
+
+const PTABS = [
+  ['resumen', 'Entrenos y objetivos'],
+  ['cuerpo', 'Cuerpo y metabolismo']
+];
+
+export default function Progreso() {
+  const [tab, setTab] = useState(() => sessionStorage.getItem('kynetia-prog-tab') || 'resumen');
+  // Se borra después de montar (si se borrara al leer, un segundo montaje lo perdería)
+  useEffect(() => {
+    sessionStorage.removeItem('kynetia-prog-tab');
+  }, []);
+  return (
+    <div className="stack">
+      <div className="tabs" role="tablist" aria-label="Progreso">
+        {PTABS.map(([id, label]) => (
+          <button key={id} role="tab" type="button" aria-selected={tab === id} className={tab === id ? 'on' : ''} onClick={() => setTab(id)}>
+            {label}
+          </button>
+        ))}
+      </div>
+      {tab === 'resumen' ? <Resumen /> : <Metabolismo />}
     </div>
   );
 }

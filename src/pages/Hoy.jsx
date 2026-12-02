@@ -8,6 +8,8 @@ import { DELOAD } from '../data/plan.js';
 import {
   DAY_NAMES,
   HYROX_DATE,
+  EVENT,
+  START,
   addDays,
   diffDays,
   dowOf,
@@ -20,6 +22,7 @@ import {
 import Icon from '../components/Icon.jsx';
 import { reminders } from '../lib/reminders.js';
 import Confetti from '../components/Confetti.jsx';
+import { phraseOfDay } from '../data/phrases.js';
 import { goalProgress } from '../lib/progress.js';
 import { currentMeal, templateMacros, templatesOf } from '../lib/nutrition.js';
 
@@ -62,6 +65,8 @@ export default function Hoy() {
     <div className="page">
       {party > 0 && <Confetti key={party} />}
 
+      <blockquote className="daily-quote">{phraseOfDay()}</blockquote>
+
       {/* Avisos según la hora */}
       {pending.length > 0 && (
         <section className="reminders" aria-label="Avisos">
@@ -95,7 +100,7 @@ export default function Hoy() {
             <span>
               <b>días</b>
               <br />
-              para el HYROX Málaga
+              {EVENT.real ? `para ${EVENT.nombre}` : 'para terminar el ciclo'}
             </span>
           </div>
           <div className="hero-streak">

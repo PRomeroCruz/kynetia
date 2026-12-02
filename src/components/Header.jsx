@@ -12,7 +12,7 @@ export default function Header({ route, onSearch }) {
   const { user, server, sync } = useAccount();
   const barRef = useRef(null);
   const navRef = useRef(null);
-  const visible = SECTIONS.filter((s) => !s.hidden && (!s.admin || user?.role === 'admin'));
+  const visible = SECTIONS.filter((s) => !s.hidden && !s.merged && (!s.admin || user?.role === 'admin'));
 
   // Cierra el menú del móvil al cambiar de sección
   useEffect(() => setOpen(false), [route]);

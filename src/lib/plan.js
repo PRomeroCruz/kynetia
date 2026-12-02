@@ -1,7 +1,18 @@
 import { DELOAD, LEGACY_ROUTINES, PHASES, ROUTINES, RUNS, SWIM } from '../data/plan.js';
-import { addDays, weekStart } from './dates.js';
+import { EVENT, addDays, setEvent, weekStart } from './dates.js';
 
-export const phaseOf = (w) => PHASES.find((p) => w >= p.a && w <= p.b) || null;
+const GENERIC_TIPS = {
+  'Específico Hyrox': 'Llega la parte específica: series a ritmo de carrera y la tirada larga cada vez más larga. En el gimnasio, una serie menos por ejercicio.',
+  Construcción: 'Pasas de 5 a 8-10 km. Una carrera con cambios de ritmo y otra larga y suave cada semana.'
+};
+
+/* Fase de una semana. Si no preparas un HYROX, los nombres y consejos son de carrera */
+export function phaseOf(w) {
+  const p = PHASES.find((x) => w >= x.a && w <= x.b) || null;
+  if (!p || EVENT.tipo === 'hyrox' || (EVENT.tipo === 'ninguna' && active.hyrox)) return p;
+  const n = p.n === 'Específico Hyrox' ? 'Específico' : p.n === 'Semana de carrera' && !EVENT.real ? 'Semana suave' : p.n;
+  return { ...p, n, tip: GENERIC_TIPS[p.n] || p.tip };
+}
 
 /* =========================================================
    Plan semanal
@@ -25,12 +36,27 @@ let active = { routines: ROUTINES, template: DEFAULT_TEMPLATE, hyrox: true, swap
 
 export function setActivePlan(state) {
   const p = state?.plan;
+  setEvent(state?.settings?.evento);
+  const tipo = state?.settings?.evento?.tipo || 'hyrox';
   active = {
     routines: p?.routines || ROUTINES,
     template: p?.template || DEFAULT_TEMPLATE,
-    hyrox: p ? p.config?.hyrox !== false : true,
+    // Rondas Hyrox solo si preparas un HYROX (o si sin prueba lo eliges en tu plan)
+    hyrox: tipo === 'hyrox' || (tipo === 'ninguna' && (p ? p.config?.hyrox !== false : true)),
+    tipo,
     swaps: state?.daySwaps || {}
   };
+}
+
+/* Ajusta el texto de una carrera a la prueba del usuario */
+function runText(text) {
+  if (!text) return text;
+  let t = text;
+  if (!active.hyrox) t = t.replace(/ritmo Hyrox/g, 'ritmo de carrera');
+  // Media maratón: la tirada larga crece hasta unos 18 km
+  if (active.tipo === 'media') t = t.replace(/(\d+) km suave/, (_, km) => `${Math.min(18, Math.round(Number(km) * 1.6))} km suave`);
+  if (/HYROX MÁLAGA/.test(t)) t = EVENT.real ? EVENT.nombre.toUpperCase() : 'Fin del ciclo: test de 5 km';
+  return t;
 }
 
 /* Rutinas del plan activo (para listas) */
@@ -56,8 +82,8 @@ function basePlan(w, dw) {
       out.gym = active.template[first].gym;
       out.note = 'Muy ligero: la mitad de series y sin ir al fallo.';
     }
-    if (dw === 1) out.run = runs[0];
-    if (dw === 4) out.run = runs[2];
+    if (dw === 1) out.run = runText(runs[0]);
+    if (dw === 4) out.run = runText(runs[2]);
     if (!out.gym && !out.run) out.note = 'Descanso activo y movilidad.';
     return out;
   }
@@ -65,15 +91,15 @@ function basePlan(w, dw) {
   const t = active.template[dw] || {};
   out.gym = t.gym || null;
   if (t.swim) out.swim = SWIM;
-  if (t.run === 'a' || t.run === 'b') out.run = runs[RUN_SLOT[t.run]];
+  if (t.run === 'a' || t.run === 'b') out.run = runText(runs[RUN_SLOT[t.run]]);
   if (t.run === 'sat') {
     if (active.hyrox && runs[2]) {
-      out.run = runs[2];
+      out.run = runText(runs[2]);
       if (out.gym && routine(out.gym)?.hyrox) {
         out.gym = null;
         out.note = 'Las rondas de carrera + estación sustituyen a la rutina Hyrox.';
       }
-    } else out.run = runs[3];
+    } else out.run = runText(runs[3]);
   }
   if (!out.gym && !out.run && !out.swim) out.note = 'Descanso';
 
@@ -88,6 +114,9 @@ function basePlan(w, dw) {
  * @param {number} dw día de la semana (0 = lunes)
  */
 export function dayPlan(w, dw) {
+  // Antes de empezar: como la semana 1. Después de la prueba: mantenimiento (como la 8)
+  if (w < 1) return { ...basePlan(1, dw), note: 'Pretemporada: aún no ha empezado tu plan.' };
+  if (w > 20) return { ...basePlan(8, dw), note: 'Mantenimiento: prueba terminada. Crea un plan nuevo con tu próxima prueba.' };
   if (w >= 1 && w <= 20) {
     const other = active.swaps[addDays(weekStart(w), dw)];
     if (other) {

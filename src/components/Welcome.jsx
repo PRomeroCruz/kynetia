@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import Logo from './Logo.jsx';
+import EventPicker from './EventPicker.jsx';
 import { useStore } from '../store/StoreContext.jsx';
 import { useAccount } from '../store/AccountContext.jsx';
 import { GOALS } from '../lib/metabolism.js';
@@ -14,7 +15,7 @@ export default function Welcome({ route }) {
   const { user } = useAccount();
   const s = state.settings;
   const [step, setStep] = useState(0);
-  const [form, setForm] = useState({ nombre: s.nombre || user?.name || '', objetivo: s.objetivo || 'volumen', peso: '', altura: s.altura || '', edad: s.edad || '', sexo: s.sexo || 'h' });
+  const [form, setForm] = useState({ nombre: s.nombre || user?.name || '', objetivo: s.objetivo || 'volumen', peso: '', altura: s.altura || '', edad: s.edad || '', sexo: s.sexo || 'h', evento: { tipo: 'hyrox', nombre: 'HYROX', fecha: '' } });
 
   if (s.onboarded || !user || route === 'acceso' || hasData(state)) return null;
 
@@ -29,6 +30,12 @@ export default function Welcome({ route }) {
       nombre: form.nombre.trim().slice(0, 40),
       objetivo: form.objetivo,
       sexo: form.sexo,
+      evento:
+        form.evento.tipo === 'ninguna'
+          ? { tipo: 'ninguna', inicio: today() }
+          : form.evento.fecha
+            ? { ...form.evento, nombre: form.evento.nombre.trim() || 'Mi prueba' }
+            : { tipo: 'ninguna', inicio: today() },
       ...(altura >= 120 && altura <= 230 ? { altura } : {}),
       ...(edad >= 14 && edad <= 99 ? { edad: Math.round(edad) } : {})
     });
@@ -41,7 +48,7 @@ export default function Welcome({ route }) {
     <div className="palette-backdrop welcome-backdrop">
       <div className="dialog welcome" role="dialog" aria-modal="true" aria-labelledby="welcome-title">
         <div className="welcome-dots" aria-hidden="true">
-          {[0, 1].map((i) => (
+          {[0, 1, 2].map((i) => (
             <i key={i} className={i <= step ? 'on' : ''} />
           ))}
         </div>
@@ -104,13 +111,28 @@ export default function Welcome({ route }) {
               <button type="button" className="btn ghost" onClick={() => setStep(0)}>
                 Atrás
               </button>
-              <button type="button" className="btn primary" onClick={() => finish('hoy')}>
-                Empezar
+              <button type="button" className="btn primary" onClick={() => setStep(2)}>
+                Siguiente
               </button>
             </div>
           </>
         )}
 
+        {step === 2 && (
+          <>
+            <h2 id="welcome-title">¿Preparas alguna prueba?</h2>
+            <p className="mute">Tu plan de 20 semanas termina el día de la prueba. Si no tienes ninguna, entrenarás en ciclos de 20 semanas.</p>
+            <EventPicker value={form.evento} onChange={(evento) => setForm({ ...form, evento })} />
+            <div className="welcome-actions">
+              <button type="button" className="btn ghost" onClick={() => setStep(1)}>
+                Atrás
+              </button>
+              <button type="button" className="btn primary" disabled={form.evento.tipo !== 'ninguna' && !form.evento.fecha} onClick={() => finish('hoy')}>
+                Empezar
+              </button>
+            </div>
+          </>
+        )}
       </div>
     </div>
   );

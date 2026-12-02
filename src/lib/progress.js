@@ -1,4 +1,4 @@
-import { HYROX_DATE, START, addDays, diffDays, today, weekOf, weekStart } from './dates.js';
+import { EVENT, HYROX_DATE, START, addDays, diffDays, today, weekOf, weekStart } from './dates.js';
 import { targets } from './metabolism.js';
 import { dayTotal } from './nutrition.js';
 import { STATIONS } from '../data/hyrox.js';
@@ -114,7 +114,7 @@ export const GOAL_TYPES = {
 export const DEADLINES = {
   '': 'Sin fecha',
   ahora: 'En 8 semanas',
-  hyrox: 'Para el HYROX',
+  hyrox: 'Para tu prueba',
   verano: 'Verano 2027'
 };
 
@@ -254,12 +254,11 @@ export function suggestedGoals(state) {
     ]),
     hyrox: pending([
       { type: 'peso', target: Math.round((w + 3.5) * 2) / 2 },
-      { type: 'carrera', target: 10 },
+      { type: 'carrera', target: EVENT.tipo === 'media' ? 21.1 : 10 },
       { type: 'tiempo', km: 5, target: 27 * 60 },
-      { type: 'tiempo', km: 1, target: 5 * 60 },
+      ...(EVENT.tipo === 'media' ? [{ type: 'tiempo', km: 21.1, target: 2 * 3600 + 10 * 60 }] : EVENT.tipo === '10k' ? [{ type: 'tiempo', km: 10, target: 55 * 60 }] : [{ type: 'tiempo', km: 1, target: 5 * 60 }]),
       { type: 'sesiones', target: 100 },
-      { type: 'estacion', st: 'ski', target: 270 },
-      { type: 'hyrox', target: 105 * 60 },
+      ...(EVENT.tipo === 'hyrox' ? [{ type: 'estacion', st: 'ski', target: 270 }, { type: 'hyrox', target: 105 * 60 }] : []),
       lift('Sentadilla hack', 140, 1.15),
       lift('Peso muerto', 140, 1.15)
     ]),

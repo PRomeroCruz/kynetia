@@ -5,6 +5,7 @@ import adminRoutes from './routes/admin.js';
 import pushRoutes, { cron } from './routes/push.js';
 import { loadUser } from './auth.js';
 import { HttpError } from './http.js';
+import { rateLimit } from './rate-limit.js';
 
 /* =========================================================
    API de Kynetia (Express)
@@ -30,6 +31,16 @@ export function createApp() {
     if (origin && new URL(origin).host !== host) return next(new HttpError(403, 'Origen no permitido.'));
     next();
   });
+
+  // Límites por IP: generales y más estrictos en el acceso
+  const MIN = 60 * 1000;
+  const off = process.env.RATE_LIMIT === 'off';
+  if (!off) {
+    app.use('/api', rateLimit({ name: 'api', max: 300, windowMs: MIN }));
+    app.use('/api/auth/login', rateLimit({ name: 'login', max: 20, windowMs: 15 * MIN, message: 'Demasiados intentos de entrar. Espera 15 minutos.' }));
+    app.use('/api/auth/register', rateLimit({ name: 'register', max: 5, windowMs: 60 * MIN, message: 'Se han creado demasiadas cuentas desde aquí. Prueba dentro de una hora.' }));
+    app.use('/api/auth/forgot', rateLimit({ name: 'forgot', max: 5, windowMs: 60 * MIN, message: 'Ya has pedido varios enlaces. Prueba dentro de una hora.' }));
+  }
 
   app.use('/api', express.json({ limit: '5mb' }));
   app.use('/api', loadUser);

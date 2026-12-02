@@ -10,7 +10,7 @@ export default function Footer() {
         </span>
         <span>Entrena. Registra. Evoluciona.</span>
         <span>
-          v{pkg.version} · TFG DAW · Pablo Romero Cruz
+          v{pkg.version} · TFG DAW · Pablo Romero Cruz · <a href="#privacidad">Privacidad y aviso legal</a>
         </span>
       </div>
     </footer>

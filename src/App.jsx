@@ -22,6 +22,7 @@ const PAGES = {
   acceso: lazy(() => import('./pages/Acceso.jsx')),
   admin: lazy(() => import('./pages/Admin.jsx')),
   informe: lazy(() => import('./pages/Informe.jsx')),
+  privacidad: lazy(() => import('./pages/Privacidad.jsx')),
   hoy: lazy(() => import('./pages/Hoy.jsx')),
   entreno: lazy(() => import('./pages/Entreno.jsx')),
   ejercicios: lazy(() => import('./pages/Ejercicios.jsx')),
@@ -56,6 +57,18 @@ export default function App() {
     return () => clearInterval(id);
   }, [state]);
 
+  // Ejercicios y Metabolismo ahora viven dentro de Entreno y Progreso
+  useEffect(() => {
+    if (route === 'ejercicios') {
+      sessionStorage.setItem('kynetia-tab', 'ejercicios');
+      window.location.replace('#entreno');
+    }
+    if (route === 'metabolismo') {
+      sessionStorage.setItem('kynetia-prog-tab', 'cuerpo');
+      window.location.replace('#progreso');
+    }
+  }, [route]);
+
   useEffect(() => {
     const onKey = (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k' && document.querySelector('.top')) {
@@ -81,12 +94,12 @@ export default function App() {
     );
   }
 
-  // Sin sesión no se entra: solo la pantalla de acceso
+  // Sin sesión no se entra: solo la pantalla de acceso (y la página de privacidad)
   if (!user) {
     return (
       <main id="main" className="main">
         <Suspense fallback={<div className="page-loading" aria-label="Cargando" />}>
-          <PAGES.acceso />
+          {route === 'privacidad' ? <PAGES.privacidad /> : <PAGES.acceso />}
         </Suspense>
         <ConflictDialog />
       </main>
@@ -105,7 +118,7 @@ export default function App() {
           </Suspense>
         ) : (
           <>
-            <PageHeader section={section} />
+            {route !== 'privacidad' && <PageHeader section={section} />}
             <Suspense fallback={<div className="page-loading" aria-label="Cargando" />}>
               <Page />
             </Suspense>

@@ -5,7 +5,7 @@ import Logo from '../components/Logo.jsx';
 import { GOALS } from '../lib/metabolism.js';
 import { currentWeight } from '../lib/nutrition.js';
 import { streaks } from '../lib/mission.js';
-import { HYROX_DATE, diffDays, formatShort, weekOf } from '../lib/dates.js';
+import { EVENT, HYROX_DATE, diffDays, formatShort, weekOf } from '../lib/dates.js';
 import { planProgress, recentActivity, runRecords, storageSize, topLifts, totalTonnes } from '../lib/profile.js';
 import { nf, pace } from '../lib/training.js';
 import pkg from '../../package.json';
@@ -200,7 +200,7 @@ export default function Perfil() {
         <p className="mute profile-bio">{settings.bio || 'Entrena. Registra. Evoluciona.'}</p>
         <div className="chips-row">
           <span className="chip gold">{GOALS[settings.objetivo]?.label || 'Volumen limpio'}</span>
-          <span className="chip">HYROX Málaga</span>
+          {EVENT.real && <span className="chip">{EVENT.nombre}</span>}
           {week >= 1 && week <= 20 && <span className="chip">Semana {week} de 20</span>}
         </div>
 
@@ -221,7 +221,7 @@ export default function Perfil() {
 
         <div className="plan-progress">
           <div className="row between">
-            <span className="small mute">Camino al HYROX</span>
+            <span className="small mute">{EVENT.real ? `Camino a ${EVENT.nombre}` : 'Ciclo de 20 semanas'}</span>
             <span className="small">
               <b>{daysLeft}</b> días
             </span>
@@ -476,46 +476,33 @@ export default function Perfil() {
           <div className="grid-2">
             <AccountCard />
 
-            <section className="card">
-              <h2>Copia de seguridad</h2>
-              <p className="mute small">
-                Tus datos ya están guardados en tu cuenta. Además, puedes descargar una copia en un archivo para tenerla tú.
-              </p>
-              <dl className="mini-list">
-                <div>
-                  <dt>Última copia</dt>
-                  <dd>{settings.lastBackup ? formatShort(settings.lastBackup) : 'Nunca'}</dd>
-                </div>
-                <div>
-                  <dt>Espacio usado</dt>
-                  <dd>{nf(storageSize() / 1024)} KB</dd>
-                </div>
-              </dl>
-              <div className="row">
-                <button type="button" className="btn primary" onClick={onExport}>
-                  Descargar copia
+            <section className="card download-card">
+              <h2>Descargar mis datos</h2>
+              <p className="mute small">Tus datos ya están guardados en tu cuenta. Aquí puedes llevártelos para guardarlos, enseñarlos o pasarlos a otra app.</p>
+              <div className="download-grid">
+                <button type="button" className="download-opt" onClick={() => { downloadExcel(state); notify('Excel descargado'); }}>
+                  <Icon name="calendario" size={20} />
+                  <b>Excel</b>
+                  <small>Una hoja por tipo de dato</small>
                 </button>
-                <label className="btn file-btn">
-                  Restaurar copia
-                  <input type="file" accept="application/json,.json" onChange={onImport} />
-                </label>
-              </div>
-            </section>
-
-            <section className="card">
-              <h2>Exportar</h2>
-              <p className="mute small">Todo lo que has apuntado, para guardarlo o enseñarlo: un Excel con una hoja por tipo de dato, o un informe mensual en PDF.</p>
-              <div className="row">
-                <button type="button" className="btn primary" onClick={() => { downloadExcel(state); notify('Excel descargado'); }}>
-                  Descargar Excel
-                </button>
-                <a className="btn" href="#informe">
-                  Informe en PDF
+                <a className="download-opt" href="#informe">
+                  <Icon name="progreso" size={20} />
+                  <b>Informe PDF</b>
+                  <small>Resumen de cada mes</small>
                 </a>
+                <button type="button" className="download-opt" onClick={onExport}>
+                  <Icon name="escudo" size={20} />
+                  <b>Copia completa</b>
+                  <small>{settings.lastBackup ? `Última: ${formatShort(settings.lastBackup)}` : 'Archivo .json'} · {nf(storageSize() / 1024)} KB</small>
+                </button>
               </div>
+              <label className="link-btn file-link">
+                Restaurar una copia
+                <input type="file" accept="application/json,.json" onChange={onImport} hidden />
+              </label>
             </section>
 
-            <section className="card install-card">
+            <section className="card install-card span-2">
               <h2>Instalar en el móvil</h2>
               {inst.installed ? (
                 <p className="advice tone-ok">Ya estás usando Kynetia como app instalada.</p>

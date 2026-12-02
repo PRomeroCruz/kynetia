@@ -166,6 +166,17 @@ export function AccountProvider({ children }) {
     };
   }, [user, pull]);
 
+  /* Contraseña nueva con el enlace del correo: entra directamente */
+  const resetPassword = useCallback(
+    async (token, password) => {
+      const r = await api('/auth/reset', { method: 'POST', body: { token, password } });
+      setServer('ok');
+      await link(r.user);
+      return r.user;
+    },
+    [link]
+  );
+
   const login = useCallback(
     async (email, password) => {
       const r = await api('/auth/login', { method: 'POST', body: { email, password } });
@@ -240,8 +251,8 @@ export function AccountProvider({ children }) {
   );
 
   const value = useMemo(
-    () => ({ user, server, sync, conflict, login, register, logout, resolveConflict, syncNow: () => (readMeta().dirty ? push() : pull()), changeName, changePassword, deleteAccount }),
-    [user, server, sync, conflict, login, register, logout, resolveConflict, push, pull, changeName, changePassword, deleteAccount]
+    () => ({ user, server, sync, conflict, login, register, resetPassword, logout, resolveConflict, syncNow: () => (readMeta().dirty ? push() : pull()), changeName, changePassword, deleteAccount }),
+    [user, server, sync, conflict, login, register, resetPassword, logout, resolveConflict, push, pull, changeName, changePassword, deleteAccount]
   );
 
   return <AccountContext.Provider value={value}>{children}</AccountContext.Provider>;
