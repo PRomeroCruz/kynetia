@@ -1,5 +1,6 @@
 import CountUp from '../components/CountUp.jsx';
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import Ring from '../components/Ring.jsx';
 import { useStore } from '../store/StoreContext.jsx';
 import { dayPlan, phaseOf } from '../lib/plan.js';
@@ -33,6 +34,7 @@ const fmt = (n) => Number(n).toLocaleString('es-ES');
 
 export default function Hoy() {
   const { state, setHabit, setWeight, addFood, notify } = useStore();
+  const layout = useLayout();
   const d = today();
   // Día que se está viendo/editando: hoy por defecto, o uno anterior para completar lo olvidado
   const [day, setDay] = useState(d);
@@ -70,7 +72,7 @@ export default function Hoy() {
     notify(`Añadido a ${currentMeal()}: ${shake.n}`);
   };
 
-  return (
+  const page = (
     <div className="page">
       {party > 0 && <Confetti key={party} />}
 
@@ -127,7 +129,7 @@ export default function Hoy() {
         {phase && <p className="tip">{phase.tip}</p>}
       </section>
 
-      <Lesson />
+      {layout === 'stack' && <Lesson />}
 
       <div className="grid-2">
         {/* Misión del día */}
@@ -256,6 +258,22 @@ export default function Hoy() {
       </div>
     </div>
   );
+
+  // En pantallas anchas la lección va en una columna a la izquierda, a todo el alto
+  if (layout === 'gutter') return (
+    <>
+      {createPortal(<Lesson side fixed />, document.body)}
+      {page}
+    </>
+  );
+  if (layout === 'split')
+    return (
+      <div className="hoy-split">
+        <Lesson side />
+        {page}
+      </div>
+    );
+  return page;
 }
 
 /* Tus objetivos más cercanos (o un acceso rápido para crearlos) */
@@ -370,23 +388,51 @@ function NextStep({ items }) {
 
 /* Lección del día de los antiguos (griegos y romanos), con medallón animado */
 const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV', 'XVI', 'XVII', 'XVIII', 'XIX', 'XX'];
-function Lesson() {
+/* stack: tarjeta normal · split: columna izquierda dentro de la página · gutter: en el hueco libre de la izquierda */
+const MQ_SPLIT = '(min-width: 1100px)';
+const MQ_GUTTER = '(min-width: 1720px)';
+function useLayout() {
+  const get = () => (typeof window === 'undefined' || !window.matchMedia ? 'stack' : window.matchMedia(MQ_GUTTER).matches ? 'gutter' : window.matchMedia(MQ_SPLIT).matches ? 'split' : 'stack');
+  const [v, setV] = useState(get);
+  useEffect(() => {
+    if (!window.matchMedia) return undefined;
+    const on = () => setV(get());
+    const a = window.matchMedia(MQ_SPLIT);
+    const b = window.matchMedia(MQ_GUTTER);
+    a.addEventListener('change', on);
+    b.addEventListener('change', on);
+    return () => {
+      a.removeEventListener('change', on);
+      b.removeEventListener('change', on);
+    };
+  }, []);
+  return v;
+}
+
+function Lesson({ side = false, fixed = false }) {
   const [n, setN] = useState(0);
   const i = lessonIndex(n);
   const l = LESSONS[i];
   const god = GODS[i % GODS.length];
   return (
-    <section className="card lesson" aria-label="Lección de los antiguos">
+    <section className={`card lesson ${side ? 'lesson-side' : ''} ${fixed ? 'lesson-fixed' : ''}`} aria-label="Lección de los antiguos">
       <div className="lesson-hero" aria-hidden="true">
         <div className="lesson-coin" key={i}>
           <GodCoin god={god} size="100%" />
         </div>
+        {side && (
+          <div className="lesson-god" key={`g${i}`}>
+            <span className="lesson-greek">{god.greek}</span>
+            <b>{god.name}</b>
+            <small>{god.role}</small>
+          </div>
+        )}
       </div>
       <div className="lesson-body">
         <div className="lesson-top">
           <p className="eyebrow">
             Lección de los antiguos
-            <span className="lesson-god-tag" title={god.role}>
+            <span className="lesson-god-tag" title={god.role} data-role={god.role}>
               <i>{god.greek}</i> {god.name}
             </span>
           </p>
