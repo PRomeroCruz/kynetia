@@ -12,6 +12,8 @@ import Heatmap from '../components/Heatmap.jsx';
 import { badges, recentGrid } from '../lib/progress.js';
 import { applyTheme } from '../lib/theme.js';
 import { useInstall } from '../hooks/useInstall.js';
+import AccountCard from './perfil/AccountCard.jsx';
+import { useAccount } from '../store/AccountContext.jsx';
 import { notifyPending } from '../lib/reminders.js';
 import { useStore } from '../store/StoreContext.jsx';
 import { resizeAvatar } from '../lib/image.js';
@@ -30,6 +32,7 @@ export default function Perfil() {
   const [goals, setGoals] = useState({ aguaObj: settings.aguaObj, pasosObj: settings.pasosObj, suenoObj: settings.suenoObj });
   const [confirmReset, setConfirmReset] = useState(false);
   const inst = useInstall();
+  const account = useAccount();
   const notifSupported = typeof Notification !== 'undefined';
   const [tab, setTab] = useState(() => sessionStorage.getItem('kynetia-perfil-tab') || 'resumen');
   const fileRef = useRef(null);
@@ -113,6 +116,7 @@ export default function Perfil() {
       return;
     }
     updateSettings({ nombre, bio: form.bio.trim().slice(0, 80) });
+    if (account.user && account.user.name !== nombre) account.changeName(nombre).catch(() => {});
     notify('Perfil guardado');
   }
 
@@ -180,7 +184,7 @@ export default function Perfil() {
           </button>
           <input ref={fileRef} type="file" accept="image/*" hidden onChange={onPhoto} />
         </div>
-        <h1 className="profile-name">{settings.nombre}</h1>
+        <h1 className="profile-name">{settings.nombre || 'Tu perfil'}</h1>
         <p className="mute profile-bio">{settings.bio || 'Entrena. Registra. Evoluciona.'}</p>
         <div className="chips-row">
           <span className="chip gold">{GOALS[settings.objetivo]?.label || 'Volumen limpio'}</span>
@@ -440,6 +444,8 @@ export default function Perfil() {
 
         {tab === 'datos' && (
           <div className="grid-2">
+            <AccountCard />
+
             <section className="card">
               <h2>Copia de seguridad</h2>
               <p className="mute small">
@@ -503,11 +509,11 @@ export default function Perfil() {
                 </div>
                 <div>
                   <dt>Tecnología</dt>
-                  <dd>React + Vite</dd>
+                  <dd>React + Vite (PWA)</dd>
                 </div>
                 <div>
-                  <dt>Cuenta</dt>
-                  <dd>Inicio de sesión en la fase 10</dd>
+                  <dt>Servidor</dt>
+                  <dd>Node + Express + PostgreSQL</dd>
                 </div>
               </dl>
             </section>

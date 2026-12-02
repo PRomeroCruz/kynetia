@@ -15,7 +15,10 @@ export default function Inicio() {
   return (
     <section className="intro">
       <div className="intro-in">
-        <p className="hello">{greeting()}, {state.settings.nombre}</p>
+        <p className="hello">
+          {greeting()}
+          {state.settings.nombre ? `, ${state.settings.nombre}` : ''}
+        </p>
         {/* key hace que la animación se repita al cambiar de frase */}
         <h1 key={index} className="phrase">{PHRASES[index]}</h1>
         <p className="sub">

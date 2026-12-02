@@ -14,7 +14,7 @@ const SCHEMA_VERSION = 1;
 export const INITIAL_STATE = {
   version: SCHEMA_VERSION,
   settings: {
-    nombre: 'Pablo',
+    nombre: '',
     bio: '',
     avatar: null, // imagen en base64 (JPEG pequeño)
     // Objetivos diarios

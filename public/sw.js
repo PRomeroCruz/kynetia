@@ -5,7 +5,7 @@
      y se actualizan por detrás.
    Sube VERSION cuando cambies este archivo.
    ========================================================= */
-const VERSION = 'kynetia-v1';
+const VERSION = 'kynetia-v2';
 const CORE = ['/', '/index.html', '/manifest.webmanifest', '/kynetia.svg', '/kynetia-192.png', '/kynetia-512.png'];
 
 self.addEventListener('install', (event) => {
@@ -28,6 +28,7 @@ self.addEventListener('fetch', (event) => {
   const sameOrigin = url.origin === self.location.origin;
   const fonts = url.hostname.endsWith('fonts.googleapis.com') || url.hostname.endsWith('fonts.gstatic.com');
   if (!sameOrigin && !fonts) return;
+  if (sameOrigin && url.pathname.startsWith('/api')) return; // la API siempre va a la red
 
   // Navegación: red primero, caché si no hay conexión
   if (request.mode === 'navigate') {

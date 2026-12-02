@@ -34,7 +34,7 @@ Se abre en `http://localhost:5173`.
 | 7 | Metabolismo: gasto, mantenimiento, objetivos de calorías y metabolismo real | ✅ |
 | 8 | Progreso: gráficas, objetivos, calendario, resumen semanal y logros | ✅ |
 | 9 | PWA (instalable y sin conexión) y despliegue en Vercel | ✅ |
-| 10 | Backend: Node.js + Express + PostgreSQL, registro e inicio de sesión, y administración | ⏳ |
+| 10 | Backend: Node.js + Express + PostgreSQL, registro e inicio de sesión, y administración | ✅ |
 
 ## Estructura
 
@@ -75,6 +75,53 @@ git add .
 git commit -m "Fase N: ..."
 git push
 ```
+
+## Servidor, cuentas y base de datos (fase 10)
+
+La API está hecha con **Node.js + Express** y guarda los datos en **PostgreSQL**:
+
+- `server/app.js`: la API (`/api/auth`, `/api/data`, `/api/admin`).
+- `server/schema.sql`: las tablas (usuarios, sesiones, datos sincronizados, entrenos, series, carreras, pesos y comida por día).
+- `api/index.js`: la misma API como función de Vercel.
+
+Con `npm run dev` arrancan a la vez la web y la API. Sin base de datos la app funciona igual, pero solo en el dispositivo.
+
+### 1. Crear la base de datos (gratis, en Neon)
+
+1. Entra en [neon.tech](https://neon.tech) con tu cuenta de GitHub y crea un proyecto llamado `kynetia` (región Europa).
+2. Copia la **connection string** (empieza por `postgresql://`).
+
+### 2. Configurarla en tu ordenador
+
+```bash
+npm install                 # instala express y pg
+cp .env.example .env        # en Windows: copy .env.example .env
+```
+
+Abre `.env` y pega la dirección en `DATABASE_URL`. Después:
+
+```bash
+npm run db:setup            # crea las tablas
+npm run dev
+```
+
+Entra en **Cuenta → Crear cuenta**. El primer usuario que se registra es el **administrador** (o el correo que pongas en `ADMIN_EMAIL`) y ve la sección **Admin** en el menú.
+
+### 3. Configurarla en Vercel
+
+En tu proyecto de Vercel: **Settings → Environment Variables**, añade `DATABASE_URL` (y si quieres `ADMIN_EMAIL`) y vuelve a desplegar (**Deployments → Redeploy**).
+
+### Seguridad
+
+- Contraseñas con **scrypt** y sal aleatoria; nunca se guardan en claro.
+- Sesión en una cookie **HttpOnly** y `SameSite=Lax`; en la base de datos solo se guarda el hash del token.
+- Bloqueo de 15 minutos tras 5 intentos fallidos.
+- Las peticiones que cambian datos solo se aceptan desde la propia web.
+- Cada usuario solo puede leer y escribir sus datos; el panel de administración comprueba el rol en el servidor.
+
+### Sincronización
+
+Los datos se guardan primero en el dispositivo (funciona sin conexión) y, con sesión iniciada, se suben solos al servidor. Si dos dispositivos cambian lo mismo a la vez, la app pregunta qué versión quedarse.
 
 ## Probar la versión instalable en tu ordenador
 

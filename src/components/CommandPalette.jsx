@@ -8,6 +8,7 @@ import { currentMeal, templateMacros, templatesOf } from '../lib/nutrition.js';
 import { today } from '../lib/dates.js';
 import { navigate } from '../lib/nav.js';
 import { applyTheme } from '../lib/theme.js';
+import { useAccount } from '../store/AccountContext.jsx';
 
 const norm = (s) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 
@@ -15,6 +16,7 @@ const norm = (s) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 export default function CommandPalette({ open, onClose }) {
   const { state, addFood, updateSettings, notify } = useStore();
   const guide = useGuide();
+  const account = useAccount();
   const [q, setQ] = useState('');
   const [sel, setSel] = useState(0);
   const input = useRef(null);
@@ -35,7 +37,12 @@ export default function CommandPalette({ open, onClose }) {
 
   const items = useMemo(() => {
     const base = [
-      ...SECTIONS.map((s) => ({ group: 'Ir a', icon: s.icon, label: s.label, hint: s.sub || '', run: go(s.id) })),
+      ...SECTIONS.filter((s) => !s.hidden && (!s.admin || account.user?.role === 'admin')).map((s) => ({ group: 'Ir a', icon: s.icon, label: s.label, hint: s.sub || '', run: go(s.id) })),
+      ...(account.user
+        ? [{ group: 'Cuenta', icon: 'calendario', label: 'Sincronizar ahora', hint: account.user.email, run: () => account.syncNow() }]
+        : account.server === 'ok'
+          ? [{ group: 'Cuenta', icon: 'perfil', label: 'Entrar o crear cuenta', hint: 'Tus datos en todos tus dispositivos', run: go('acceso') }]
+          : []),
       { group: 'Acciones', icon: 'pesa', label: 'Empezar el entreno de hoy', hint: 'Entreno', run: go('entreno') },
       { group: 'Acciones', icon: 'ruta', label: 'Apuntar una carrera', hint: 'Entreno · Carrera', run: go('entreno', ['kynetia-tab', 'run']) },
       { group: 'Acciones', icon: 'cronometro', label: 'Apuntar un test Hyrox', hint: 'Entreno · Hyrox', run: go('entreno', ['kynetia-tab', 'hyrox']) },
@@ -80,7 +87,7 @@ export default function CommandPalette({ open, onClose }) {
       .sort((a, b) => a.s - b.s)
       .slice(0, 20);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [q, state.templates, state.customExercises, state.settings.tema]);
+  }, [q, state.templates, state.customExercises, state.settings.tema, account.user, account.server]);
 
   useEffect(() => setSel(0), [q]);
   useEffect(() => {
