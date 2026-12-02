@@ -58,6 +58,7 @@ export default function CommandPalette({ open, onClose }) {
           updateSettings({ tema });
         }
       },
+      { group: 'Acciones', icon: 'trofeo', label: 'Añadir objetivos sugeridos', hint: 'Progreso · Objetivos', run: go('progreso', ['kynetia-goals', 'suggest']) },
       { group: 'Acciones', icon: 'progreso', label: 'Informe del mes en PDF', hint: 'Imprimir o guardar', run: go('informe') },
       {
         group: 'Acciones',

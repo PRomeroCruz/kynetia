@@ -35,6 +35,10 @@ Por defecto, lunes a sábado (domingo descanso), torso / pierna con prioridad en
 - **Días de cansancio**: con energía 1-2 o agujetas 4-5 en Hoy, la sesión trae una serie menos por ejercicio.
 - **Natación**: pestaña propia en Entreno, con metros, minutos y ritmo por 100 m.
 
+## Objetivos
+
+En **Progreso → Objetivos**: peso, marca de fuerza, distancia o tiempo de carrera, sesiones, racha, días llegando a la proteína, test de estación Hyrox, tiempo total de HYROX y medidas corporales, cada uno con fecha límite. El botón **Sugeridos** propone objetivos para ahora, para el HYROX y para después, calculados con tus datos, y se añaden con un toque. En **Hoy** salen los tres más cercanos.
+
 ## Exportar
 
 - **Excel**: Perfil → Datos y copia → Descargar Excel. Un `.xlsx` con hojas de gimnasio, carrera, peso, comida y día a día (generado en el navegador, sin librerías).

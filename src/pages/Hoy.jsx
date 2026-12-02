@@ -20,6 +20,7 @@ import {
 import Icon from '../components/Icon.jsx';
 import { reminders } from '../lib/reminders.js';
 import Confetti from '../components/Confetti.jsx';
+import { goalProgress } from '../lib/progress.js';
 import { currentMeal, templateMacros, templatesOf } from '../lib/nutrition.js';
 
 const fmt = (n) => Number(n).toLocaleString('es-ES');
@@ -206,9 +207,54 @@ export default function Hoy() {
               })}
             </div>
           </section>
+
+          <GoalsMini state={state} />
         </div>
       </div>
     </div>
+  );
+}
+
+/* Tus objetivos más cercanos (o un acceso rápido para crearlos) */
+function GoalsMini({ state }) {
+  const open = () => sessionStorage.setItem('kynetia-goals', 'suggest');
+  const list = (state.goals || [])
+    .map((g) => ({ g, p: goalProgress(state, g) }))
+    .filter((x) => !x.p.done)
+    .sort((a, b) => (a.g.due || '9999') < (b.g.due || '9999') ? -1 : 1)
+    .slice(0, 3);
+  return (
+    <section className="card">
+      <div className="row between">
+        <h2 className="no-margin">Objetivos</h2>
+        <a className="btn ghost small-btn" href="#progreso" onClick={open}>
+          {list.length ? 'Ver todos' : 'Añadir'}
+        </a>
+      </div>
+      {list.length ? (
+        <ul className="goals goals-mini">
+          {list.map(({ g, p }) => (
+            <li key={g.id}>
+              <div className="row between">
+                <b>{g.n}</b>
+                <small className="mute">{Math.round(p.pct * 100)} %</small>
+              </div>
+              <div className="meter-track">
+                <i style={{ width: `${Math.max(2, p.pct * 100)}%` }} />
+              </div>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="mute small">
+          Aún no tienes objetivos.{' '}
+          <a href="#progreso" onClick={open}>
+            Elige unos sugeridos con un toque
+          </a>
+          .
+        </p>
+      )}
+    </section>
   );
 }
 

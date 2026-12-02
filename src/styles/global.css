@@ -6020,3 +6020,73 @@ html.theme-anim *::before {
   padding-left: 3px;
   padding-right: 3px;
 }
+
+/* Objetivos sugeridos */
+.suggest-goals {
+  margin-top: 14px;
+  padding: 14px;
+  border-radius: 16px;
+  border: 1px solid var(--accent-line);
+  background: linear-gradient(180deg, rgb(var(--accent-rgb) / 0.08), transparent);
+  display: grid;
+  gap: 10px;
+}
+.suggest-goals .tabs {
+  margin: 0;
+}
+.sugg-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: 8px;
+}
+.sugg-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--card-2);
+  border: 1px solid var(--line);
+}
+.sugg-list small {
+  font-size: 12px;
+}
+.goals-empty {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+.goals-empty p {
+  margin: 0;
+}
+.goal-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.goal-due {
+  font-weight: 700;
+  color: var(--mute);
+}
+.goal-due.soon {
+  color: var(--accent);
+}
+.goal-due.late,
+.goals li.late .goal-due {
+  color: var(--danger);
+}
+
+.goals-mini {
+  grid-template-columns: 1fr !important;
+  gap: 8px;
+}
+.goals-mini li {
+  padding: 10px 12px;
+}
