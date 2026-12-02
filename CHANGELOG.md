@@ -1,5 +1,16 @@
 # Cambios
 
+## 1.9.3 · 2 dic 2026
+- Admin en el móvil: cada usuario es una tarjeta con sus datos ordenados y los 4 botones en cuadrícula.
+- Kynetia siempre en oscuro: fuera la opción de apariencia.
+- Perfil → Ajustes: «Tus datos» por secciones (perfil, cuerpo, objetivo y metas del día) con un solo «Guardar cambios», y «Preferencias» con interruptores.
+- Metabolismo: «Claves para conseguirlo» según tu objetivo (definir, mantener o volumen) y «Tus datos» en una línea.
+- Pestañas de 2-3 opciones a partes iguales también en el móvil (Mi diario / Guía de comidas).
+- Récords con icono de trofeo propio en vez del emoji.
+- Editar sesiones guardadas (series, pesos, reps, ejercicios, fecha y nota) y editar las rutinas del plan con el lápiz.
+- Medidas: fecha y «Guardar medidas» juntos a la derecha.
+- Más espacio entre «Hoy toca» y el formulario.
+
 ## 1.9.2 · 2 dic 2026
 - Lección de los antiguos rediseñada: medallón con trazo dorado fino que se dibuja (casco corintio de perfil, escudo espartano o columna jónica), cita grande, número romano, «Para hoy» y flechas para pasar lecciones.
 - Fuera la cuenta de demostración: sin botón, sin ruta y `npm run db:setup` borra el usuario demo con todos sus datos.

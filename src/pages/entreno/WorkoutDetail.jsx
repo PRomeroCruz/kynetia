@@ -1,5 +1,9 @@
+import { Fragment, useState } from 'react';
 import { formatShort } from '../../lib/dates.js';
-import { e1rm, exInfo, lastExercise, nf, sessionSets, sessionVolume } from '../../lib/training.js';
+import NumInput from '../../components/NumInput.jsx';
+import { useStore } from '../../store/StoreContext.jsx';
+import Icon from '../../components/Icon.jsx';
+import { allExerciseNames, e1rm, exInfo, lastExercise, nf, sessionSets, sessionVolume } from '../../lib/training.js';
 
 const kgTxt = (n) => `${nf(Math.round(n * 10) / 10)} kg`;
 const sign = (n, unit = '') => `${n > 0 ? '+' : n < 0 ? '−' : '±'}${nf(Math.abs(Math.round(n * 10) / 10))}${unit}`;
@@ -50,7 +54,15 @@ export default function WorkoutDetail({ w, workouts }) {
         </div>
         <div>
           <small>Récords</small>
-          <b>{records ? `🏆 ${records}` : '—'}</b>
+          <b className={records ? 'wd-records' : ''}>
+            {records ? (
+              <>
+                <Icon name="trofeo" size={18} /> {records}
+              </>
+            ) : (
+              '—'
+            )}
+          </b>
         </div>
       </div>
 
@@ -94,6 +106,106 @@ export default function WorkoutDetail({ w, workouts }) {
             )}
           </article>
         ))}
+      </div>
+    </div>
+  );
+}
+
+/* Editar una sesión ya guardada: fecha, series (peso y reps), ejercicios y nota */
+export function SessionEditor({ w, onClose }) {
+  const { updateItem, notify } = useStore();
+  const [d, setD] = useState(w.d);
+  const [ex, setEx] = useState(() => w.ex.map((x) => ({ n: x.n, sets: x.sets.map((s) => ({ kg: s.kg ?? null, r: s.r ?? null })) })));
+  const [nota, setNota] = useState(w.nota || '');
+  const [add, setAdd] = useState('');
+  const names = allExerciseNames();
+
+  const change = (fn) =>
+    setEx((list) => {
+      const copy = structuredClone(list);
+      fn(copy);
+      return copy;
+    });
+
+  function save() {
+    const clean = ex.map((x) => ({ n: x.n, sets: x.sets.filter((s) => s.r > 0).map((s) => ({ kg: s.kg || 0, r: s.r })) })).filter((x) => x.sets.length);
+    if (!clean.length) return notify('Deja al menos una serie con repeticiones');
+    updateItem('workouts', w.id, { d, ex: clean, nota: nota.trim() });
+    notify('Sesión actualizada');
+    onClose();
+  }
+
+  function addExercise(e) {
+    e.preventDefault();
+    const n = add.trim();
+    if (!names.includes(n)) return notify('Elige un ejercicio de la lista');
+    change((l) => l.push({ n, sets: [{ kg: null, r: null }] }));
+    setAdd('');
+  }
+
+  return (
+    <div className="wd sess-edit">
+      <div className="sess-head">
+        <b>Editar sesión</b>
+        <label className="date-field">
+          Fecha
+          <input type="date" value={d} onChange={(e) => setD(e.target.value)} />
+        </label>
+      </div>
+      <div className="sess-list">
+        {ex.map((x, i) => {
+          const unit = exInfo(x.n).unit;
+          return (
+            <article key={`${x.n}-${i}`} className="wd-ex">
+              <header className="row between">
+                <b>{x.n}</b>
+                <button type="button" className="hist-del" aria-label={`Quitar ${x.n}`} onClick={() => change((l) => l.splice(i, 1))}>
+                  <Icon name="papelera" size={16} />
+                </button>
+              </header>
+              <div className="sess-sets">
+                <span className="sess-h">Serie</span>
+                <span className="sess-h">{unit === 'kg' ? 'Peso (kg)' : '—'}</span>
+                <span className="sess-h">{unit === 's' ? 'Segundos' : unit === 'm' ? 'Metros' : 'Reps'}</span>
+                <span />
+                {x.sets.map((s, j) => (
+                  <Fragment key={j}>
+                    <span className="sess-n">{j + 1}</span>
+                    <NumInput aria-label={`Peso serie ${j + 1}`} disabled={unit !== 'kg'} placeholder={unit === 'kg' ? 'kg' : '—'} value={s.kg} onChange={(n) => change((l) => (l[i].sets[j].kg = n))} />
+                    <NumInput decimals={false} aria-label={`Repeticiones serie ${j + 1}`} value={s.r} onChange={(n) => change((l) => (l[i].sets[j].r = n))} />
+                    <button type="button" className="sess-x" aria-label={`Quitar serie ${j + 1}`} onClick={() => change((l) => l[i].sets.splice(j, 1))}>
+                      ×
+                    </button>
+                  </Fragment>
+                ))}
+              </div>
+              <button type="button" className="btn small-btn" onClick={() => change((l) => l[i].sets.push({ ...(l[i].sets.at(-1) || { kg: null, r: null }) }))}>
+                + Añadir serie
+              </button>
+            </article>
+          );
+        })}
+      </div>
+      <form className="row nowrap" onSubmit={addExercise}>
+        <input list="exercise-list-edit" placeholder="Añadir un ejercicio que se te olvidó" value={add} onChange={(e) => setAdd(e.target.value)} />
+        <button className="btn">Añadir</button>
+      </form>
+      <datalist id="exercise-list-edit">
+        {names.map((n) => (
+          <option key={n} value={n} />
+        ))}
+      </datalist>
+      <label className="form-label">
+        Notas
+        <textarea value={nota} onChange={(e) => setNota(e.target.value)} placeholder="Sensaciones, molestias…" />
+      </label>
+      <div className="row">
+        <button type="button" className="btn primary grow" onClick={save}>
+          Guardar cambios
+        </button>
+        <button type="button" className="btn ghost" onClick={onClose}>
+          Cancelar
+        </button>
       </div>
     </div>
   );

@@ -7,7 +7,6 @@ import { allExerciseNames } from '../lib/training.js';
 import { currentMeal, templateMacros, templatesOf } from '../lib/nutrition.js';
 import { today } from '../lib/dates.js';
 import { navigate } from '../lib/nav.js';
-import { applyTheme } from '../lib/theme.js';
 import { useAccount } from '../store/AccountContext.jsx';
 
 const norm = (s) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
@@ -47,17 +46,6 @@ export default function CommandPalette({ open, onClose }) {
       { group: 'Acciones', icon: 'balanza', label: 'Pesarme hoy', hint: 'Metabolismo', run: go('metabolismo') },
       { group: 'Acciones', icon: 'estrella', label: 'Crear una rutina', hint: 'Ejercicios · Mis rutinas', run: go('ejercicios', ['kynetia-ex-tab', 'routines']) },
       { group: 'Acciones', icon: 'escudo', label: 'Descargar copia de seguridad', hint: 'Perfil · Datos', run: go('perfil', ['kynetia-perfil-tab', 'datos']) },
-      {
-        group: 'Acciones',
-        icon: 'luna',
-        label: state.settings.tema === 'claro' ? 'Cambiar a modo oscuro' : 'Cambiar a modo claro',
-        hint: 'Apariencia',
-        run: () => {
-          const tema = state.settings.tema === 'claro' ? 'oscuro' : 'claro';
-          applyTheme(tema, true);
-          updateSettings({ tema });
-        }
-      },
       { group: 'Acciones', icon: 'trofeo', label: 'Añadir objetivos sugeridos', hint: 'Progreso · Objetivos', run: go('progreso', ['kynetia-goals', 'suggest']) },
       { group: 'Acciones', icon: 'progreso', label: 'Informe del mes en PDF', hint: 'Imprimir o guardar', run: go('informe') },
       {
@@ -94,7 +82,7 @@ export default function CommandPalette({ open, onClose }) {
       .sort((a, b) => a.s - b.s)
       .slice(0, 20);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [q, state.templates, state.customExercises, state.settings.tema, account.user, account.server]);
+  }, [q, state.templates, state.customExercises, account.user, account.server]);
 
   useEffect(() => setSel(0), [q]);
   useEffect(() => {

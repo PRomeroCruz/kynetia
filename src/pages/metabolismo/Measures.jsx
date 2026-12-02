@@ -63,7 +63,6 @@ export default function Measures() {
           <h2 className="no-margin">Medidas corporales</h2>
           <p className="mute small no-margin">Mídete cada 2-4 semanas, por la mañana y en el mismo sitio. Peso en kg, el resto en cm.</p>
         </div>
-        <input type="date" className="compact-date" aria-label="Fecha de las medidas" value={d} max={today()} onChange={(e) => setD(e.target.value)} />
       </div>
 
       <form className="measure-form" onSubmit={save}>
@@ -85,7 +84,13 @@ export default function Measures() {
             </label>
           ))}
         </div>
-        <button className="btn primary">Guardar medidas</button>
+        <div className="measure-actions">
+          <label className="measure-date">
+            <span>Fecha</span>
+            <input type="date" aria-label="Fecha de las medidas" value={d} max={today()} onChange={(e) => setD(e.target.value)} />
+          </label>
+          <button className="btn primary">Guardar medidas</button>
+        </div>
       </form>
 
       {list.length > 0 && (

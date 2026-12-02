@@ -12,7 +12,6 @@ import { nf, pace } from '../lib/training.js';
 import pkg from '../../package.json';
 import Heatmap from '../components/Heatmap.jsx';
 import { badges, recentGrid } from '../lib/progress.js';
-import { applyTheme } from '../lib/theme.js';
 import { useInstall } from '../hooks/useInstall.js';
 import AccountCard from './perfil/AccountCard.jsx';
 import { downloadExcel } from '../lib/export.js';
@@ -34,6 +33,10 @@ export default function Perfil() {
   const { settings } = state;
   const [form, setForm] = useState({ nombre: settings.nombre, bio: settings.bio });
   const [goals, setGoals] = useState({ aguaObj: settings.aguaObj, pasosObj: settings.pasosObj, suenoObj: settings.suenoObj });
+  const [body, setBody] = useState({ altura: settings.altura ?? '', edad: settings.edad ?? '', sexo: settings.sexo || 'h', grasa: settings.grasa ?? '', objetivo: settings.objetivo || 'volumen' });
+  useEffect(() => {
+    setBody({ altura: settings.altura ?? '', edad: settings.edad ?? '', sexo: settings.sexo || 'h', grasa: settings.grasa ?? '', objetivo: settings.objetivo || 'volumen' });
+  }, [settings.altura, settings.edad, settings.sexo, settings.grasa, settings.objetivo]);
   const [confirmReset, setConfirmReset] = useState(false);
   const inst = useInstall();
   const account = useAccount();
@@ -76,10 +79,6 @@ export default function Perfil() {
     { icon: 'ejercicios', label: 'Rutinas y ejercicios propios', value: state.customRoutines.length + state.customExercises.length }
   ];
 
-  const setTema = (tema) => {
-    applyTheme(tema, true);
-    updateSettings({ tema });
-  };
 
   const [pushState, setPushState] = useState(null); // null | 'ok' | 'sw' | 'server' | 'login'
 
@@ -136,6 +135,37 @@ export default function Perfil() {
     updateSettings({ nombre, bio: form.bio.trim().slice(0, 80) });
     if (account.user && account.user.name !== nombre) account.changeName(nombre).catch(() => {});
     notify('Perfil guardado');
+  }
+
+  /* Guarda todos tus datos de una vez (perfil, cuerpo, objetivo y metas del día) */
+  function onSaveAll(e) {
+    e.preventDefault();
+    const nombre = form.nombre.trim();
+    if (!nombre) return notify('Escribe tu nombre');
+    const n = (v) => parseFloat(String(v).replace(',', '.'));
+    const agua = Math.round(n(goals.aguaObj));
+    const pasos = Math.round(n(goals.pasosObj));
+    const sueno = n(goals.suenoObj);
+    if (!(agua >= 1 && agua <= 30 && pasos >= 1000 && pasos <= 50000 && sueno >= 4 && sueno <= 12)) return notify('Revisa tus metas del día: algún valor no es válido');
+    const altura = n(body.altura);
+    const edad = n(body.edad);
+    const grasa = n(body.grasa);
+    if (body.altura !== '' && !(altura >= 120 && altura <= 230)) return notify('La altura va en cm (entre 120 y 230)');
+    if (body.edad !== '' && !(edad >= 14 && edad <= 99)) return notify('Revisa tu edad');
+    updateSettings({
+      nombre,
+      bio: form.bio.trim().slice(0, 80),
+      aguaObj: agua,
+      pasosObj: pasos,
+      suenoObj: sueno,
+      objetivo: body.objetivo,
+      sexo: body.sexo,
+      ...(altura ? { altura: Math.round(altura) } : {}),
+      ...(edad ? { edad: Math.round(edad) } : {}),
+      grasa: grasa > 3 && grasa < 60 ? grasa : null
+    });
+    if (account.user && account.user.name !== nombre) account.changeName(nombre).catch(() => {});
+    notify('Datos guardados');
   }
 
   function onSaveGoals(e) {
@@ -371,28 +401,151 @@ export default function Perfil() {
         )}
 
         {tab === 'ajustes' && (
-          <div className="grid-2">
-            <section className="card">
-              <h2>Apariencia</h2>
-              <div className="theme-pick" role="radiogroup" aria-label="Tema">
-                {[
-                  ['oscuro', 'Oscuro', 'luna'],
-                  ['claro', 'Claro', 'hoy'],
-                  ['auto', 'Automático', 'info']
-                ].map(([id, label, icon]) => (
-                  <button key={id} type="button" role="radio" aria-checked={(settings.tema || 'oscuro') === id} className={(settings.tema || 'oscuro') === id ? 'on' : ''} onClick={() => setTema(id)}>
-                    <span className={`theme-swatch ${id}`} aria-hidden="true" />
-                    <Icon name={icon} size={16} />
-                    {label}
-                  </button>
-                ))}
+          <div className="settings">
+            <form className="card settings-card" onSubmit={onSaveAll}>
+              <div className="settings-head">
+                <div>
+                  <h2 className="no-margin">Tus datos</h2>
+                  <p className="mute small no-margin">Con ellos calculo tus calorías, tu proteína, tu plan y tus avisos.</p>
+                </div>
+                <button className="btn primary settings-save" type="submit">
+                  Guardar cambios
+                </button>
               </div>
-              <p className="mute small">«Automático» sigue el modo del móvil o del ordenador.</p>
-            </section>
 
-            <section className="card">
-              <div className="row between">
-                <h2 className="no-margin">Creatina en la misión</h2>
+              <div className="settings-row">
+                <div className="settings-label">
+                  <span className="settings-ico">
+                    <Icon name="perfil" size={18} />
+                  </span>
+                  <div>
+                    <b>Perfil</b>
+                    <small>Cómo apareces en la app.</small>
+                  </div>
+                </div>
+                <div className="settings-fields two">
+                  <label>
+                    Nombre
+                    <input value={form.nombre} onChange={(e) => setForm({ ...form, nombre: e.target.value })} autoComplete="given-name" maxLength={40} />
+                  </label>
+                  <label>
+                    Frase de perfil
+                    <input value={form.bio} onChange={(e) => setForm({ ...form, bio: e.target.value })} placeholder="Entrena. Registra. Evoluciona." maxLength={80} />
+                  </label>
+                </div>
+              </div>
+
+              <div className="settings-row">
+                <div className="settings-label">
+                  <span className="settings-ico">
+                    <Icon name="balanza" size={18} />
+                  </span>
+                  <div>
+                    <b>Cuerpo</b>
+                    <small>Para tu gasto diario. El peso se apunta en Hoy o en Progreso.</small>
+                  </div>
+                </div>
+                <div className="settings-fields four">
+                  <label>
+                    Altura
+                    <span className="unit-field">
+                      <input inputMode="numeric" value={body.altura} onChange={(e) => setBody({ ...body, altura: e.target.value })} />
+                      <i>cm</i>
+                    </span>
+                  </label>
+                  <label>
+                    Edad
+                    <span className="unit-field">
+                      <input inputMode="numeric" value={body.edad} onChange={(e) => setBody({ ...body, edad: e.target.value })} />
+                      <i>años</i>
+                    </span>
+                  </label>
+                  <label>
+                    Sexo
+                    <select value={body.sexo} onChange={(e) => setBody({ ...body, sexo: e.target.value })}>
+                      <option value="h">Hombre</option>
+                      <option value="m">Mujer</option>
+                    </select>
+                  </label>
+                  <label>
+                    Grasa (opcional)
+                    <span className="unit-field">
+                      <input inputMode="decimal" placeholder="—" value={body.grasa} onChange={(e) => setBody({ ...body, grasa: e.target.value })} />
+                      <i>%</i>
+                    </span>
+                  </label>
+                </div>
+              </div>
+
+              <div className="settings-row">
+                <div className="settings-label">
+                  <span className="settings-ico">
+                    <Icon name="trofeo" size={18} />
+                  </span>
+                  <div>
+                    <b>Objetivo</b>
+                    <small>Cambia tus calorías, tu proteína y la guía de comidas.</small>
+                  </div>
+                </div>
+                <div className="settings-fields">
+                  <div className="goal-pick" role="radiogroup" aria-label="Objetivo">
+                    {Object.entries(GOALS).map(([id, g]) => (
+                      <button key={id} type="button" role="radio" aria-checked={body.objetivo === id} className={body.objetivo === id ? 'on' : ''} onClick={() => setBody({ ...body, objetivo: id })}>
+                        <b>{g.label}</b>
+                        <small>{g.hint}</small>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              <div className="settings-row">
+                <div className="settings-label">
+                  <span className="settings-ico">
+                    <Icon name="hoy" size={18} />
+                  </span>
+                  <div>
+                    <b>Metas del día</b>
+                    <small>Lo que cuenta en tu misión de Hoy.</small>
+                  </div>
+                </div>
+                <div className="settings-fields three">
+                  <label>
+                    Agua
+                    <span className="unit-field">
+                      <input inputMode="numeric" value={goals.aguaObj} onChange={(e) => setGoals({ ...goals, aguaObj: e.target.value })} />
+                      <i>vasos</i>
+                    </span>
+                  </label>
+                  <label>
+                    Pasos
+                    <input inputMode="numeric" value={goals.pasosObj} onChange={(e) => setGoals({ ...goals, pasosObj: e.target.value })} />
+                  </label>
+                  <label>
+                    Sueño
+                    <span className="unit-field">
+                      <input inputMode="decimal" value={goals.suenoObj} onChange={(e) => setGoals({ ...goals, suenoObj: e.target.value })} />
+                      <i>h</i>
+                    </span>
+                  </label>
+                </div>
+              </div>
+
+              <button className="btn primary settings-save-bottom" type="submit">
+                Guardar cambios
+              </button>
+            </form>
+
+            <section className="card settings-card">
+              <h2>Preferencias</h2>
+              <div className="pref-row">
+                <span className="settings-ico">
+                  <Icon name="escudo" size={18} />
+                </span>
+                <div className="grow">
+                  <b>Creatina en la misión</b>
+                  <small>Si no tomas creatina, desactívalo y desaparece de la misión y de los avisos.</small>
+                </div>
                 <button
                   type="button"
                   role="switch"
@@ -404,92 +557,34 @@ export default function Perfil() {
                   <i />
                 </button>
               </div>
-              <p className="mute small">Si no tomas creatina, desactívalo y desaparece de la misión y de los avisos.</p>
-            </section>
-
-            <section className="card">
-              <div className="row between">
-                <h2 className="no-margin">Avisos</h2>
+              <div className="pref-row">
+                <span className="settings-ico">
+                  <Icon name="info" size={18} />
+                </span>
+                <div className="grow">
+                  <b>Avisos</b>
+                  <small>Te aviso si te falta pesarte, el entreno, la creatina, el agua o la proteína según la hora, y cada tarde un resumen con la app cerrada.</small>
+                  {!notifSupported && <p className="note">Este navegador no permite notificaciones. En iPhone, instala la app primero.</p>}
+                  {settings.avisos && pushState && (
+                    <p className="advice tone-ok small">
+                      {pushState === 'ok'
+                        ? 'Activados también con la app cerrada.'
+                        : pushState === 'login'
+                          ? 'Para recibirlos con la app cerrada, entra con tu cuenta y vuelve a activarlos.'
+                          : pushState === 'sw'
+                            ? 'Con la app cerrada solo funcionan en la versión publicada.'
+                            : 'El servidor aún no tiene configuradas las notificaciones push (mira el README).'}
+                    </p>
+                  )}
+                  {settings.avisos && pushState === 'ok' && (
+                    <button type="button" className="btn small-btn" onClick={() => testPush().then(() => notify('Aviso de prueba enviado')).catch((e) => notify(e.message))}>
+                      Enviar un aviso de prueba
+                    </button>
+                  )}
+                </div>
                 <button type="button" role="switch" aria-checked={!!settings.avisos} className={`switch ${settings.avisos ? 'on' : ''}`} onClick={toggleAvisos} aria-label="Avisos en el móvil">
                   <i />
                 </button>
-              </div>
-              <p className="mute small">
-                Te aviso si te falta pesarte, el entreno, la creatina, el agua o la proteína según la hora. Siempre salen arriba en Hoy; con esto activado, también como notificación mientras Kynetia esté abierta o en segundo plano.
-              </p>
-              {!notifSupported && <p className="note">Este navegador no permite notificaciones. En iPhone, instala la app primero.</p>}
-              {settings.avisos && (
-                <p className="advice tone-ok small">
-                  {pushState === 'ok'
-                    ? 'Activados también con la app cerrada: cada tarde te llega un resumen de lo que te falta.'
-                    : pushState === 'login'
-                      ? 'Para recibirlos con la app cerrada, entra con tu cuenta y vuelve a activarlos.'
-                      : pushState === 'sw'
-                        ? 'Con la app cerrada solo funcionan en la versión publicada (Vercel o npm run preview).'
-                        : pushState === 'server'
-                          ? 'El servidor aún no tiene configuradas las notificaciones push (mira el README).'
-                          : 'Activados.'}
-                </p>
-              )}
-              {settings.avisos && pushState === 'ok' && (
-                <button type="button" className="btn small-btn" onClick={() => testPush().then(() => notify('Aviso de prueba enviado')).catch((e) => notify(e.message))}>
-                  Enviar un aviso de prueba
-                </button>
-              )}
-            </section>
-
-            <section className="card">
-              <h2>Tus datos</h2>
-              <form className="form" onSubmit={onSave}>
-                <label>
-                  Nombre
-                  <input value={form.nombre} onChange={(e) => setForm({ ...form, nombre: e.target.value })} autoComplete="given-name" maxLength={40} />
-                </label>
-                <label>
-                  Frase de perfil
-                  <input value={form.bio} onChange={(e) => setForm({ ...form, bio: e.target.value })} placeholder="Entrena. Registra. Evoluciona." maxLength={80} />
-                </label>
-                <button className="btn primary" type="submit">
-                  Guardar
-                </button>
-              </form>
-            </section>
-
-            <section className="card">
-              <h2>Objetivos diarios</h2>
-              <form className="form" onSubmit={onSaveGoals}>
-                <div className="form-3">
-                  <label>
-                    Vasos de agua
-                    <input inputMode="numeric" value={goals.aguaObj} onChange={(e) => setGoals({ ...goals, aguaObj: e.target.value })} />
-                  </label>
-                  <label>
-                    Pasos
-                    <input inputMode="numeric" value={goals.pasosObj} onChange={(e) => setGoals({ ...goals, pasosObj: e.target.value })} />
-                  </label>
-                  <label>
-                    Horas de sueño
-                    <input inputMode="decimal" value={goals.suenoObj} onChange={(e) => setGoals({ ...goals, suenoObj: e.target.value })} />
-                  </label>
-                </div>
-                <button className="btn primary" type="submit">
-                  Guardar objetivos
-                </button>
-              </form>
-            </section>
-
-            <section className="card span-2">
-              <div className="row between">
-                <div>
-                  <h2 className="no-margin">Cuerpo y objetivo</h2>
-                  <p className="mute small no-margin">
-                    {settings.altura ? `${settings.altura} cm` : 'Sin altura'} · {settings.edad ? `${settings.edad} años` : 'sin edad'} ·{' '}
-                    {GOALS[settings.objetivo]?.label || 'Volumen limpio'}
-                  </p>
-                </div>
-                <a className="btn" href="#metabolismo">
-                  Editar en Metabolismo
-                </a>
               </div>
             </section>
           </div>

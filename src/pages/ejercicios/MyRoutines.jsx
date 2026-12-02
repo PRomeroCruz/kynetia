@@ -85,7 +85,7 @@ export default function MyRoutines() {
   );
 }
 
-function RoutineEditor({ value, onSave, onCancel, notify }) {
+export function RoutineEditor({ value, onSave, onCancel, notify }) {
   const [r, setR] = useState(value);
   const [add, setAdd] = useState('');
   const names = allExerciseNames();

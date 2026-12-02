@@ -1,9 +1,8 @@
 /* Tema de la app: 'oscuro', 'claro' o 'auto' (el del sistema) */
 const media = () => window.matchMedia?.('(prefers-color-scheme: light)');
 
-export function resolveTheme(pref) {
-  if (pref === 'claro') return 'light';
-  if (pref === 'auto') return media()?.matches ? 'light' : 'dark';
+/* Kynetia es siempre oscura (el tema claro se quitó en la v1.9.3) */
+export function resolveTheme() {
   return 'dark';
 }
 

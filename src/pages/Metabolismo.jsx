@@ -6,6 +6,7 @@ import { useStore } from '../store/StoreContext.jsx';
 import { addDays, diffDays, today } from '../lib/dates.js';
 import { currentWeight } from '../lib/nutrition.js';
 import { toNum } from '../lib/training.js';
+import Icon from '../components/Icon.jsx';
 import { GOALS, MIN_FOOD_DAYS, MIN_WEIGHINS, WINDOW, advice, estimate, realTdee, targets, trend, weights } from '../lib/metabolism.js';
 
 const fmt = (n) => Math.round(n).toLocaleString('es-ES');
@@ -19,13 +20,30 @@ const PARTS = [
   ['digestion', 'Digestión', 'Digerir lo que comes (≈10 %)']
 ];
 
-const TIPS = [
-  ['Bebe calorías', 'Tu batido de 900 kcal entra mejor que un plato. Es la forma más fácil de llegar.'],
-  ['Densidad calórica', 'Aceite de oliva, frutos secos, crema de cacahuete, avena y arroz suman mucho sin llenar.'],
-  ['Más comidas, no más grandes', 'Cinco o seis tomas al día cuestan menos que tres comidas enormes.'],
-  ['Ajusta cada dos semanas', 'Mira la tendencia, no el peso de un día. El agua y la sal lo mueven hasta 1 kg.'],
-  ['Duerme', 'Dormir poco sube el hambre de lo que no toca y baja el rendimiento.']
-];
+/* Claves según el objetivo: [icono, título, texto] */
+const TIPS = {
+  volumen: [
+    ['gota', 'Bebe calorías', 'Un batido con leche, avena y crema de cacahuete entra mejor que un plato más.'],
+    ['fuego', 'Densidad calórica', 'Aceite de oliva, frutos secos, avena y arroz suman mucho sin llenar.'],
+    ['plato', 'Más tomas, no más grandes', 'Cinco o seis comidas al día cuestan menos que tres enormes.'],
+    ['progreso', 'Ajusta cada 2 semanas', 'Mira la tendencia, no el peso de un día: el agua y la sal lo mueven hasta 1 kg.'],
+    ['luna', 'Duerme 7-9 h', 'Dormir poco baja el rendimiento y frena la ganancia de músculo.']
+  ],
+  definir: [
+    ['plato', 'Medio plato de verdura', 'Sacia mucho con muy pocas calorías.'],
+    ['pesa', 'Proteína en cada comida', 'Te ayuda a no perder músculo mientras bajas grasa.'],
+    ['ruta', 'Muévete más', 'Los pasos queman más de lo que parece y no dan hambre.'],
+    ['progreso', 'Paciencia', 'Entre 0,3 y 0,7 kg por semana: más rápido suele ser músculo y agua.'],
+    ['luna', 'Duerme bien', 'Con sueño corto hay más hambre de lo que no toca.']
+  ],
+  mantener: [
+    ['calendario', 'Horarios parecidos', 'Comer a horas similares ayuda a no picar.'],
+    ['pesa', 'Proteína repartida', 'En 4-5 tomas al día para recomponer: más músculo, misma báscula.'],
+    ['progreso', 'Vigila la tendencia', 'Si sube o baja más de 1 kg en 2 semanas, ajusta los hidratos.'],
+    ['fuego', 'Entrena con progresión', 'Sube peso o repeticiones poco a poco para cambiar el cuerpo.'],
+    ['luna', 'Duerme', 'El descanso es parte del entreno.']
+  ]
+};
 
 export default function Metabolismo() {
   const { state, updateSettings, setWeight, notify } = useStore();
@@ -222,47 +240,71 @@ export default function Metabolismo() {
 
       <Measures />
 
-      <div className="grid-2">
-        {/* Datos */}
-        <section className="card">
-          <h2>Tus datos</h2>
-          <form className="form form-grid" onSubmit={saveData}>
-            <label>
-              Altura (cm)
-              <input inputMode="numeric" value={form.altura} onChange={(e) => setForm({ ...form, altura: e.target.value })} />
-            </label>
-            <label>
-              Edad
-              <input inputMode="numeric" value={form.edad} onChange={(e) => setForm({ ...form, edad: e.target.value })} />
-            </label>
-            <label>
-              Sexo
-              <select value={form.sexo} onChange={(e) => setForm({ ...form, sexo: e.target.value })}>
-                <option value="h">Hombre</option>
-                <option value="m">Mujer</option>
-              </select>
-            </label>
-            <label>
-              % de grasa (opcional)
-              <input inputMode="decimal" placeholder="Si lo sabes" value={form.grasa} onChange={(e) => setForm({ ...form, grasa: e.target.value })} />
-            </label>
-            <button className="btn primary full">Guardar datos</button>
-          </form>
-        </section>
+      {/* Consejos según tu objetivo */}
+      <section className="card tips-card">
+        <div className="row between">
+          <div>
+            <p className="eyebrow no-margin">Tu objetivo: {GOALS[s.objetivo]?.label || 'Volumen limpio'}</p>
+            <h2 className="no-margin">Claves para conseguirlo</h2>
+          </div>
+          <a className="btn ghost small-btn" href="#perfil" onClick={() => sessionStorage.setItem('kynetia-perfil-tab', 'ajustes')}>
+            Cambiar objetivo
+          </a>
+        </div>
+        <div className="tip-tiles">
+          {(TIPS[s.objetivo] || TIPS.volumen).map(([icon, h, p], i) => (
+            <div key={h} className="tip-tile">
+              <span className="tip-num">{String(i + 1).padStart(2, '0')}</span>
+              <span className="tip-ico">
+                <Icon name={icon} size={18} />
+              </span>
+              <b>{h}</b>
+              <small>{p}</small>
+            </div>
+          ))}
+        </div>
+      </section>
 
-        {/* Consejos */}
-        <section className="card">
-          <h2>Si te cuesta ganar peso</h2>
-          <ol className="tips">
-            {TIPS.map(([h, p]) => (
-              <li key={h}>
-                <b>{h}</b>
-                <span className="mute">{p}</span>
-              </li>
-            ))}
-          </ol>
-        </section>
-      </div>
+      {/* Datos */}
+      <section className="card body-card">
+        <div className="row between">
+          <div>
+            <h2 className="no-margin">Tus datos</h2>
+            <p className="mute small no-margin">Para calcular tu gasto basal. También se cambian en Perfil → Ajustes.</p>
+          </div>
+        </div>
+        <form className="body-form" onSubmit={saveData}>
+          <label>
+            Altura
+            <span className="unit-field">
+              <input inputMode="numeric" value={form.altura} onChange={(e) => setForm({ ...form, altura: e.target.value })} />
+              <i>cm</i>
+            </span>
+          </label>
+          <label>
+            Edad
+            <span className="unit-field">
+              <input inputMode="numeric" value={form.edad} onChange={(e) => setForm({ ...form, edad: e.target.value })} />
+              <i>años</i>
+            </span>
+          </label>
+          <label>
+            Sexo
+            <select value={form.sexo} onChange={(e) => setForm({ ...form, sexo: e.target.value })}>
+              <option value="h">Hombre</option>
+              <option value="m">Mujer</option>
+            </select>
+          </label>
+          <label>
+            Grasa (opcional)
+            <span className="unit-field">
+              <input inputMode="decimal" placeholder="—" value={form.grasa} onChange={(e) => setForm({ ...form, grasa: e.target.value })} />
+              <i>%</i>
+            </span>
+          </label>
+          <button className="btn primary">Guardar datos</button>
+        </form>
+      </section>
     </div>
   );
 }
