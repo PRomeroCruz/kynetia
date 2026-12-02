@@ -24,7 +24,7 @@ import { reminders } from '../lib/reminders.js';
 import Confetti from '../components/Confetti.jsx';
 import { goalProgress } from '../lib/progress.js';
 import Emblem from '../components/Emblem.jsx';
-import GreekArt from '../components/GreekArt.jsx';
+import GodCoin, { GODS } from '../components/GodCoin.jsx';
 import { LESSONS, lessonIndex } from '../data/lessons.js';
 import { useWorkout } from '../store/WorkoutContext.jsx';
 import { currentMeal, templateMacros, templatesOf } from '../lib/nutrition.js';
@@ -341,10 +341,18 @@ function Lesson() {
   const [n, setN] = useState(0);
   const i = lessonIndex(n);
   const l = LESSONS[i];
+  const god = GODS[i % GODS.length];
   return (
     <section className="card lesson" aria-label="Lección de los antiguos">
-      <div className="lesson-art">
-        <GreekArt key={i} kind={l.e} size={196} />
+      <div className="lesson-hero">
+        <div className="lesson-coin" key={i}>
+          <GodCoin god={god} size={230} />
+        </div>
+        <div className="lesson-god">
+          <span className="lesson-greek">{god.greek}</span>
+          <b>{god.name}</b>
+          <small>{god.role}</small>
+        </div>
       </div>
       <div className="lesson-body">
         <div className="lesson-top">

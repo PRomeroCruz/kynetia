@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import Icon from '../components/Icon.jsx';
 import BarChart from '../components/BarChart.jsx';
+import { useConfirm } from '../components/Confirm.jsx';
 import { api } from '../lib/api.js';
 import { useAccount } from '../store/AccountContext.jsx';
 import { useStore } from '../store/StoreContext.jsx';
@@ -23,7 +24,7 @@ export default function Admin() {
   const [users, setUsers] = useState([]);
   const [q, setQ] = useState('');
   const [error, setError] = useState('');
-  const [confirm, setConfirm] = useState(null);
+  const ask = useConfirm();
   const [temp, setTemp] = useState(null); // { name, pass }
 
   const loadUsers = useCallback(
@@ -80,8 +81,8 @@ export default function Admin() {
   }
 
   async function remove(u) {
-    if (confirm !== u.id) return setConfirm(u.id);
-    setConfirm(null);
+    const ok = await ask({ title: `¿Borrar la cuenta de ${u.name}?`, text: `Se borran su cuenta (${u.email}) y todos sus datos. No se puede deshacer.`, ok: 'Borrar cuenta', danger: true });
+    if (!ok) return;
     try {
       await api(`/admin/users/${u.id}`, { method: 'DELETE' });
       setUsers((list) => list.filter((x) => x.id !== u.id));
@@ -226,8 +227,8 @@ export default function Admin() {
                           <button type="button" className="btn small-btn" onClick={() => tempPassword(u)} title="Si ha olvidado la contraseña">
                             Contraseña
                           </button>
-                          <button type="button" className={`btn small-btn ${confirm === u.id ? 'danger' : 'ghost'}`} onClick={() => remove(u)}>
-                            {confirm === u.id ? '¿Borrar?' : 'Borrar'}
+                          <button type="button" className="btn small-btn danger-outline" onClick={() => remove(u)}>
+                            Borrar
                           </button>
                         </>
                       )}

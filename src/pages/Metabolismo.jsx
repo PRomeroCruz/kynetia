@@ -86,6 +86,7 @@ export default function Metabolismo() {
     notify('Peso de hoy guardado');
   }
 
+  const toAjustes = () => sessionStorage.setItem('kynetia-perfil-tab', 'ajustes');
   const source = { real: 'Calculado con tu metabolismo real', formula: 'Estimado con tus datos y tu actividad', peso: 'Aproximado: completa tus datos para afinarlo' };
 
   return (
@@ -126,13 +127,13 @@ export default function Metabolismo() {
             </div>
           )}
         </div>
-        <div className="segmented" role="radiogroup" aria-label="Objetivo">
-          {Object.entries(GOALS).map(([id, g]) => (
-            <button key={id} type="button" role="radio" aria-checked={s.objetivo === id} className={s.objetivo === id ? 'on' : ''} onClick={() => updateSettings({ objetivo: id })}>
-              <b>{g.label}</b>
-              <small>{g.hint}</small>
-            </button>
-          ))}
+        <div className="goal-line">
+          <span>
+            Objetivo: <b>{GOALS[s.objetivo]?.label || 'Volumen limpio'}</b> · {s.altura ? `${s.altura} cm` : 'sin altura'} · {s.edad ? `${s.edad} años` : 'sin edad'}
+          </span>
+          <a className="btn ghost small-btn" href="#perfil" onClick={toAjustes}>
+            Cambiar mis datos
+          </a>
         </div>
       </section>
 
@@ -166,7 +167,7 @@ export default function Metabolismo() {
               </p>
             </>
           ) : (
-            <p className="mute">Rellena tu edad en «Tus datos» para calcular tu gasto basal.</p>
+            <p className="mute">Pon tu edad en Perfil → Ajustes → Tus datos para calcular tu gasto basal.</p>
           )}
         </section>
 
@@ -247,7 +248,7 @@ export default function Metabolismo() {
             <p className="eyebrow no-margin">Tu objetivo: {GOALS[s.objetivo]?.label || 'Volumen limpio'}</p>
             <h2 className="no-margin">Claves para conseguirlo</h2>
           </div>
-          <a className="btn ghost small-btn" href="#perfil" onClick={() => sessionStorage.setItem('kynetia-perfil-tab', 'ajustes')}>
+          <a className="btn ghost small-btn" href="#perfil" onClick={toAjustes}>
             Cambiar objetivo
           </a>
         </div>
@@ -265,46 +266,6 @@ export default function Metabolismo() {
         </div>
       </section>
 
-      {/* Datos */}
-      <section className="card body-card">
-        <div className="row between">
-          <div>
-            <h2 className="no-margin">Tus datos</h2>
-            <p className="mute small no-margin">Para calcular tu gasto basal. También se cambian en Perfil → Ajustes.</p>
-          </div>
-        </div>
-        <form className="body-form" onSubmit={saveData}>
-          <label>
-            Altura
-            <span className="unit-field">
-              <input inputMode="numeric" value={form.altura} onChange={(e) => setForm({ ...form, altura: e.target.value })} />
-              <i>cm</i>
-            </span>
-          </label>
-          <label>
-            Edad
-            <span className="unit-field">
-              <input inputMode="numeric" value={form.edad} onChange={(e) => setForm({ ...form, edad: e.target.value })} />
-              <i>años</i>
-            </span>
-          </label>
-          <label>
-            Sexo
-            <select value={form.sexo} onChange={(e) => setForm({ ...form, sexo: e.target.value })}>
-              <option value="h">Hombre</option>
-              <option value="m">Mujer</option>
-            </select>
-          </label>
-          <label>
-            Grasa (opcional)
-            <span className="unit-field">
-              <input inputMode="decimal" placeholder="—" value={form.grasa} onChange={(e) => setForm({ ...form, grasa: e.target.value })} />
-              <i>%</i>
-            </span>
-          </label>
-          <button className="btn primary">Guardar datos</button>
-        </form>
-      </section>
     </div>
   );
 }

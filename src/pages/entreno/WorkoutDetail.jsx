@@ -1,9 +1,10 @@
 import { Fragment, useState } from 'react';
 import { formatShort } from '../../lib/dates.js';
 import NumInput from '../../components/NumInput.jsx';
+import ExercisePicker from '../../components/ExercisePicker.jsx';
 import { useStore } from '../../store/StoreContext.jsx';
 import Icon from '../../components/Icon.jsx';
-import { allExerciseNames, e1rm, exInfo, lastExercise, nf, sessionSets, sessionVolume } from '../../lib/training.js';
+import { e1rm, exInfo, lastExercise, nf, sessionSets, sessionVolume } from '../../lib/training.js';
 
 const kgTxt = (n) => `${nf(Math.round(n * 10) / 10)} kg`;
 const sign = (n, unit = '') => `${n > 0 ? '+' : n < 0 ? '−' : '±'}${nf(Math.abs(Math.round(n * 10) / 10))}${unit}`;
@@ -117,8 +118,7 @@ export function SessionEditor({ w, onClose }) {
   const [d, setD] = useState(w.d);
   const [ex, setEx] = useState(() => w.ex.map((x) => ({ n: x.n, sets: x.sets.map((s) => ({ kg: s.kg ?? null, r: s.r ?? null })) })));
   const [nota, setNota] = useState(w.nota || '');
-  const [add, setAdd] = useState('');
-  const names = allExerciseNames();
+  const [picker, setPicker] = useState(false);
 
   const change = (fn) =>
     setEx((list) => {
@@ -135,13 +135,11 @@ export function SessionEditor({ w, onClose }) {
     onClose();
   }
 
-  function addExercise(e) {
-    e.preventDefault();
-    const n = add.trim();
-    if (!names.includes(n)) return notify('Elige un ejercicio de la lista');
+  function addExercise(n) {
     change((l) => l.push({ n, sets: [{ kg: null, r: null }] }));
-    setAdd('');
+    setPicker(false);
   }
+
 
   return (
     <div className="wd sess-edit">
@@ -186,15 +184,10 @@ export function SessionEditor({ w, onClose }) {
           );
         })}
       </div>
-      <form className="row nowrap" onSubmit={addExercise}>
-        <input list="exercise-list-edit" placeholder="Añadir un ejercicio que se te olvidó" value={add} onChange={(e) => setAdd(e.target.value)} />
-        <button className="btn">Añadir</button>
-      </form>
-      <datalist id="exercise-list-edit">
-        {names.map((n) => (
-          <option key={n} value={n} />
-        ))}
-      </datalist>
+      <button type="button" className="add-ex-btn" onClick={() => setPicker(true)}>
+        <span>+</span> Añadir un ejercicio que se te olvidó
+      </button>
+      {picker && <ExercisePicker exclude={ex.map((x) => x.n)} onPick={addExercise} onClose={() => setPicker(false)} />}
       <label className="form-label">
         Notas
         <textarea value={nota} onChange={(e) => setNota(e.target.value)} placeholder="Sensaciones, molestias…" />

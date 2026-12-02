@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import Workout from './Workout.jsx';
 import Icon from '../../components/Icon.jsx';
+import { useConfirm } from '../../components/Confirm.jsx';
 import HistoryList from '../../components/HistoryList.jsx';
 import WorkoutDetail, { SessionEditor } from './WorkoutDetail.jsx';
 import { RoutineEditor } from '../ejercicios/MyRoutines.jsx';
@@ -20,15 +21,14 @@ export default function GymTab() {
   const { state, setState, removeItem, updateItem, notify } = useStore();
   const [editing, setEditing] = useState(null); // código de la rutina que se edita
   const { draft, setDraft } = useWorkout();
-  const [confirmSwitch, setConfirmSwitch] = useState(null);
+  const ask = useConfirm();
   const plan = dayPlan(weekOf(today()), dowOf(today()));
 
-  function start(code) {
-    if (draft && draft.rut !== code && confirmSwitch !== code) {
-      setConfirmSwitch(code);
-      return;
+  async function start(code) {
+    if (draft && draft.rut !== code) {
+      const ok = await ask({ title: '¿Cambiar de entreno?', text: `Tienes ${draft.rn} a medias. Si empiezas otra rutina, se pierde lo que llevas.`, ok: 'Empezar la otra', danger: true });
+      if (!ok) return;
     }
-    setConfirmSwitch(null);
     if (!draft || draft.rut !== code) setDraft(newDraft(code, state.workouts, state.customRoutines, habitOf(state, today())));
   }
 
@@ -100,10 +100,7 @@ export default function GymTab() {
         </div>
         </>
       )}
-      {confirmSwitch && (
-        <p className="note">Tienes una sesión a medias. Pulsa otra vez la rutina para descartarla y empezar otra.</p>
-      )}
-      <History workouts={state.workouts} customRoutines={state.customRoutines} onDelete={(id) => removeItem('workouts', id)} />
+      {!draft && <History workouts={state.workouts} customRoutines={state.customRoutines} onDelete={(id) => removeItem('workouts', id)} />}
     </>
   );
 }

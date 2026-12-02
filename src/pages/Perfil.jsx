@@ -10,6 +10,7 @@ import { sportsOf } from '../lib/plan.js';
 import { planProgress, recentActivity, runRecords, storageSize, topLifts, totalTonnes } from '../lib/profile.js';
 import { nf, pace } from '../lib/training.js';
 import pkg from '../../package.json';
+import { useConfirm } from '../components/Confirm.jsx';
 import Heatmap from '../components/Heatmap.jsx';
 import { badges, recentGrid } from '../lib/progress.js';
 import { useInstall } from '../hooks/useInstall.js';
@@ -37,7 +38,7 @@ export default function Perfil() {
   useEffect(() => {
     setBody({ altura: settings.altura ?? '', edad: settings.edad ?? '', sexo: settings.sexo || 'h', grasa: settings.grasa ?? '', objetivo: settings.objetivo || 'volumen' });
   }, [settings.altura, settings.edad, settings.sexo, settings.grasa, settings.objetivo]);
-  const [confirmReset, setConfirmReset] = useState(false);
+  const confirm = useConfirm();
   const inst = useInstall();
   const account = useAccount();
   const notifSupported = typeof Notification !== 'undefined';
@@ -210,13 +211,15 @@ export default function Perfil() {
     }
   }
 
-  function onReset() {
-    if (!confirmReset) {
-      setConfirmReset(true);
-      return;
-    }
+  async function onReset() {
+    const ok = await confirm({
+      title: '¿Borrar todos tus datos?',
+      text: 'Se borran tus entrenos, comidas, pesos, medidas y objetivos, también de tu cuenta. La cuenta sigue abierta. No se puede deshacer.',
+      ok: 'Sí, borrar todo',
+      danger: true
+    });
+    if (!ok) return;
     resetData();
-    setConfirmReset(false);
     notify('Datos borrados');
   }
 
@@ -468,7 +471,7 @@ export default function Perfil() {
                     </select>
                   </label>
                   <label>
-                    Grasa (opcional)
+                    Grasa
                     <span className="unit-field">
                       <input inputMode="decimal" placeholder="—" value={body.grasa} onChange={(e) => setBody({ ...body, grasa: e.target.value })} />
                       <i>%</i>
@@ -491,11 +494,11 @@ export default function Perfil() {
                   <div className="goal-pick" role="radiogroup" aria-label="Objetivo">
                     {Object.entries(GOALS).map(([id, g]) => (
                       <button key={id} type="button" role="radio" aria-checked={body.objetivo === id} className={body.objetivo === id ? 'on' : ''} onClick={() => setBody({ ...body, objetivo: id })}>
-                        <b>{g.label}</b>
-                        <small>{g.hint}</small>
+                        {g.label}
                       </button>
                     ))}
                   </div>
+                  <small className="goal-hint">{GOALS[body.objetivo]?.hint}</small>
                 </div>
               </div>
 
@@ -690,8 +693,8 @@ export default function Perfil() {
                   <h2 className="no-margin">Borrar todos mis datos</h2>
                   <p className="mute small no-margin">Se borran tus entrenos, comidas y medidas, también de tu cuenta. La cuenta sigue abierta. No se puede deshacer.</p>
                 </div>
-                <button type="button" className={`btn ${confirmReset ? 'danger' : ''}`} onClick={onReset}>
-                  {confirmReset ? '¿Seguro? Pulsa otra vez' : 'Borrar datos'}
+                <button type="button" className="btn danger-outline" onClick={onReset}>
+                  {'Borrar datos'}
                 </button>
               </div>
             </section>

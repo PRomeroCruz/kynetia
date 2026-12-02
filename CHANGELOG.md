@@ -1,5 +1,17 @@
 # Cambios
 
+## 1.9.4 · 2 dic 2026
+- Lección de los antiguos: panel izquierdo a todo el alto con una moneda griega (perfil de Zeus, Heracles o Poseidón) que se acuña al aparecer y un brillo que la recorre.
+- Ventanas de confirmación para todo lo que no se puede deshacer: descartar un entreno, cambiar de entreno a medias, borrar una sesión, borrar la cuenta, borrar todos los datos y borrar usuarios (admin).
+- Nuevo selector de ejercicios (buscador, músculos y figuras) al añadir un ejercicio al entreno, a una sesión guardada o a una rutina.
+- Mientras entrenas no sale el historial.
+- Objetivo y datos del cuerpo solo en Perfil → Ajustes (en Metabolismo, una línea con enlace). Objetivo compacto y «Sexo» que se lee entero.
+- La interfaz ya no se mueve a los lados al cambiar de pestaña.
+- Pie de página más limpio: marca y «Privacidad y aviso legal».
+- Semanas del plan con número, fecha y fase, y los km a la derecha.
+- «Borrar» con borde rojo también en el ordenador.
+- /api/live crea su tabla sola si falta y la app deja de insistir si el servidor falla.
+
 ## 1.9.3 · 2 dic 2026
 - Admin en el móvil: cada usuario es una tarjeta con sus datos ordenados y los 4 botones en cuadrícula.
 - Kynetia siempre en oscuro: fuera la opción de apariencia.

@@ -1,16 +1,15 @@
 import Logo from './Logo.jsx';
-import pkg from '../../package.json';
 
+/* Pie de página: marca a la izquierda y el enlace legal (obligatorio) a la derecha */
 export default function Footer() {
   return (
     <footer className="foot">
       <div className="foot-in">
-        <span className="foot-brand">
-          <Logo size={30} /> Kynetia
-        </span>
-        <span>Entrena. Registra. Evoluciona.</span>
-        <span>
-          v{pkg.version} · TFG DAW · Pablo Romero Cruz · <a href="#privacidad">Privacidad y aviso legal</a>
+        <a className="foot-brand" href="#hoy" aria-label="Kynetia, ir a Hoy">
+          <Logo size={26} /> Kynetia
+        </a>
+        <span className="foot-legal">
+          © {new Date().getFullYear()} Kynetia · <a href="#privacidad">Privacidad y aviso legal</a>
         </span>
       </div>
     </footer>

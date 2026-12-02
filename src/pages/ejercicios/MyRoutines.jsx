@@ -4,6 +4,7 @@ import { useStore } from '../../store/StoreContext.jsx';
 import { planRoutines } from '../../lib/plan.js';
 import { allExerciseNames } from '../../lib/training.js';
 import { newDraft } from '../../lib/workout.js';
+import ExercisePicker from '../../components/ExercisePicker.jsx';
 import { useWorkout } from '../../store/WorkoutContext.jsx';
 
 export default function MyRoutines() {
@@ -87,7 +88,7 @@ export default function MyRoutines() {
 
 export function RoutineEditor({ value, onSave, onCancel, notify }) {
   const [r, setR] = useState(value);
-  const [add, setAdd] = useState('');
+  const [picker, setPicker] = useState(false);
   const names = allExerciseNames();
 
   const setEx = (i, k, v) => setR((x) => ({ ...x, ex: x.ex.map((e, j) => (j === i ? Object.assign([...e], { [k]: v }) : e)) }));
@@ -98,19 +99,14 @@ export function RoutineEditor({ value, onSave, onCancel, notify }) {
       return { ...x, ex };
     });
 
-  function addExercise(e) {
-    e.preventDefault();
-    const n = add.trim();
-    if (!names.includes(n)) {
-      notify('Ese ejercicio no existe: créalo en «Mis ejercicios»');
-      return;
-    }
+  function addExercise(n) {
     const fromPlan = Object.values(planRoutines())
       .flatMap((x) => x.ex)
       .find((x) => x[0] === n);
     setR((x) => ({ ...x, ex: [...x.ex, [n, fromPlan?.[1] || 3, fromPlan?.[2] || '10']] }));
-    setAdd('');
+    setPicker(false);
   }
+
 
   function save() {
     const n = r.n.trim();
@@ -156,15 +152,10 @@ export function RoutineEditor({ value, onSave, onCancel, notify }) {
         ))}
       </div>
 
-      <form className="row nowrap" onSubmit={addExercise}>
-        <input list="routine-exercises" placeholder="Añadir ejercicio" aria-label="Añadir ejercicio" value={add} onChange={(e) => setAdd(e.target.value)} />
-        <button className="btn">Añadir</button>
-      </form>
-      <datalist id="routine-exercises">
-        {names.map((n) => (
-          <option key={n} value={n} />
-        ))}
-      </datalist>
+      <button type="button" className="add-ex-btn" onClick={() => setPicker(true)}>
+        <span>+</span> Añadir ejercicio
+      </button>
+      {picker && <ExercisePicker exclude={r.ex.map((x) => x[0])} onPick={addExercise} onClose={() => setPicker(false)} />}
 
       <div className="row">
         <button type="button" className="btn primary grow" onClick={save}>

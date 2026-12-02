@@ -7878,3 +7878,555 @@ a.next-step:hover {
   align-items: center;
   gap: 8px;
 }
+
+/* =========================================================
+   v1.9.4
+   ========================================================= */
+
+/* Que la interfaz no salte a los lados al cambiar de pestaña (barra de desplazamiento) */
+html {
+  scrollbar-gutter: stable;
+}
+
+/* Lección: panel izquierdo a todo el alto con la moneda del dios */
+.lesson {
+  grid-template-columns: 320px minmax(0, 1fr);
+  padding: 0;
+  gap: 0;
+  align-items: stretch;
+}
+.lesson-hero {
+  position: relative;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 14px;
+  padding: 28px 20px;
+  background:
+    radial-gradient(70% 60% at 50% 42%, rgb(var(--accent-rgb) / 0.22), transparent 70%),
+    linear-gradient(160deg, #1a1408 0%, #0b0a07 100%);
+  border-right: 1px solid rgb(var(--accent-rgb) / 0.2);
+  overflow: hidden;
+}
+.lesson-hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(90deg, transparent 0 18px, rgb(var(--accent-rgb) / 0.05) 18px 19px);
+  mask-image: linear-gradient(180deg, transparent, #000 30%, #000 70%, transparent);
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 30%, #000 70%, transparent);
+}
+.lesson-coin {
+  position: relative;
+  animation: coin-in 0.9s var(--ease) both;
+}
+.lesson-coin::after {
+  content: '';
+  position: absolute;
+  inset: 12% 10% -6%;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(0 0 0 / 0.6), transparent);
+  filter: blur(8px);
+  transform: translateY(18px);
+}
+.lesson-god {
+  position: relative;
+  text-align: center;
+}
+.lesson-god b {
+  display: block;
+  font: 600 20px/1.1 var(--font-display);
+  letter-spacing: 0.04em;
+  color: var(--accent);
+}
+.lesson-god small {
+  display: block;
+  margin-top: 4px;
+  color: var(--mute);
+  font-size: 12px;
+}
+.lesson-body {
+  padding: 30px 34px 40px;
+  align-self: center;
+}
+@keyframes coin-in {
+  from {
+    opacity: 0;
+    transform: rotateY(70deg) scale(0.9);
+  }
+}
+@media (max-width: 760px) {
+  .lesson {
+    grid-template-columns: 1fr;
+  }
+  .lesson-hero {
+    border-right: 0;
+    border-bottom: 1px solid rgb(var(--accent-rgb) / 0.2);
+    padding: 22px 16px 18px;
+  }
+  .lesson-coin svg {
+    width: 180px;
+    height: 180px;
+  }
+  .lesson-body {
+    padding: 20px 18px 30px;
+  }
+}
+
+/* La moneda */
+.god-coin {
+  overflow: visible;
+}
+.god-coin .gc-edge {
+  fill: #5b4318;
+  filter: drop-shadow(0 14px 30px rgb(0 0 0 / 0.55));
+}
+.god-coin .gc-ring {
+  fill: none;
+  stroke: rgb(70 48 14 / 0.55);
+  stroke-width: 1.4;
+}
+.god-coin .gc-beads circle {
+  fill: rgb(90 62 20 / 0.75);
+}
+.god-coin .gc-line {
+  fill: none;
+  stroke: #4a3410;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.god-coin .gc-strong {
+  stroke-width: 3;
+}
+.god-coin .gc-leaf path {
+  fill: rgb(74 52 16 / 0.85);
+}
+.god-coin .gc-leaf {
+  opacity: 0;
+  animation: ga-fade 0.5s ease forwards;
+}
+.god-coin .gc-draw {
+  stroke-dasharray: 500;
+  stroke-dashoffset: 500;
+  animation: ga-draw 2s cubic-bezier(0.6, 0, 0.2, 1) 0.2s forwards;
+}
+.god-coin .gc-text {
+  font: 700 15px var(--font-display);
+  letter-spacing: 0.34em;
+  fill: #4a3410;
+}
+.god-coin .gc-shine {
+  animation: gc-shine 6s ease-in-out 1.5s infinite;
+}
+@keyframes gc-shine {
+  0% {
+    transform: translateX(0);
+  }
+  45%,
+  100% {
+    transform: translateX(440px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .god-coin *,
+  .lesson-coin {
+    animation: none !important;
+  }
+  .god-coin .gc-draw {
+    stroke-dashoffset: 0;
+  }
+  .god-coin .gc-leaf {
+    opacity: 1;
+  }
+}
+
+/* Ajustes: sexo que se lea entero y objetivo compacto */
+.settings-fields.four {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1fr);
+}
+.settings-fields select {
+  padding-right: 28px;
+}
+.goal-pick {
+  display: inline-grid;
+  grid-template-columns: repeat(3, auto);
+  gap: 4px;
+  padding: 4px;
+  border-radius: 14px;
+  background: var(--card-2);
+  border: 1px solid var(--line);
+  justify-self: start;
+}
+.goal-pick button {
+  display: block;
+  padding: 9px 16px;
+  border-radius: 10px;
+  border: 0;
+  background: transparent;
+  color: var(--mute);
+  font-weight: 700;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.goal-pick button.on {
+  background: var(--accent-soft);
+  color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent-line);
+}
+.goal-hint {
+  color: var(--mute);
+  font-size: 12.5px;
+}
+@media (max-width: 860px) {
+  .goal-pick {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    justify-self: stretch;
+  }
+  .goal-pick button {
+    display: block;
+    padding: 9px 6px;
+    font-size: 13px;
+    text-align: center;
+  }
+}
+
+/* Metabolismo: línea con tu objetivo y tus datos */
+.goal-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--card-2);
+  border: 1px solid var(--line);
+  font-size: 13.5px;
+  color: var(--mute);
+}
+.goal-line b {
+  color: var(--accent);
+}
+
+/* Pie de página */
+.foot-legal a {
+  color: var(--ink);
+}
+
+/* Semanas del plan: número, fecha y fase, y km a la derecha */
+.week-row summary {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) auto 14px;
+  align-items: center;
+  gap: 12px;
+}
+.week-row summary > span:last-child {
+  margin-left: 0;
+}
+.week-row summary::after {
+  margin-left: 0;
+}
+.wk-num {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--card-2);
+  border: 1px solid var(--line);
+  font: 800 14px var(--font-title);
+  color: var(--mute);
+}
+.week-row.is-now .wk-num {
+  background: var(--accent);
+  color: #15110a;
+  border-color: transparent;
+}
+.week-row.is-past .wk-num {
+  color: var(--ok);
+}
+.wk-main {
+  min-width: 0;
+  display: grid;
+  gap: 1px;
+}
+.wk-main b {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14.5px;
+}
+.wk-main b em {
+  font-style: normal;
+  font-size: 10.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+}
+.wk-main small {
+  color: var(--mute);
+  font-size: 12.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.wk-km {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--card-2);
+  border: 1px solid var(--line);
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Botones para borrar: siempre con borde rojo (móvil y ordenador) */
+.btn.danger-outline {
+  border: 1px solid rgb(255 107 125 / 0.4);
+  color: var(--danger);
+  background: transparent;
+}
+.btn.danger-outline:hover {
+  background: rgb(255 107 125 / 0.1);
+}
+.btn.danger-solid {
+  background: var(--danger);
+  color: #fff;
+  border-color: transparent;
+}
+
+/* Ventana de confirmación */
+.confirm-backdrop {
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  z-index: 80;
+}
+.dialog.confirm {
+  width: min(420px, 100%);
+  padding: 24px;
+  text-align: center;
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+  animation: enter 0.25s var(--ease) both;
+}
+.confirm-ico {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  margin-bottom: 4px;
+}
+.dialog.confirm.danger .confirm-ico {
+  background: rgb(255 107 125 / 0.12);
+  color: var(--danger);
+}
+.dialog.confirm h2 {
+  margin: 0;
+  font-size: 19px;
+}
+.dialog.confirm p {
+  margin: 0;
+  color: var(--mute);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.confirm-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  width: 100%;
+  margin-top: 12px;
+}
+
+/* Elegir ejercicio */
+.add-ex-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  padding: 14px;
+  border-radius: 14px;
+  border: 1.5px dashed var(--accent-line);
+  background: rgb(var(--accent-rgb) / 0.05);
+  color: var(--accent);
+  font: 700 15px/1 inherit;
+  font-family: inherit;
+  cursor: pointer;
+  margin-bottom: 10px;
+}
+.add-ex-btn span {
+  font-size: 20px;
+}
+.add-ex-btn:hover {
+  background: var(--accent-soft);
+}
+.picker-backdrop {
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  z-index: 70;
+}
+.ex-picker {
+  width: min(620px, 100%);
+  max-height: min(760px, calc(100svh - 40px));
+  display: grid;
+  grid-template-rows: auto auto auto minmax(0, 1fr);
+  gap: 12px;
+  padding: 20px;
+}
+.ex-picker-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.ex-picker-head h2 {
+  margin: 0;
+}
+.ex-picker-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 12px;
+  border-radius: 12px;
+  background: var(--card-2);
+  border: 1px solid var(--line);
+  color: var(--mute);
+}
+.ex-picker-search input {
+  border: 0;
+  background: transparent;
+  padding-left: 0;
+}
+.ex-picker-chips {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin: 0;
+}
+.ex-picker-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  display: grid;
+  gap: 6px;
+  align-content: start;
+}
+.ex-picker-list button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--card-2);
+  color: var(--ink);
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+.ex-picker-list button:hover {
+  border-color: var(--accent-line);
+}
+.ex-picker-list b {
+  display: block;
+  font-size: 14.5px;
+}
+.ex-picker-list small {
+  color: var(--accent);
+  font-size: 12px;
+}
+.ex-picker-fig {
+  width: 48px;
+  height: 48px;
+  flex: none;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--card);
+}
+.ex-picker-fig svg {
+  width: 100%;
+  height: 100%;
+}
+.ex-picker-add {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #15110a;
+  font-weight: 800;
+  font-size: 18px;
+  flex: none;
+}
+.ex-picker-empty {
+  padding: 16px;
+  text-align: center;
+}
+body.no-scroll {
+  overflow: hidden;
+}
+@media (max-width: 560px) {
+  .picker-backdrop {
+    padding: 0;
+    align-items: end;
+  }
+  .ex-picker {
+    width: 100%;
+    max-height: 88svh;
+    border-radius: 20px 20px 0 0;
+  }
+}
+a.foot-brand {
+  text-decoration: none;
+}
+.lesson-greek {
+  display: block;
+  margin-bottom: 4px;
+  font: 600 11px/1 var(--font-display);
+  letter-spacing: 0.42em;
+  color: rgb(var(--accent-rgb) / 0.6);
+}
+.god-coin .gc-relief {
+  fill: rgb(120 84 28 / 0.22);
+  filter: drop-shadow(-1.5px -1.5px 0 rgb(255 240 200 / 0.35)) drop-shadow(1.5px 2px 0 rgb(60 40 10 / 0.35));
+  opacity: 0;
+  animation: ga-fade 0.8s ease 1.4s forwards;
+}
+@media (max-width: 860px) {
+  .settings-fields.four {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .goal-pick button {
+    white-space: normal;
+    line-height: 1.2;
+    font-size: 12.5px;
+  }
+}
+@media (max-width: 760px) {
+  .lesson {
+    justify-items: stretch;
+    text-align: left;
+  }
+  .lesson-hero {
+    justify-self: stretch;
+  }
+}
+.foot-brand {
+  color: var(--ink);
+}

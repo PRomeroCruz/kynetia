@@ -4,6 +4,8 @@ import { primeAudio } from '../../components/RestTimer.jsx';
 import NumInput from '../../components/NumInput.jsx';
 import { useWorkout } from '../../store/WorkoutContext.jsx';
 import PushHint from './PushHint.jsx';
+import { useConfirm } from '../../components/Confirm.jsx';
+import ExercisePicker from '../../components/ExercisePicker.jsx';
 import Elapsed from '../../components/Elapsed.jsx';
 import { makeExercise, nextPending, routineOf, toggleSetIn } from '../../lib/workout.js';
 import ExerciseFigure from '../../components/ExerciseFigure.jsx';
@@ -19,8 +21,8 @@ export default function Workout() {
   const { draft, setDraft, counts } = useWorkout();
   const { state, addItem, notify } = useStore();
   const { open } = useGuide();
-  const [newEx, setNewEx] = useState('');
-  const [confirmDiscard, setConfirmDiscard] = useState(false);
+  const ask = useConfirm();
+  const [picker, setPicker] = useState(false);
   const [history, setHistory] = useState(null);
 
   // Mantiene la pantalla encendida mientras entrenas (si el navegador lo permite)
@@ -87,16 +89,10 @@ export default function Workout() {
     notify(records.length ? `Sesión guardada. Récord en ${records.slice(0, 2).join(' y ')}` : 'Sesión guardada');
   }
 
-  function addExercise(e) {
-    e.preventDefault();
-    const n = newEx.trim();
-    if (!n) return;
-    if (!allExerciseNames().includes(n)) {
-      notify('Elige un ejercicio de la lista');
-      return;
-    }
+  function addExercise(n) {
     edit((d) => d.ex.push(makeExercise(n, '', 3, state.workouts)));
-    setNewEx('');
+    setPicker(false);
+    notify(`Añadido: ${n}`);
   }
 
   return (
@@ -222,15 +218,10 @@ export default function Workout() {
       })}
 
       <section className="card">
-        <form className="row nowrap" onSubmit={addExercise}>
-          <input list="exercise-list" placeholder="Añadir ejercicio" aria-label="Añadir ejercicio" value={newEx} onChange={(e) => setNewEx(e.target.value)} />
-          <button className="btn">Añadir</button>
-        </form>
-        <datalist id="exercise-list">
-          {allExerciseNames().map((n) => (
-            <option key={n} value={n} />
-          ))}
-        </datalist>
+        <button type="button" className="add-ex-btn" onClick={() => setPicker(true)}>
+          <span>+</span> Añadir ejercicio
+        </button>
+        {picker && <ExercisePicker exclude={draft.ex.map((x) => x.n)} onPick={addExercise} onClose={() => setPicker(false)} />}
         <label className="form-label">
           Notas
           <textarea
@@ -245,10 +236,21 @@ export default function Workout() {
           </button>
           <button
             type="button"
-            className={`btn ${confirmDiscard ? 'danger' : 'ghost'}`}
-            onClick={() => (confirmDiscard ? setDraft(null) : setConfirmDiscard(true))}
+            className="btn danger-outline"
+            onClick={async () => {
+              const ok = await ask({
+                title: '¿Descartar este entreno?',
+                text: `Se pierde la sesión de ${title} que llevas (${done} de ${total} series). Si la empezaste por error, descártala y empieza la de hoy.`,
+                ok: 'Descartar',
+                danger: true
+              });
+              if (ok) {
+                setDraft(null);
+                notify('Entreno descartado');
+              }
+            }}
           >
-            {confirmDiscard ? '¿Seguro?' : 'Descartar'}
+            Descartar
           </button>
         </div>
       </section>

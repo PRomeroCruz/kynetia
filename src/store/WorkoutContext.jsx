@@ -63,11 +63,18 @@ export function WorkoutProvider({ children }) {
       return undefined;
     }
     let alive = true;
+    let fails = 0;
     const look = () => {
-      if (document.visibilityState !== 'visible') return;
+      // Si el servidor falla varias veces seguidas, deja de preguntar hasta la próxima vez que abras la app
+      if (document.visibilityState !== 'visible' || fails >= 3) return;
       api('/live')
-        .then((r) => alive && setRemote(r.live))
-        .catch(() => {});
+        .then((r) => {
+          fails = 0;
+          if (alive) setRemote(r.live);
+        })
+        .catch(() => {
+          fails += 1;
+        });
     };
     look();
     const id = setInterval(look, 30000);

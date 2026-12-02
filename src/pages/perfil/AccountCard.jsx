@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useAccount } from '../../store/AccountContext.jsx';
 import { useStore } from '../../store/StoreContext.jsx';
+import { useConfirm } from '../../components/Confirm.jsx';
 
 const STATUS = {
   saved: ['ok', 'Sincronizado'],
@@ -16,6 +17,7 @@ const when = (d) => (d ? new Date(d).toLocaleString('es-ES', { day: 'numeric', m
 export default function AccountCard() {
   const { user, server, sync, logout, syncNow, changePassword, deleteAccount } = useAccount();
   const { notify } = useStore();
+  const confirm = useConfirm();
   const [pw, setPw] = useState(null); // null | { current, next }
   const [del, setDel] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -56,6 +58,13 @@ export default function AccountCard() {
 
   async function onDelete(e) {
     e.preventDefault();
+    const ok = await confirm({
+      title: '¿Borrar tu cuenta para siempre?',
+      text: 'Se borran tu cuenta y todos tus entrenos, comidas, medidas y objetivos. No se puede deshacer.',
+      ok: 'Sí, borrar mi cuenta',
+      danger: true
+    });
+    if (!ok) return;
     setBusy(true);
     try {
       await deleteAccount(del);

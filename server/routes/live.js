@@ -40,6 +40,22 @@ async function restAlarm(userId, token, endMs, message) {
 
 const clean = (v, max = 80) => String(v ?? '').slice(0, max);
 
+/* Si la base de datos aún no tiene la tabla (no se ha ejecutado db:setup), se crea sola */
+let ready = null;
+function ensureTable() {
+  ready ??= query(`CREATE TABLE IF NOT EXISTS live_sessions (
+      user_id uuid PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+      data jsonb, rest_token text, rest_end timestamptz,
+      updated_at timestamptz NOT NULL DEFAULT now())`).catch((e) => {
+    ready = null;
+    throw e;
+  });
+  return ready;
+}
+router.use((req, res, next) => {
+  ensureTable().then(() => next(), next);
+});
+
 router.get(
   '/',
   requireUser,

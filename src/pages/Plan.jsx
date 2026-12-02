@@ -143,17 +143,20 @@ export default function Plan() {
         )}
 
         {Array.from({ length: 20 }, (_, i) => i + 1).map((w) => (
-          <details key={w} className="week-row" open={w === current}>
+          <details key={w} className={`week-row ${w === current ? 'is-now' : ''} ${w < current ? 'is-past' : ''}`} open={w === current}>
             <summary>
-              <span>
-                Semana {w} · {formatShort(weekStart(w))}
+              <span className="wk-num">{w}</span>
+              <span className="wk-main">
+                <b>
+                  Semana {w}
+                  {w === current && <em>Ahora</em>}
+                </b>
+                <small>
+                  {formatShort(weekStart(w))} · {phaseOf(w).n}
+                  {DELOAD.includes(w) ? ' · descarga' : ''}
+                </small>
               </span>
-              <span className="mute small">
-                {phaseOf(w).n}
-                {DELOAD.includes(w) ? ' · descarga' : ''}
-                {KM_PLAN[w] ? ` · ${KM_PLAN[w]} km` : ''}
-                {w === current ? ' · ahora' : ''}
-              </span>
+              {KM_PLAN[w] > 0 && <span className="wk-km">{KM_PLAN[w]} km</span>}
             </summary>
             <div className="week-days">
               {DAY_NAMES.map((name, i) => {

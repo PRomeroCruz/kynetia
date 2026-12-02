@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import Icon from './Icon.jsx';
+import { useConfirm } from './Confirm.jsx';
 
 const MONTHS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sept', 'oct', 'nov', 'dic'];
 const DOW = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
@@ -12,7 +13,7 @@ const DOW = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
  * items: [{ id, d, title, stats: [texto], highlight?: texto, note?: texto, extra?: nodo, detail?: nodo (a todo el ancho) }]
  */
 export default function HistoryList({ items, onRemove, empty = 'Aún no hay nada apuntado.', limit = 30 }) {
-  const [confirm, setConfirm] = useState(null);
+  const ask = useConfirm();
   const [all, setAll] = useState(false);
   if (!items.length) return <p className="mute">{empty}</p>;
   const shown = all ? items : items.slice(0, limit);
@@ -22,7 +23,7 @@ export default function HistoryList({ items, onRemove, empty = 'Aún no hay nada
         {shown.map((x) => {
           const date = new Date(`${x.d}T12:00`);
           return (
-            <li key={x.id} className={confirm === x.id ? 'confirming' : ''}>
+            <li key={x.id}>
               <div className="hist-date" aria-hidden="true">
                 <small>{DOW[date.getDay()]}</small>
                 <b>{date.getDate()}</b>
@@ -48,21 +49,19 @@ export default function HistoryList({ items, onRemove, empty = 'Aún no hay nada
                 )}
                 {x.extra}
               </div>
-              {onRemove &&
-                (confirm === x.id ? (
-                  <div className="hist-confirm">
-                    <button type="button" className="btn small-btn danger" onClick={() => onRemove(x.id)}>
-                      Borrar
-                    </button>
-                    <button type="button" className="btn small-btn ghost" onClick={() => setConfirm(null)}>
-                      No
-                    </button>
-                  </div>
-                ) : (
-                  <button type="button" className="hist-del" aria-label={`Borrar ${x.title} del ${x.d}`} onClick={() => setConfirm(x.id)}>
-                    <Icon name="papelera" size={16} />
-                  </button>
-                ))}
+              {onRemove && (
+                <button
+                  type="button"
+                  className="hist-del"
+                  aria-label={`Borrar ${x.title} del ${x.d}`}
+                  onClick={async () => {
+                    const ok = await ask({ title: `¿Borrar «${x.title}»?`, text: `Se borra lo que apuntaste el ${date.toLocaleDateString('es-ES', { day: 'numeric', month: 'long' })}. No se puede deshacer.`, ok: 'Borrar', danger: true });
+                    if (ok) onRemove(x.id);
+                  }}
+                >
+                  <Icon name="papelera" size={16} />
+                </button>
+              )}
               {x.detail && <div className="hist-detail">{x.detail}</div>}
             </li>
           );
