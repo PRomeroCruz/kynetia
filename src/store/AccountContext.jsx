@@ -40,7 +40,7 @@ export function AccountProvider({ children }) {
     (data, version) => {
       skip.current = true;
       importData(data);
-      writeMeta({ userId: readMeta().userId, version, dirty: false });
+      writeMeta({ ...readMeta(), version, dirty: false });
       setSync({ status: 'saved', at: new Date() });
     },
     [importData]
@@ -59,8 +59,8 @@ export function AccountProvider({ children }) {
     } catch (e) {
       if (e.status === 409) setConflict({ ...e.body, reason: 'newer' });
       else if (e.status === 401) {
+        // Sesión caducada: se vuelve a pedir entrar; los datos de este usuario se quedan
         setUser(null);
-        writeMeta({});
         setSync({ status: 'idle', at: null });
       } else setSync((s) => ({ ...s, status: e.offline ? 'offline' : 'error' }));
     } finally {
@@ -87,32 +87,57 @@ export function AccountProvider({ children }) {
   /* Al entrar: unir la cuenta con los datos de este dispositivo */
   const link = useCallback(
     async (u) => {
+      const meta = readMeta();
+      // Mismo usuario de siempre en este dispositivo: solo traer cambios
+      if (meta.userId === u.id) {
+        writeMeta({ ...meta, user: u });
+        setUser(u);
+        return pull();
+      }
+      // Otro usuario entra en este dispositivo: se quitan los datos del anterior
+      if (meta.userId) {
+        skip.current = true;
+        resetData();
+        stateRef.current = { ...stateRef.current, workouts: [], runs: [], body: [], food: {}, habits: {}, hyroxTests: [] };
+        writeMeta({ userId: u.id, user: u, version: 0, dirty: false });
+        setUser(u);
+        const r = await api('/data');
+        if (r.version) applyRemote(r.data, r.version);
+        else if (u.name) updateSettings({ nombre: u.name });
+        return;
+      }
       setUser(u);
       if (!stateRef.current.settings.nombre && u.name) updateSettings({ nombre: u.name });
-      const meta = readMeta();
-      if (meta.userId === u.id) return pull();
       const r = await api('/data');
       const local = hasLocalData(stateRef.current);
       if (!r.version) {
-        writeMeta({ userId: u.id, version: 0, dirty: true });
+        writeMeta({ userId: u.id, user: u, version: 0, dirty: true });
         if (!local) skip.current = true;
         return push();
       }
-      writeMeta({ userId: u.id, version: 0, dirty: false });
+      writeMeta({ userId: u.id, user: u, version: 0, dirty: false });
       if (!local) applyRemote(r.data, r.version);
       else setConflict({ ...r, reason: 'first' });
     },
-    [applyRemote, pull, push, updateSettings]
+    [applyRemote, pull, push, updateSettings, resetData]
   );
 
   // ¿Hay servidor y sesión abierta?
   useEffect(() => {
     api('/auth/me')
       .then((r) => {
+        if (r.user) return link(r.user).catch(() => {}).finally(() => setServer('ok'));
         setServer('ok');
-        if (r.user) link(r.user).catch(() => {});
       })
-      .catch((e) => setServer(e.offline && readMeta().userId ? 'ok' : 'none'));
+      .catch((e) => {
+        // Sin conexión pero con sesión guardada: se puede seguir usando la app
+        const meta = readMeta();
+        if (e.offline && meta.user) {
+          setUser(meta.user);
+          setSync({ status: 'offline', at: null });
+          setServer('offline');
+        } else setServer(e.offline ? 'offline' : 'none');
+      });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -161,21 +186,20 @@ export function AccountProvider({ children }) {
     [link]
   );
 
-  const logout = useCallback(
-    async ({ wipe = false } = {}) => {
-      clearTimeout(timer.current);
-      if (readMeta().dirty) await push().catch(() => {});
-      await api('/auth/logout', { method: 'POST' }).catch(() => {});
-      writeMeta({});
-      setUser(null);
-      setSync({ status: 'idle', at: null });
-      if (wipe) {
-        skip.current = true;
-        resetData();
-      }
-    },
-    [push, resetData]
-  );
+  /* Cerrar sesión: sube lo pendiente y quita los datos de este dispositivo
+     (están guardados en la cuenta) */
+  const logout = useCallback(async () => {
+    clearTimeout(timer.current);
+    if (readMeta().dirty) await push().catch(() => {});
+    if (readMeta().dirty) throw new Error('Hay cambios sin subir y no hay conexión. Conéctate y vuelve a intentarlo.');
+    await api('/auth/logout', { method: 'POST' }).catch(() => {});
+    writeMeta({});
+    skip.current = true;
+    resetData();
+    setUser(null);
+    setSync({ status: 'idle', at: null });
+    window.location.hash = 'acceso';
+  }, [push, resetData]);
 
   /* El usuario elige qué datos se quedan cuando hay dos versiones */
   const resolveConflict = useCallback(
@@ -206,10 +230,13 @@ export function AccountProvider({ children }) {
     async (password) => {
       await api('/auth/me', { method: 'DELETE', body: { password } });
       writeMeta({});
+      skip.current = true;
+      resetData();
       setUser(null);
       setSync({ status: 'idle', at: null });
+      window.location.hash = 'acceso';
     },
-    []
+    [resetData]
   );
 
   const value = useMemo(

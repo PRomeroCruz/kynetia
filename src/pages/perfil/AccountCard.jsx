@@ -60,7 +60,7 @@ export default function AccountCard() {
     try {
       await deleteAccount(del);
       setDel(null);
-      notify('Cuenta borrada. Tus datos siguen en este dispositivo.');
+      notify('Cuenta borrada');
     } catch (err) {
       notify(err.message);
     } finally {
@@ -107,7 +107,7 @@ export default function AccountCard() {
         </form>
       ) : del !== null ? (
         <form className="form" onSubmit={onDelete}>
-          <p className="note">Se borra tu cuenta y todo lo guardado en el servidor. En este dispositivo se quedan tus datos.</p>
+          <p className="note">Se borra tu cuenta y todos tus datos. No se puede deshacer: si quieres conservarlos, descarga antes una copia o el Excel.</p>
           <label>
             Escribe tu contraseña para confirmar
             <input type="password" autoComplete="current-password" value={del} onChange={(e) => setDel(e.target.value)} required />
@@ -126,11 +126,8 @@ export default function AccountCard() {
           <button type="button" className="btn" onClick={() => setPw({ current: '', next: '' })}>
             Cambiar contraseña
           </button>
-          <button type="button" className="btn" onClick={() => logout().then(() => notify('Sesión cerrada'))}>
+          <button type="button" className="btn" onClick={() => logout().then(() => notify('Sesión cerrada')).catch((e) => notify(e.message))}>
             Cerrar sesión
-          </button>
-          <button type="button" className="btn ghost" onClick={() => logout({ wipe: true }).then(() => notify('Sesión cerrada y datos quitados de este dispositivo'))}>
-            Salir y borrar de este dispositivo
           </button>
           <button type="button" className="btn ghost danger-text" onClick={() => setDel('')}>
             Borrar cuenta

@@ -89,7 +89,7 @@ La API está hecha con **Node.js + Express** y guarda los datos en **PostgreSQL*
 - `server/schema.sql`: las tablas (usuarios, sesiones, datos sincronizados, entrenos, series, carreras, pesos y comida por día).
 - `api/index.js`: la misma API como función de Vercel.
 
-Con `npm run dev` arrancan a la vez la web y la API. Sin base de datos la app funciona igual, pero solo en el dispositivo.
+Con `npm run dev` arrancan a la vez la web y la API. **Hace falta una cuenta para usar Kynetia**, así que la base de datos tiene que estar configurada (`DATABASE_URL`).
 
 ### 1. Crear la base de datos (gratis, en Neon)
 
@@ -136,7 +136,7 @@ Las notificaciones están hechas sin librerías: cifrado RFC 8291 (aes128gcm) y 
 
 ### Sincronización
 
-Los datos se guardan primero en el dispositivo (funciona sin conexión) y, con sesión iniciada, se suben solos al servidor. Si dos dispositivos cambian lo mismo a la vez, la app pregunta qué versión quedarse.
+Para entrar hace falta cuenta. Los datos se guardan primero en el dispositivo (si ya has entrado, funciona sin conexión) y se suben solos al servidor. Al cerrar sesión se quitan del dispositivo. Si dos dispositivos cambian lo mismo a la vez, la app pregunta qué versión quedarse.
 
 ## Probar la versión instalable en tu ordenador
 

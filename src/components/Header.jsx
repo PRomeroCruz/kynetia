@@ -67,12 +67,7 @@ export default function Header({ route, onSearch }) {
           <span>Buscar</span>
           <kbd>Ctrl K</kbd>
         </button>
-        {!user && server === 'ok' && (
-          <a className="enter-btn" href="#acceso">
-            Entrar
-          </a>
-        )}
-        {(user || server === 'none') && (
+        {user && (
           <a className="avatar" href="#perfil" aria-label={user ? `Perfil · ${SYNC_LABEL[sync.status] || ''}` : 'Perfil'}>
             <Avatar size={36} />
             {user && <i className={`sync-dot ${sync.status}`} aria-hidden="true" />}

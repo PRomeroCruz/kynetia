@@ -20,14 +20,12 @@ import {
 import Icon from '../components/Icon.jsx';
 import { reminders } from '../lib/reminders.js';
 import Confetti from '../components/Confetti.jsx';
-import { useAccount } from '../store/AccountContext.jsx';
 import { currentMeal, templateMacros, templatesOf } from '../lib/nutrition.js';
 
 const fmt = (n) => Number(n).toLocaleString('es-ES');
 
 export default function Hoy() {
   const { state, setHabit, setWeight, addFood, notify } = useStore();
-  const { user, server } = useAccount();
   const d = today();
   const w = weekOf(d);
   const wk = Math.min(20, Math.max(1, w));
@@ -62,22 +60,6 @@ export default function Hoy() {
   return (
     <div className="page">
       {party > 0 && <Confetti key={party} />}
-
-      {/* Sin cuenta: los datos son solo de este navegador */}
-      {!user && server === 'ok' && (
-        <section className="local-banner">
-          <span className="rem-icon">
-            <Icon name="escudo" size={18} />
-          </span>
-          <span className="grow">
-            <b>Estás usando Kynetia sin cuenta</b>
-            <small className="mute block">Lo que ves se guarda solo en este navegador. Crea una cuenta o entra y se sube a la nube para tenerlo en todos tus dispositivos.</small>
-          </span>
-          <a className="btn primary small-btn" href="#acceso">
-            Entrar o crear cuenta
-          </a>
-        </section>
-      )}
 
       {/* Avisos según la hora */}
       {pending.length > 0 && (

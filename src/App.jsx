@@ -10,6 +10,8 @@ import { SECTIONS } from './data/sections.js';
 import { useHashRoute } from './hooks/useHashRoute.js';
 import { useOnline } from './hooks/useOnline.js';
 import { useStore } from './store/StoreContext.jsx';
+import { useAccount } from './store/AccountContext.jsx';
+import Logo from './components/Logo.jsx';
 import { applyTheme, watchSystemTheme } from './lib/theme.js';
 import { notifyPending } from './lib/reminders.js';
 
@@ -37,6 +39,7 @@ export default function App() {
   const [nonce, setNonce] = useState(0);
   const Page = PAGES[route];
   const { state } = useStore();
+  const { user, server } = useAccount();
   const online = useOnline();
   const tema = state.settings.tema;
 
@@ -55,7 +58,7 @@ export default function App() {
 
   useEffect(() => {
     const onKey = (e) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k' && document.querySelector('.top')) {
         e.preventDefault();
         setPalette((o) => !o);
       }
@@ -69,6 +72,27 @@ export default function App() {
     };
   }, []);
 
+  // Comprobando la sesión
+  if (server === 'checking') {
+    return (
+      <div className="splash" aria-label="Cargando Kynetia">
+        <Logo size={64} />
+      </div>
+    );
+  }
+
+  // Sin sesión no se entra: solo la pantalla de acceso
+  if (!user) {
+    return (
+      <main id="main" className="main">
+        <Suspense fallback={<div className="page-loading" aria-label="Cargando" />}>
+          <PAGES.acceso />
+        </Suspense>
+        <ConflictDialog />
+      </main>
+    );
+  }
+
   return (
     <>
       <Header route={route} onSearch={() => setPalette(true)} />
@@ -77,7 +101,7 @@ export default function App() {
           <Inicio />
         ) : route === 'acceso' ? (
           <Suspense fallback={<div className="page-loading" aria-label="Cargando" />}>
-            <Page />
+            <PAGES.acceso />
           </Suspense>
         ) : (
           <>

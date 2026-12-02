@@ -11,12 +11,12 @@ const hasData = (s) => s.workouts.length + s.runs.length + s.body.length + Objec
 /* Bienvenida para quien abre Kynetia por primera vez: tres pasos cortos */
 export default function Welcome({ route }) {
   const { state, updateSettings, setWeight, notify } = useStore();
-  const { user, server } = useAccount();
+  const { user } = useAccount();
   const s = state.settings;
   const [step, setStep] = useState(0);
-  const [form, setForm] = useState({ nombre: s.nombre || '', objetivo: s.objetivo || 'volumen', peso: '', altura: s.altura || '', edad: s.edad || '', sexo: s.sexo || 'h' });
+  const [form, setForm] = useState({ nombre: s.nombre || user?.name || '', objetivo: s.objetivo || 'volumen', peso: '', altura: s.altura || '', edad: s.edad || '', sexo: s.sexo || 'h' });
 
-  if (s.onboarded || user || server === 'checking' || route === 'acceso' || hasData(state)) return null;
+  if (s.onboarded || !user || route === 'acceso' || hasData(state)) return null;
 
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
 
@@ -41,7 +41,7 @@ export default function Welcome({ route }) {
     <div className="palette-backdrop welcome-backdrop">
       <div className="dialog welcome" role="dialog" aria-modal="true" aria-labelledby="welcome-title">
         <div className="welcome-dots" aria-hidden="true">
-          {[0, 1, 2].map((i) => (
+          {[0, 1].map((i) => (
             <i key={i} className={i <= step ? 'on' : ''} />
           ))}
         </div>
@@ -104,38 +104,13 @@ export default function Welcome({ route }) {
               <button type="button" className="btn ghost" onClick={() => setStep(0)}>
                 Atrás
               </button>
-              <button type="button" className="btn primary" onClick={() => setStep(2)}>
-                Siguiente
+              <button type="button" className="btn primary" onClick={() => finish('hoy')}>
+                Empezar
               </button>
             </div>
           </>
         )}
 
-        {step === 2 && (
-          <>
-            <h2 id="welcome-title">¿Guardamos tus datos en la nube?</h2>
-            <p className="mute">
-              Con una cuenta gratuita tendrás lo mismo en el móvil y en el ordenador, y no perderás nada si cambias de móvil. Sin cuenta, todo se guarda solo en este dispositivo.
-            </p>
-            <div className="choice-grid">
-              {server === 'ok' && (
-                <button type="button" className="choice" onClick={() => finish('acceso')}>
-                  <b>Crear cuenta</b>
-                  <small>Recomendado · un minuto</small>
-                </button>
-              )}
-              <button type="button" className="choice" onClick={() => finish('hoy')}>
-                <b>{server === 'ok' ? 'Seguir sin cuenta' : 'Empezar'}</b>
-                <small>Puedes crearla luego en Perfil</small>
-              </button>
-            </div>
-            <div className="welcome-actions">
-              <button type="button" className="btn ghost" onClick={() => setStep(1)}>
-                Atrás
-              </button>
-            </div>
-          </>
-        )}
       </div>
     </div>
   );

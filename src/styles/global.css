@@ -5493,3 +5493,10 @@ html.theme-anim *::before {
 .meter-track i[style*='width: 0%'] {
   display: none;
 }
+
+.splash {
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  animation: breathe 1.4s ease-in-out infinite;
+}

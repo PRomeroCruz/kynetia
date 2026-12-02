@@ -28,7 +28,7 @@ export default function Acceso() {
     try {
       const u = mode === 'login' ? await login(form.email, form.password) : await register(form.name, form.email, form.password);
       notify(mode === 'login' ? `Hola de nuevo, ${u.name}` : `Cuenta creada. ¡Bienvenido, ${u.name}!`);
-      window.location.hash = 'hoy';
+      if (['', 'acceso', 'inicio'].includes(window.location.hash.slice(1))) window.location.hash = 'hoy';
     } catch (err) {
       setError(err.message);
     } finally {
@@ -67,7 +67,7 @@ export default function Acceso() {
               <a className="btn primary" href="#hoy">
                 Ir a Hoy
               </a>
-              <button type="button" className="btn" onClick={() => logout()}>
+              <button type="button" className="btn" onClick={() => logout().catch((e) => notify(e.message))}>
                 Cerrar sesión
               </button>
             </div>
@@ -85,11 +85,8 @@ export default function Acceso() {
               ))}
             </div>
 
-            {server === 'none' && (
-              <p className="note">
-                Ahora mismo no hay servidor conectado, así que Kynetia funciona solo en este dispositivo. Para tener cuentas, arranca la app con la base de datos configurada (mira el README).
-              </p>
-            )}
+            {server === 'none' && <p className="note">No se puede conectar con el servidor de Kynetia. Inténtalo de nuevo en un momento.</p>}
+            {server === 'offline' && <p className="note">No tienes conexión. Conéctate a internet para entrar en tu cuenta.</p>}
 
             <form className="form auth-form" onSubmit={submit}>
               {mode === 'register' && (
@@ -118,19 +115,17 @@ export default function Acceso() {
                   </button>
                 </span>
               </label>
-              {mode === 'register' && <small className="mute">Mínimo 8 caracteres. Tus datos de este dispositivo se suben a la cuenta nueva.</small>}
+              {mode === 'register' && <small className="mute">Mínimo 8 caracteres.</small>}
               {error && (
                 <p className="form-error" role="alert">
                   {error}
                 </p>
               )}
-              <button className="btn primary big-btn" disabled={busy || server === 'none'}>
+              <button className="btn primary big-btn" disabled={busy || server === 'offline'}>
                 {busy ? 'Un momento…' : mode === 'login' ? 'Entrar' : 'Crear cuenta'}
               </button>
             </form>
-            <a className="skip-link" href="#hoy">
-              Seguir sin cuenta (los datos se quedan solo en este dispositivo)
-            </a>
+            <p className="skip-link">Para usar Kynetia necesitas una cuenta. Es gratis y tus datos quedan guardados en la nube.</p>
           </>
         )}
       </section>

@@ -40,9 +40,7 @@ export default function CommandPalette({ open, onClose }) {
       ...SECTIONS.filter((s) => !s.hidden && (!s.admin || account.user?.role === 'admin')).map((s) => ({ group: 'Ir a', icon: s.icon, label: s.label, hint: s.sub || '', run: go(s.id) })),
       ...(account.user
         ? [{ group: 'Cuenta', icon: 'calendario', label: 'Sincronizar ahora', hint: account.user.email, run: () => account.syncNow() }]
-        : account.server === 'ok'
-          ? [{ group: 'Cuenta', icon: 'perfil', label: 'Entrar o crear cuenta', hint: 'Tus datos en todos tus dispositivos', run: go('acceso') }]
-          : []),
+        : []),
       { group: 'Acciones', icon: 'pesa', label: 'Empezar el entreno de hoy', hint: 'Entreno', run: go('entreno') },
       { group: 'Acciones', icon: 'ruta', label: 'Apuntar una carrera', hint: 'Entreno · Carrera', run: go('entreno', ['kynetia-tab', 'run']) },
       { group: 'Acciones', icon: 'cronometro', label: 'Apuntar un test Hyrox', hint: 'Entreno · Hyrox', run: go('entreno', ['kynetia-tab', 'hyrox']) },
