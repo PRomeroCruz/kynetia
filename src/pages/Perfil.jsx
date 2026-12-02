@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Avatar from '../components/Avatar.jsx';
 import Icon from '../components/Icon.jsx';
+import Logo from '../components/Logo.jsx';
 import { GOALS } from '../lib/metabolism.js';
 import { currentWeight } from '../lib/nutrition.js';
 import { streaks } from '../lib/mission.js';
@@ -478,7 +479,7 @@ export default function Perfil() {
             <section className="card">
               <h2>Copia de seguridad</h2>
               <p className="mute small">
-                Tus datos se guardan en este navegador. Descarga una copia de vez en cuando para no perderlos o para pasarlos a otro dispositivo.
+                Tus datos ya están guardados en tu cuenta. Además, puedes descargar una copia en un archivo para tenerla tú.
               </p>
               <dl className="mini-list">
                 <div>
@@ -538,33 +539,48 @@ export default function Perfil() {
               )}
             </section>
 
-            <section className="card">
-              <h2>Acerca de Kynetia</h2>
-              <dl className="mini-list">
+            <section className="card span-2 about-card">
+              <div className="about-head">
+                <Logo size={56} />
                 <div>
-                  <dt>Versión</dt>
-                  <dd>{pkg.version}</dd>
+                  <h2 className="no-margin">Kynetia</h2>
+                  <p className="about-tagline">Entrena. Registra. Evoluciona.</p>
+                </div>
+                <span className="chip gold about-version">Versión {pkg.version}</span>
+              </div>
+              <p className="mute about-text">
+                Aplicación web para planificar, registrar y seguir tu entrenamiento de gimnasio, carrera e Hyrox, tu comida y tu progreso. Funciona en el móvil como una app, también sin conexión, y guarda tus datos en tu cuenta.
+              </p>
+              <div className="about-grid">
+                <div>
+                  <small>Proyecto</small>
+                  <b>TFG · Desarrollo de Aplicaciones Web</b>
                 </div>
                 <div>
-                  <dt>Proyecto</dt>
-                  <dd>TFG · Desarrollo de Aplicaciones Web</dd>
+                  <small>Autor</small>
+                  <b>Pablo Andrés Romero Cruz</b>
                 </div>
                 <div>
-                  <dt>Tecnología</dt>
-                  <dd>React + Vite (PWA)</dd>
+                  <small>Datos</small>
+                  <b>Sincronizados en tu cuenta</b>
                 </div>
                 <div>
-                  <dt>Servidor</dt>
-                  <dd>Node + Express + PostgreSQL</dd>
+                  <small>Ayuda</small>
+                  <b>Ctrl + K para buscar cualquier cosa</b>
                 </div>
-              </dl>
+              </div>
+              <div className="stack-chips" aria-label="Tecnologías">
+                {['React 19', 'Vite', 'PWA', 'Node.js', 'Express', 'PostgreSQL', 'Neon', 'Vercel'].map((t) => (
+                  <span key={t}>{t}</span>
+                ))}
+              </div>
             </section>
 
             <section className="card span-2 danger-zone">
               <div className="row between">
                 <div>
-                  <h2 className="no-margin">Borrar todos los datos</h2>
-                  <p className="mute small no-margin">Se borra todo lo guardado en este navegador. No se puede deshacer.</p>
+                  <h2 className="no-margin">Borrar todos mis datos</h2>
+                  <p className="mute small no-margin">Se borran tus entrenos, comidas y medidas, también de tu cuenta. La cuenta sigue abierta. No se puede deshacer.</p>
                 </div>
                 <button type="button" className={`btn ${confirmReset ? 'danger' : ''}`} onClick={onReset}>
                   {confirmReset ? '¿Seguro? Pulsa otra vez' : 'Borrar datos'}

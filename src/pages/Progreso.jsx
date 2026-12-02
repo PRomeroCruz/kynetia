@@ -159,8 +159,7 @@ export default function Progreso() {
         </section>
       </div>
 
-      <div className="grid-2">
-        <Goals />
+      <Goals />
         <section className="card">
           <div className="row between">
             <h2 className="no-margin">Logros</h2>
@@ -180,7 +179,6 @@ export default function Progreso() {
             ))}
           </div>
         </section>
-      </div>
     </div>
   );
 }

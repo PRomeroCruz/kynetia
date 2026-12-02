@@ -149,8 +149,9 @@ export default function Comida() {
                 Llevas <b>{fmt(total.k)} kcal</b> y <b>{Math.round(total.p)} g</b> de proteína.
               </p>
             )}
-            <Meter label="Hidratos" value={total.c} target={t?.c} />
-            <Meter label="Grasa" value={total.f} target={t?.f} />
+            <Meter label="Proteína" value={total.p} target={t?.p} tone="p" />
+            <Meter label="Hidratos" value={total.c} target={t?.c} tone="c" />
+            <Meter label="Grasa" value={total.f} target={t?.f} tone="f" />
             <div className="macro-split" aria-label="Reparto de calorías por macronutriente">
               <div className="split-bar">
                 {total.k ? split.map(([k, , v]) => <i key={k} className={`m-${k}`} style={{ flexGrow: v }} />) : <i className="m-empty" style={{ flexGrow: 1 }} />}

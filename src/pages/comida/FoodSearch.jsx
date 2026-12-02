@@ -6,15 +6,37 @@ import { toNum } from '../../lib/training.js';
 
 const EMPTY_CUSTOM = { n: '', k: '', p: '', c: '', f: '', g: '100' };
 
+/* Para buscar sin importar tildes, mayúsculas ni espacios: «colacao» encuentra «Cola Cao» */
+/* Otros nombres con los que se busca un alimento */
+const ALIASES = {
+  'Cola Cao (polvo)': 'colacao cacao chocolate desayuno',
+  'Nesquik (polvo)': 'cacao chocolate',
+  'Cacao puro en polvo': 'chocolate valor',
+  'Proteína whey': 'proteina batido polvo',
+  'Pechuga de pollo': 'pollo',
+  'Copos de maíz': 'cereales cornflakes',
+  'Refresco de cola (ml)': 'cocacola coca cola',
+  'Batido de chocolate (ml)': 'cacaolat colacao batido'
+};
+
+const norm = (s) =>
+  s
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]/g, '');
+
 export default function FoodSearch({ meal, onAdd }) {
   const { state, setState, notify } = useStore();
   const [query, setQuery] = useState('');
   const [picked, setPicked] = useState(null);
   const [grams, setGrams] = useState('');
   const [custom, setCustom] = useState(EMPTY_CUSTOM);
+  const [customOpen, setCustomOpen] = useState(false);
 
   const q = query.trim().toLowerCase();
-  const results = q ? allFoods(state).filter((f) => f.n.toLowerCase().includes(q)).slice(0, 8) : [];
+  const nq = norm(q);
+  const results = nq ? allFoods(state).filter((f) => norm(`${f.n} ${ALIASES[f.n] || ''}`).includes(nq)).slice(0, 8) : [];
   const recents = recentFoods(state, today(), addDays);
 
   const pick = (food) => {
@@ -38,6 +60,7 @@ export default function FoodSearch({ meal, onAdd }) {
     const food = { n, k: toNum(custom.k) || 0, p: toNum(custom.p) || 0, c: toNum(custom.c) || 0, f: toNum(custom.f) || 0, g: toNum(custom.g) || 100 };
     setState((s) => ({ ...s, customFoods: [food, ...s.customFoods.filter((x) => x.n !== n)] }));
     setCustom(EMPTY_CUSTOM);
+    setCustomOpen(false);
     pick(food);
     notify('Alimento creado');
   }
@@ -71,20 +94,35 @@ export default function FoodSearch({ meal, onAdd }) {
             <button key={f.n} type="button" onClick={() => pick(f)}>
               <span>{f.n}</span>
               <span className="mute small">
-                {f.k} kcal · {f.p} g prot / 100
+                {f.k} kcal · {f.p.toLocaleString('es-ES')} g prot / 100 g
               </span>
             </button>
           ))}
         </div>
       )}
-      {q && !results.length && <p className="mute small">No está. Créalo abajo en «Alimento propio».</p>}
+      {q && !results.length && (
+        <div className="not-found">
+          <span className="mute small">No tengo «{query.trim()}».</span>
+          <button
+            type="button"
+            className="btn small-btn primary"
+            onClick={() => {
+              setCustom({ ...EMPTY_CUSTOM, n: query.trim().slice(0, 60) });
+              setCustomOpen(true);
+              setQuery('');
+            }}
+          >
+            Crear «{query.trim().slice(0, 24)}»
+          </button>
+        </div>
+      )}
 
       {picked && (
         <form className="form form-grid picked" onSubmit={addPicked}>
           <div className="full">
             <b>{picked.n}</b>{' '}
             <span className="mute small">
-              {picked.k} kcal · P {picked.p} · H {picked.c} · G {picked.f} por 100 g
+              {picked.k} kcal · P {picked.p.toLocaleString('es-ES')} · H {picked.c.toLocaleString('es-ES')} · G {picked.f.toLocaleString('es-ES')} por 100 g
             </span>
           </div>
           <label>
@@ -95,8 +133,9 @@ export default function FoodSearch({ meal, onAdd }) {
         </form>
       )}
 
-      <details className="disclosure">
+      <details className="disclosure" open={customOpen} onToggle={(e) => setCustomOpen(e.currentTarget.open)}>
         <summary>Alimento propio</summary>
+        <p className="mute small">Copia los valores por 100 g de la etiqueta del envase.</p>
         <form className="form form-grid" onSubmit={createFood}>
           <label className="full">
             Nombre

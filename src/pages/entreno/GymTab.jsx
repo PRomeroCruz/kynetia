@@ -86,7 +86,7 @@ function History({ workouts, customRoutines, onDelete }) {
                   {formatShort(w.d)} · {ROUTINES[w.rut] ? `${w.rut} ` : ''}{routineOf(w.rut, customRoutines).n}
                 </b>
                 <small className="mute">
-                  {sessionSets(w)} series · {Math.round(sessionVolume(w)).toLocaleString('es-ES')} kg
+                  {sessionSets(w)} {sessionSets(w) === 1 ? "serie" : "series"} · {Math.round(sessionVolume(w)).toLocaleString('es-ES')} kg
                   {w.dur ? ` · ${Math.round(w.dur / 60)} min` : ''}
                 </small>
               </button>
@@ -141,7 +141,7 @@ function TodayCard({ state, plan, onStart }) {
         <p className="eyebrow">Hecho hoy</p>
         <h2 className="today-title">{routineOf(w.rut, state.customRoutines).n}</h2>
         <p className="mute">
-          {sessionSets(w)} series · {Math.round(sessionVolume(w)).toLocaleString('es-ES')} kg levantados{w.dur ? ` · ${Math.round(w.dur / 60)} min` : ''}. Buen trabajo: ahora toca comer y descansar.
+          {sessionSets(w)} {sessionSets(w) === 1 ? "serie" : "series"} · {Math.round(sessionVolume(w)).toLocaleString('es-ES')} kg levantados{w.dur ? ` · ${Math.round(w.dur / 60)} min` : ''}. Buen trabajo: ahora toca comer y descansar.
         </p>
       </>
     );

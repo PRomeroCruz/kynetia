@@ -1,4 +1,4 @@
-import { ROUTINES } from '../data/plan.js';
+import { LEGACY_ROUTINES, ROUTINES } from '../data/plan.js';
 import { exInfo, lastExercise, suggest } from './training.js';
 import { today } from './dates.js';
 
@@ -21,6 +21,7 @@ export function makeExercise(n, reps, sets, workouts) {
 export function routineOf(code, customRoutines = []) {
   if (code === 'L') return { n: 'Sesión libre', ex: [], own: false };
   if (ROUTINES[code]) return { n: ROUTINES[code].n, ex: ROUTINES[code].ex, own: false };
+  if (LEGACY_ROUTINES[code]) return { n: LEGACY_ROUTINES[code].n, ex: [], own: false };
   const r = customRoutines.find((x) => x.id === code);
   return r ? { n: r.n, ex: r.ex, own: true } : { n: 'Rutina borrada', ex: [], own: true };
 }

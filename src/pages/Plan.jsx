@@ -70,6 +70,7 @@ export default function Plan() {
                     </b>
                     {p.gym && <span>{`${p.gym} · ${ROUTINES[p.gym].n}`}</span>}
                     {p.run && <span className="run">{p.run}</span>}
+                    {p.swim && <span className="swim">{p.swim}</span>}
                     {p.note && <small className="mute">{p.note}</small>}
                   </div>
                 );

@@ -122,14 +122,14 @@ export default function AccountCard() {
           </div>
         </form>
       ) : (
-        <div className="row">
-          <button type="button" className="btn" onClick={() => setPw({ current: '', next: '' })}>
+        <div className="account-actions">
+          <button type="button" className="btn full-btn" onClick={() => setPw({ current: '', next: '' })}>
             Cambiar contraseña
           </button>
           <button type="button" className="btn" onClick={() => logout().then(() => notify('Sesión cerrada')).catch((e) => notify(e.message))}>
             Cerrar sesión
           </button>
-          <button type="button" className="btn ghost danger-text" onClick={() => setDel('')}>
+          <button type="button" className="btn danger-outline" onClick={() => setDel('')}>
             Borrar cuenta
           </button>
         </div>

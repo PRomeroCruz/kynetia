@@ -48,7 +48,8 @@ export default function WeightChart({ data }) {
     setHover(best);
   }
 
-  const labels = [geo.pts[0], geo.pts[Math.floor(geo.pts.length / 2)], geo.pts[geo.pts.length - 1]];
+  const mid = geo.pts[Math.floor(geo.pts.length / 2)];
+  const labels = [geo.pts[0], mid, geo.pts[geo.pts.length - 1]].map((p, i) => (i === 1 && (Math.abs(p.x - geo.pts[0].x) < 70 || Math.abs(p.x - geo.pts.at(-1).x) < 70) ? null : p));
 
   return (
     <figure className="chart">
@@ -76,7 +77,7 @@ export default function WeightChart({ data }) {
               </text>
             </g>
           ))}
-          {labels.map((p, i) => (
+          {labels.map((p, i) => p && (
             <text key={i} x={p.x} y={H - 8} textAnchor={i === 0 ? 'start' : i === 2 ? 'end' : 'middle'} className="axis">
               {formatShort(p.d)}
             </text>

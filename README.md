@@ -17,6 +17,19 @@ npm run dev
 
 Se abre en `http://localhost:5173`.
 
+## Plan de entrenamiento
+
+Lunes a sábado (domingo descanso), torso / pierna con prioridad en pecho, hombro, brazos y pierna:
+
+| Día | Gimnasio | Además |
+|---|---|---|
+| Lunes | T1 · Torso pecho y hombro | Carrera suave |
+| Martes | P1 · Pierna cuádriceps | |
+| Miércoles | T2 · Torso brazos y hombro | Carrera larga suave |
+| Jueves | P2 · Pierna glúteo y femoral | Natación suave |
+| Viernes | T3 · Torso pecho y brazos | Carrera de calidad |
+| Sábado | HX · Hyrox estaciones (o rondas de carrera + estación) | |
+
 ## Exportar
 
 - **Excel**: Perfil → Datos y copia → Descargar Excel. Un `.xlsx` con hojas de gimnasio, carrera, peso, comida y día a día (generado en el navegador, sin librerías).

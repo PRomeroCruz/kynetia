@@ -1,6 +1,7 @@
 import CountUp from '../components/CountUp.jsx';
 import { useEffect, useState } from 'react';
 import WeightChart from '../components/WeightChart.jsx';
+import Measures from './metabolismo/Measures.jsx';
 import { useStore } from '../store/StoreContext.jsx';
 import { addDays, diffDays, today } from '../lib/dates.js';
 import { currentWeight } from '../lib/nutrition.js';
@@ -218,6 +219,8 @@ export default function Metabolismo() {
         </div>
         <WeightChart data={chart} />
       </section>
+
+      <Measures />
 
       <div className="grid-2">
         {/* Datos */}

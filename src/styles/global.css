@@ -5527,3 +5527,290 @@ html.theme-anim *::before {
     gap: 8px;
   }
 }
+
+.week-days .swim {
+  color: var(--blue);
+}
+
+.not-found {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px dashed var(--line-2);
+}
+
+/* Barras de macros con el mismo color que su leyenda */
+.meter.tone-c .meter-track i:not(.over) {
+  background: var(--blue);
+}
+
+.meter.tone-f .meter-track i:not(.over) {
+  background: #c8d4f5;
+}
+
+:root[data-theme='light'] .meter.tone-f .meter-track i:not(.over) {
+  background: #9fb1e6;
+}
+
+/* Medidas corporales: en fila */
+.compact-date {
+  width: auto;
+  min-height: 40px;
+}
+
+.measure-form {
+  margin: 14px 0;
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+}
+
+.measure-row {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(92px, 1fr));
+  gap: 8px;
+  width: 100%;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+
+.measure {
+  display: grid;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--mute);
+}
+
+.unit-field {
+  position: relative;
+  display: block;
+}
+
+.unit-field input {
+  padding-right: 34px;
+  font-variant-numeric: tabular-nums;
+}
+
+.unit-field i {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-style: normal;
+  font-size: 12px;
+  color: var(--mute);
+  pointer-events: none;
+}
+
+.measure-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.measure-table th {
+  text-align: left;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--mute);
+  padding: 8px;
+  border-bottom: 1px solid var(--line-2);
+}
+
+.measure-table td {
+  padding: 8px;
+  border-bottom: 1px solid var(--line);
+}
+
+.measure-table .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.measure-table .delta-row td {
+  font-weight: 700;
+  border-bottom: 0;
+}
+
+/* Si un bloque se queda solo en la última fila, ocupa todo el ancho */
+.grid-2 > :last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+/* Botones de la cuenta */
+.account-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.account-actions .full-btn {
+  grid-column: 1 / -1;
+}
+
+.account-actions .btn {
+  justify-content: center;
+  width: 100%;
+}
+
+.btn.danger-outline {
+  color: var(--danger);
+  border-color: rgb(255 107 125 / 0.35);
+  background: rgb(255 107 125 / 0.06);
+}
+
+.btn.danger-outline:hover {
+  background: rgb(255 107 125 / 0.12);
+  border-color: var(--danger);
+}
+
+/* Acerca de Kynetia */
+.about-card {
+  background:
+    radial-gradient(80% 140% at 100% 0%, rgb(var(--accent-rgb) / 0.1), transparent 60%),
+    var(--card);
+}
+
+.about-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.about-head h2 {
+  font-size: 26px;
+}
+
+.about-tagline {
+  margin: 2px 0 0;
+  font: 600 16px var(--font-display);
+  color: var(--accent);
+}
+
+.about-version {
+  margin-left: auto;
+}
+
+.about-text {
+  margin: 14px 0;
+  max-width: 70ch;
+}
+
+.about-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 8px;
+}
+
+.about-grid div {
+  display: grid;
+  gap: 2px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: rgb(var(--sunk-rgb) / 0.45);
+}
+
+.about-grid small {
+  font-size: 12px;
+  color: var(--mute);
+}
+
+.about-grid b {
+  font-size: 14px;
+}
+
+.stack-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 14px;
+}
+
+.stack-chips span {
+  padding: 5px 11px;
+  border-radius: 99px;
+  font-size: 12px;
+  font-weight: 700;
+  border: 1px solid var(--line-2);
+  color: var(--mute);
+}
+
+.goals {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+}
+
+.badges {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr));
+}
+
+.about-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+@media (max-width: 760px) {
+  .about-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Calendario del plan: ocupa todo el ancho de la tarjeta */
+.heat-wrap .heat {
+  --cell: clamp(14px, calc((100vw - 260px) / 22), 34px);
+}
+@media (min-width: 1240px) {
+  .heat-wrap .heat {
+    --cell: 40px;
+  }
+}
+
+/* Calendario a todo el ancho: las columnas se reparten el espacio */
+.heat-wrap .heat {
+  width: 100%;
+  min-width: 0;
+}
+.heat-wrap .heat-grid {
+  flex: 1;
+  grid-template-columns: repeat(var(--cols), minmax(14px, 1fr));
+}
+.heat-wrap .heat-col {
+  grid-template-rows: none;
+  grid-auto-rows: auto;
+}
+.heat-wrap .heat i {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  max-height: 46px;
+}
+.heat-wrap .heat-days {
+  grid-template-rows: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+}
+.heat-wrap .heat-days span {
+  height: auto;
+  flex: 1;
+}
+
+.heat-wrap .heat i {
+  max-height: none;
+  aspect-ratio: 1.5;
+}
+.heat-wrap .heat-col small {
+  height: 14px;
+  line-height: 14px;
+}
+.heat-wrap .heat-days {
+  padding-bottom: 18px;
+}

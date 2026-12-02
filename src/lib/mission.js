@@ -36,6 +36,7 @@ export function dayItems(state, d) {
     const done = h.runDone || state.runs.some((x) => x.d === d);
     items.push({ key: 'run', label: 'Carrera', detail: plan.run, done });
   }
+  if (plan.swim) items.push({ key: 'swim', label: 'Natación', detail: plan.swim.replace('Natación ', ''), done: !!h.swimDone });
   items.push({
     key: 'pasos',
     label: 'Pasos',

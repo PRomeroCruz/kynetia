@@ -193,7 +193,7 @@ export default function Hoy() {
                 const dd = addDays(weekStart(wk), i);
                 const p = dayPlan(wk, i);
                 const s = dd <= d && hasData(state, dd) ? dayScore(state, dd) : null;
-                const label = [p.gym, p.run && p.run !== 'Descanso' ? 'Correr' : null].filter(Boolean).join(' + ') || 'Descanso';
+                const label = [p.gym, p.run && p.run !== 'Descanso' ? 'Correr' : null, p.swim ? 'Nadar' : null].filter(Boolean).join(' + ') || 'Descanso';
                 return (
                   <div key={name} className={`day ${dd === d ? 'today' : ''}`}>
                     <b>{name}</b>
@@ -217,6 +217,12 @@ function MissionAction({ item, d, h, setHabit, setWeight, notify, onShake, shake
   const [value, setValue] = useState('');
 
   switch (item.key) {
+    case 'swim':
+      return (
+        <button type="button" className={`btn small-btn ${h.swimDone ? 'ok' : ''}`} aria-pressed={!!h.swimDone} onClick={() => setHabit(d, { swimDone: !h.swimDone })}>
+          {h.swimDone ? 'Hecho' : 'Marcar'}
+        </button>
+      );
     case 'gym':
     case 'run': {
       const flag = item.key === 'gym' ? 'gymDone' : 'runDone';

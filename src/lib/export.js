@@ -60,6 +60,14 @@ export function exportSheets(state) {
       rows: state.body.filter((b) => b.peso != null).sort(byDate).map((b) => [b.d, r1(b.peso)])
     },
     {
+      name: 'Medidas',
+      columns: [
+        { h: 'Fecha', type: 'date', w: 12 },
+        ...['Pecho', 'Hombros', 'Brazo', 'Cintura', 'Cadera', 'Muslo', 'Gemelo'].map((h) => ({ h: `${h} (cm)`, type: 'num', w: 12 }))
+      ],
+      rows: [...(state.measures || [])].sort(byDate).map((m) => [m.d, ...['pecho', 'hombros', 'brazo', 'cintura', 'cadera', 'muslo', 'gemelo'].map((k) => m[k] ?? '')])
+    },
+    {
       name: 'Comida',
       columns: [
         { h: 'Fecha', type: 'date', w: 12 },

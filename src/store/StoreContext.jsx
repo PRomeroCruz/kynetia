@@ -42,7 +42,8 @@ export const INITIAL_STATE = {
   customRoutines: [], // rutinas creadas por el usuario
   customFoods: [], // alimentos creados por el usuario
   templates: null, // comidas guardadas (null = las de por defecto)
-  goals: [] // objetivos de progreso
+  goals: [], // objetivos de progreso
+  measures: [] // medidas corporales (cm)
 };
 
 function load() {
