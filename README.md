@@ -60,8 +60,6 @@ La instalación, la API, el modelo de datos y las medidas de seguridad se detall
 
 **Pablo Andrés Romero Cruz** · Técnico Superior en Desarrollo de Aplicaciones Web
 
-Proyecto desarrollado como Trabajo de Fin de Grado del C.F.G.S. en Desarrollo de Aplicaciones Web.
-
 [GitHub](https://github.com/PRomeroCruz) · [LinkedIn](https://www.linkedin.com/in/pablo-romero-cruz-708b95419) · [parocruz18@gmail.com](mailto:parocruz18@gmail.com)
 
 <br>
