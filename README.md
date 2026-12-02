@@ -50,4 +50,4 @@ Kynetia es mi **Trabajo de Fin de Grado** del C.F.G.S. en Desarrollo de Aplicaci
 **Pablo Andrés Romero Cruz**
 [GitHub](https://github.com/PRomeroCruz) · [LinkedIn](https://www.linkedin.com/in/pablo-romero-cruz-708b95419) · parocruz18@gmail.com
 
-<sub>Licencia MIT · [Historial de cambios](CHANGELOG.md)</sub>
+<sub>Licencia MIT</sub>
