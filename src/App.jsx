@@ -5,6 +5,7 @@ import PageHeader from './components/PageHeader.jsx';
 import Footer from './components/Footer.jsx';
 import CommandPalette from './components/CommandPalette.jsx';
 import ConflictDialog from './components/ConflictDialog.jsx';
+import Welcome from './components/Welcome.jsx';
 import { SECTIONS } from './data/sections.js';
 import { useHashRoute } from './hooks/useHashRoute.js';
 import { useOnline } from './hooks/useOnline.js';
@@ -18,6 +19,7 @@ const IDS = SECTIONS.map((s) => s.id);
 const PAGES = {
   acceso: lazy(() => import('./pages/Acceso.jsx')),
   admin: lazy(() => import('./pages/Admin.jsx')),
+  informe: lazy(() => import('./pages/Informe.jsx')),
   hoy: lazy(() => import('./pages/Hoy.jsx')),
   entreno: lazy(() => import('./pages/Entreno.jsx')),
   ejercicios: lazy(() => import('./pages/Ejercicios.jsx')),
@@ -88,6 +90,7 @@ export default function App() {
       </main>
       {route !== 'inicio' && route !== 'acceso' && <Footer />}
       <ConflictDialog />
+      <Welcome route={route} />
       <CommandPalette open={palette} onClose={() => setPalette(false)} />
       {!online && (
         <div className="offline-pill" role="status">

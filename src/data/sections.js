@@ -10,5 +10,6 @@ export const SECTIONS = [
   { id: 'plan', sub: 'Las 20 semanas hasta el HYROX Málaga.', label: 'Plan', icon: 'plan', phase: 3, desc: 'Las 20 semanas del plan día a día y las rutinas.' },
   { id: 'perfil', sub: 'Tus marcas, tus ajustes y tus datos.', label: 'Perfil', icon: 'perfil', phase: 2, desc: 'Tu foto, nombre, estadísticas y copias de seguridad.' },
   { id: 'admin', sub: 'Usuarios, actividad y estadísticas de Kynetia.', label: 'Admin', icon: 'escudo', phase: 10, admin: true, desc: 'Panel de administración.' },
+  { id: 'informe', sub: 'Resumen del mes para guardar en PDF o imprimir.', label: 'Informe', icon: 'progreso', phase: 10, hidden: true, desc: 'Informe mensual.' },
   { id: 'acceso', sub: 'Tu cuenta para tener los datos en todos tus dispositivos.', label: 'Cuenta', icon: 'perfil', phase: 10, hidden: true, desc: 'Entrar o crear una cuenta.' }
 ];

@@ -73,6 +73,7 @@ const StoreContext = createContext(null);
 export function StoreProvider({ children }) {
   const [state, setState] = useState(load);
   const [toast, setToast] = useState(null);
+  const [toastOn, setToastOn] = useState(false);
 
   // Los ejercicios propios se registran antes de pintar para que exInfo() los conozca
   registerCustomExercises(state.customExercises);
@@ -92,8 +93,10 @@ export function StoreProvider({ children }) {
 
   const notify = useCallback((message) => {
     setToast(message);
+    setToastOn(true);
     clearTimeout(toastTimer.current);
-    toastTimer.current = setTimeout(() => setToast(null), 2400);
+    // Se oculta con la animación sin borrar el texto (si no, queda una cápsula vacía)
+    toastTimer.current = setTimeout(() => setToastOn(false), 2400);
   }, []);
 
   const updateSettings = useCallback((patch) => {
@@ -154,7 +157,7 @@ export function StoreProvider({ children }) {
   return (
     <StoreContext.Provider value={value}>
       {children}
-      <div className={`toast ${toast ? 'on' : ''}`} role="status" aria-live="polite">
+      <div className={`toast ${toastOn ? 'on' : ''}`} role="status" aria-live="polite">
         {toast}
       </div>
     </StoreContext.Provider>

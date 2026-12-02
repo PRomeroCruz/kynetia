@@ -2,6 +2,7 @@ import express from 'express';
 import authRoutes from './routes/auth.js';
 import dataRoutes from './routes/data.js';
 import adminRoutes from './routes/admin.js';
+import pushRoutes, { cron } from './routes/push.js';
 import { loadUser } from './auth.js';
 import { HttpError } from './http.js';
 
@@ -37,6 +38,8 @@ export function createApp() {
   app.use('/api/auth', authRoutes);
   app.use('/api/data', dataRoutes);
   app.use('/api/admin', adminRoutes);
+  app.use('/api/push', pushRoutes);
+  app.get('/api/cron/reminders', cron);
   app.use('/api', (req, res) => res.status(404).json({ error: 'Esa ruta de la API no existe.' }));
 
   // Errores: mensaje claro para el usuario; los inesperados se registran

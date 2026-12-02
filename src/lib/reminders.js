@@ -31,7 +31,7 @@ export function reminders(state, now = new Date()) {
   // Agua: lo que deberías llevar a esta hora, repartido de 8 a 22 h
   const expected = Math.floor(Math.max(0, Math.min(1, (hour - 8) / 14)) * s.aguaObj);
   if (expected - (h.agua || 0) >= 3)
-    out.push({ key: 'agua', icon: 'hoy', title: 'Bebe agua', text: `Llevas ${h.agua || 0} vasos y a esta hora deberías ir por ${expected}.`, href: '#hoy' });
+    out.push({ key: 'agua', icon: 'gota', title: 'Bebe agua', text: `Llevas ${h.agua || 0} vasos y a esta hora deberías ir por ${expected}.`, href: '#hoy' });
 
   const t = targets(state);
   if (t && hour >= 19) {

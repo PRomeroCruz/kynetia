@@ -1,3 +1,4 @@
+import ExerciseHistory from '../../components/ExerciseHistory.jsx';
 import { useEffect, useState } from 'react';
 import RestTimer from '../../components/RestTimer.jsx';
 import Elapsed from '../../components/Elapsed.jsx';
@@ -17,6 +18,7 @@ export default function Workout({ draft, setDraft }) {
   const [rest, setRest] = useState(null);
   const [newEx, setNewEx] = useState('');
   const [confirmDiscard, setConfirmDiscard] = useState(false);
+  const [history, setHistory] = useState(null);
 
   // Mantiene la pantalla encendida mientras entrenas (si el navegador lo permite)
   useEffect(() => {
@@ -149,10 +151,16 @@ export default function Workout({ draft, setDraft }) {
                   </small>
                 )}
               </div>
-              <button type="button" className="btn small-btn ghost" onClick={() => open(x.n)}>
-                Técnica
-              </button>
+              <div className="ex-actions">
+                <button type="button" className={`btn small-btn ${history === i ? 'on-soft' : 'ghost'}`} aria-expanded={history === i} onClick={() => setHistory(history === i ? null : i)}>
+                  Progreso
+                </button>
+                <button type="button" className="btn small-btn ghost" onClick={() => open(x.n)}>
+                  Técnica
+                </button>
+              </div>
             </div>
+            {history === i && <ExerciseHistory workouts={state.workouts} name={x.n} />}
 
             <div className="sets">
               <div className="set head">

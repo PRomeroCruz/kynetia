@@ -87,3 +87,13 @@ CREATE TABLE IF NOT EXISTS daily_nutrition (
   fat      integer NOT NULL,
   PRIMARY KEY (user_id, day)
 );
+
+-- Suscripciones a notificaciones push (una por navegador o móvil)
+CREATE TABLE IF NOT EXISTS push_subscriptions (
+  endpoint    text PRIMARY KEY,
+  user_id     uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  p256dh      text NOT NULL,
+  auth        text NOT NULL,
+  created_at  timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS push_user_idx ON push_subscriptions(user_id);

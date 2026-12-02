@@ -60,6 +60,14 @@ export default function CommandPalette({ open, onClose }) {
           updateSettings({ tema });
         }
       },
+      { group: 'Acciones', icon: 'progreso', label: 'Informe del mes en PDF', hint: 'Imprimir o guardar', run: go('informe') },
+      {
+        group: 'Acciones',
+        icon: 'calendario',
+        label: 'Descargar Excel con todos mis datos',
+        hint: 'Gimnasio, carrera, peso, comida…',
+        run: () => import('../lib/export.js').then((m) => m.downloadExcel(state))
+      },
       { group: 'Acciones', icon: 'info', label: 'Instalar Kynetia en el móvil', hint: 'Perfil · Datos', run: go('perfil', ['kynetia-perfil-tab', 'datos']) },
       ...templatesOf(state).map((t) => ({
         group: 'Añadir comida',

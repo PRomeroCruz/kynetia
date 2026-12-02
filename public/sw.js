@@ -5,7 +5,7 @@
      y se actualizan por detrás.
    Sube VERSION cuando cambies este archivo.
    ========================================================= */
-const VERSION = 'kynetia-v2';
+const VERSION = 'kynetia-v3';
 const CORE = ['/', '/index.html', '/manifest.webmanifest', '/kynetia.svg', '/kynetia-192.png', '/kynetia-512.png'];
 
 self.addEventListener('install', (event) => {
@@ -57,6 +57,25 @@ self.addEventListener('fetch', (event) => {
         return hit || net;
       })
     )
+  );
+});
+
+// Aviso que llega del servidor aunque la app esté cerrada
+self.addEventListener('push', (event) => {
+  let msg = {};
+  try {
+    msg = event.data ? event.data.json() : {};
+  } catch {
+    msg = { body: event.data?.text() };
+  }
+  event.waitUntil(
+    self.registration.showNotification(msg.title || 'Kynetia', {
+      body: msg.body || '',
+      icon: '/kynetia-192.png',
+      badge: '/kynetia-192.png',
+      tag: msg.tag || 'kynetia',
+      data: { url: msg.url || '/#hoy' }
+    })
   );
 });
 

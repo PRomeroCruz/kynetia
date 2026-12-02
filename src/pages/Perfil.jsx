@@ -13,8 +13,10 @@ import { badges, recentGrid } from '../lib/progress.js';
 import { applyTheme } from '../lib/theme.js';
 import { useInstall } from '../hooks/useInstall.js';
 import AccountCard from './perfil/AccountCard.jsx';
+import { downloadExcel } from '../lib/export.js';
 import { useAccount } from '../store/AccountContext.jsx';
 import { notifyPending } from '../lib/reminders.js';
+import { subscribePush, testPush, unsubscribePush } from '../lib/push.js';
 import { useStore } from '../store/StoreContext.jsx';
 import { resizeAvatar } from '../lib/image.js';
 import { today } from '../lib/dates.js';
@@ -72,9 +74,13 @@ export default function Perfil() {
     updateSettings({ tema });
   };
 
+  const [pushState, setPushState] = useState(null); // null | 'ok' | 'sw' | 'server' | 'login'
+
   async function toggleAvisos() {
     if (settings.avisos) {
       updateSettings({ avisos: false });
+      unsubscribePush().catch(() => {});
+      setPushState(null);
       notify('Avisos desactivados');
       return;
     }
@@ -82,6 +88,11 @@ export default function Perfil() {
     const perm = Notification.permission === 'granted' ? 'granted' : await Notification.requestPermission();
     if (perm !== 'granted') return notify('Sin permiso: actívalo en los ajustes del navegador');
     updateSettings({ avisos: true });
+    // Con cuenta, además, avisos aunque la app esté cerrada
+    if (account.user) {
+      const r = await subscribePush().catch(() => ({ ok: false, reason: 'server' }));
+      setPushState(r.ok ? 'ok' : r.reason);
+    } else setPushState('login');
     notify('Avisos activados');
     notifyPending({ ...state, settings: { ...settings, avisos: true } });
   }
@@ -383,6 +394,24 @@ export default function Perfil() {
                 Te aviso si te falta pesarte, el entreno, la creatina, el agua o la proteína según la hora. Siempre salen arriba en Hoy; con esto activado, también como notificación mientras Kynetia esté abierta o en segundo plano.
               </p>
               {!notifSupported && <p className="note">Este navegador no permite notificaciones. En iPhone, instala la app primero.</p>}
+              {settings.avisos && (
+                <p className="advice tone-ok small">
+                  {pushState === 'ok'
+                    ? 'Activados también con la app cerrada: cada tarde te llega un resumen de lo que te falta.'
+                    : pushState === 'login'
+                      ? 'Para recibirlos con la app cerrada, entra con tu cuenta y vuelve a activarlos.'
+                      : pushState === 'sw'
+                        ? 'Con la app cerrada solo funcionan en la versión publicada (Vercel o npm run preview).'
+                        : pushState === 'server'
+                          ? 'El servidor aún no tiene configuradas las notificaciones push (mira el README).'
+                          : 'Activados.'}
+                </p>
+              )}
+              {settings.avisos && pushState === 'ok' && (
+                <button type="button" className="btn small-btn" onClick={() => testPush().then(() => notify('Aviso de prueba enviado')).catch((e) => notify(e.message))}>
+                  Enviar un aviso de prueba
+                </button>
+              )}
             </section>
 
             <section className="card">
@@ -469,6 +498,19 @@ export default function Perfil() {
                   Restaurar copia
                   <input type="file" accept="application/json,.json" onChange={onImport} />
                 </label>
+              </div>
+            </section>
+
+            <section className="card">
+              <h2>Exportar</h2>
+              <p className="mute small">Todo lo que has apuntado, para guardarlo o enseñarlo: un Excel con una hoja por tipo de dato, o un informe mensual en PDF.</p>
+              <div className="row">
+                <button type="button" className="btn primary" onClick={() => { downloadExcel(state); notify('Excel descargado'); }}>
+                  Descargar Excel
+                </button>
+                <a className="btn" href="#informe">
+                  Informe en PDF
+                </a>
               </div>
             </section>
 

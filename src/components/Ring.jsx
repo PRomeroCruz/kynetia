@@ -17,6 +17,7 @@ export default function Ring({ value, size = 120, stroke = 12, children }) {
           </linearGradient>
         </defs>
         <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--line)" strokeWidth={stroke} />
+        {v > 0.001 && (
         <circle
           cx={size / 2}
           cy={size / 2}
@@ -29,6 +30,7 @@ export default function Ring({ value, size = 120, stroke = 12, children }) {
           transform={`rotate(-90 ${size / 2} ${size / 2})`}
           style={{ transition: 'stroke-dasharray .5s ease' }}
         />
+        )}
       </svg>
       <div className="ring-in">{children}</div>
     </div>

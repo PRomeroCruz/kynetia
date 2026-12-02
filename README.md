@@ -17,6 +17,11 @@ npm run dev
 
 Se abre en `http://localhost:5173`.
 
+## Exportar
+
+- **Excel**: Perfil → Datos y copia → Descargar Excel. Un `.xlsx` con hojas de gimnasio, carrera, peso, comida y día a día (generado en el navegador, sin librerías).
+- **PDF**: Perfil → Datos y copia → Informe en PDF. Informe mensual listo para imprimir o guardar en PDF.
+
 ## Atajos
 
 - **Ctrl + K** (o ⌘ + K en Mac): buscador rápido para ir a cualquier sección, añadir tu batido o ver la técnica de un ejercicio.
@@ -110,6 +115,16 @@ Entra en **Cuenta → Crear cuenta**. El primer usuario que se registra es el **
 ### 3. Configurarla en Vercel
 
 En tu proyecto de Vercel: **Settings → Environment Variables**, añade `DATABASE_URL` (y si quieres `ADMIN_EMAIL`) y vuelve a desplegar (**Deployments → Redeploy**).
+
+### 4. Avisos con la app cerrada (opcional)
+
+```bash
+npm run push:keys
+```
+
+Copia las dos líneas que salen (`VAPID_PUBLIC_KEY` y `VAPID_PRIVATE_KEY`) en tu `.env` y en Vercel. Añade también en Vercel `CRON_SECRET` con una contraseña larga inventada. Cada tarde (hacia las 19-20 h) Vercel ejecuta `/api/cron/reminders` y manda a cada usuario un resumen de lo que le queda por hacer. Se activan en **Perfil → Ajustes → Avisos** con la sesión iniciada y la versión publicada.
+
+Las notificaciones están hechas sin librerías: cifrado RFC 8291 (aes128gcm) y firma VAPID (RFC 8292) con el módulo `crypto` de Node.
 
 ### Seguridad
 
