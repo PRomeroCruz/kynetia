@@ -201,6 +201,7 @@ export default function Perfil() {
           <span className="chip gold">{GOALS[settings.objetivo]?.label || 'Volumen limpio'}</span>
           <span className="chip">HYROX Málaga</span>
           {week >= 1 && week <= 20 && <span className="chip">Semana {week} de 20</span>}
+          {!account.user && account.server === 'ok' && <span className="chip">Sin cuenta · solo este dispositivo</span>}
         </div>
 
         <dl className="body-row">

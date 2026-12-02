@@ -91,12 +91,13 @@ export function StoreProvider({ children }) {
     return () => clearTimeout(id);
   }, [state]);
 
-  const notify = useCallback((message) => {
-    setToast(message);
+  /* Aviso flotante. `action` opcional: { label, run } (por ejemplo, «Deshacer») */
+  const notify = useCallback((message, action = null) => {
+    setToast({ message, action });
     setToastOn(true);
     clearTimeout(toastTimer.current);
     // Se oculta con la animación sin borrar el texto (si no, queda una cápsula vacía)
-    toastTimer.current = setTimeout(() => setToastOn(false), 2400);
+    toastTimer.current = setTimeout(() => setToastOn(false), action ? 5000 : 2400);
   }, []);
 
   const updateSettings = useCallback((patch) => {
@@ -126,8 +127,28 @@ export function StoreProvider({ children }) {
     setState((s) => ({ ...s, [list]: [...s[list], { id: uid(), ...item }] }));
   }, []);
 
+  const stateRef = useRef(state);
+  stateRef.current = state;
+  const LIST_NAMES = { workouts: 'Sesión borrada', runs: 'Carrera borrada', goals: 'Objetivo borrado', customRoutines: 'Rutina borrada', hyroxTests: 'Test borrado', hyroxSims: 'Simulación borrada' };
+
+  /* Borra un elemento y ofrece deshacerlo durante unos segundos */
   const removeItem = useCallback((list, id) => {
+    const arr = stateRef.current[list] || [];
+    const index = arr.findIndex((x) => x.id === id);
+    const item = arr[index];
     setState((s) => ({ ...s, [list]: s[list].filter((x) => x.id !== id) }));
+    if (item)
+      notify(LIST_NAMES[list] || 'Borrado', {
+        label: 'Deshacer',
+        run: () =>
+          setState((s) => {
+            if (s[list].some((x) => x.id === id)) return s;
+            const next = [...s[list]];
+            next.splice(Math.min(index, next.length), 0, item);
+            return { ...s, [list]: next };
+          })
+      });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const updateItem = useCallback((list, id, patch) => {
@@ -140,7 +161,23 @@ export function StoreProvider({ children }) {
   }, []);
 
   const removeFood = useCallback((d, id) => {
+    const arr = stateRef.current.food[d] || [];
+    const index = arr.findIndex((x) => x.id === id);
+    const item = arr[index];
     setState((s) => ({ ...s, food: { ...s.food, [d]: (s.food[d] || []).filter((x) => x.id !== id) } }));
+    if (item)
+      notify(`Quitado: ${item.n}`, {
+        label: 'Deshacer',
+        run: () =>
+          setState((s) => {
+            const cur = s.food[d] || [];
+            if (cur.some((x) => x.id === id)) return s;
+            const next = [...cur];
+            next.splice(Math.min(index, next.length), 0, item);
+            return { ...s, food: { ...s.food, [d]: next } };
+          })
+      });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const importData = useCallback((data) => {
@@ -157,8 +194,21 @@ export function StoreProvider({ children }) {
   return (
     <StoreContext.Provider value={value}>
       {children}
-      <div className={`toast ${toastOn ? 'on' : ''}`} role="status" aria-live="polite">
-        {toast}
+      <div className={`toast ${toastOn ? 'on' : ''} ${toast?.action ? 'has-action' : ''}`} role="status" aria-live="polite">
+        {toast?.message}
+        {toast?.action && (
+          <button
+            type="button"
+            className="toast-action"
+            tabIndex={toastOn ? 0 : -1}
+            onClick={() => {
+              toast.action.run();
+              setToastOn(false);
+            }}
+          >
+            {toast.action.label}
+          </button>
+        )}
       </div>
     </StoreContext.Provider>
   );

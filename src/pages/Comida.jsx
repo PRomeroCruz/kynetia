@@ -153,9 +153,7 @@ export default function Comida() {
             <Meter label="Grasa" value={total.f} target={t?.f} />
             <div className="macro-split" aria-label="Reparto de calorías por macronutriente">
               <div className="split-bar">
-                {split.map(([k, , v]) => (
-                  <i key={k} className={`m-${k}`} style={{ flexGrow: total.k ? v : 1 }} />
-                ))}
+                {total.k ? split.map(([k, , v]) => <i key={k} className={`m-${k}`} style={{ flexGrow: v }} />) : <i className="m-empty" style={{ flexGrow: 1 }} />}
               </div>
               <div className="split-legend">
                 {split.map(([k, l, v]) => (

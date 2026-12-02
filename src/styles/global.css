@@ -5406,3 +5406,90 @@ html.theme-anim *::before {
 .toast:empty {
   display: none;
 }
+
+/* Aviso de «sin cuenta» */
+.local-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 14px 16px;
+  border-radius: 18px;
+  border: 1px dashed var(--accent-line);
+  background: linear-gradient(100deg, rgb(var(--blue-rgb) / 0.1), rgb(var(--accent-rgb) / 0.06));
+}
+
+.local-banner .grow {
+  min-width: min(100%, 260px);
+  flex: 1;
+}
+
+.local-banner small {
+  font-size: 13px;
+}
+
+/* Avisos con «Deshacer» */
+.toast.has-action {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  pointer-events: none;
+}
+
+.toast.on.has-action {
+  pointer-events: auto;
+}
+
+.toast-action {
+  border: 0;
+  background: none;
+  padding: 2px 4px;
+  font: inherit;
+  font-weight: 800;
+  color: var(--accent);
+  cursor: pointer;
+}
+
+/* Confeti de celebración */
+.confetti {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 70;
+}
+
+.confetti i {
+  position: absolute;
+  top: -12px;
+  width: 8px;
+  height: 14px;
+  border-radius: 2px;
+  opacity: 0;
+  animation: confetti-fall 2s cubic-bezier(0.2, 0.7, 0.4, 1) forwards;
+}
+
+@keyframes confetti-fall {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--x), 85vh) rotate(var(--r));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .confetti {
+    display: none;
+  }
+}
+
+.m-empty {
+  background: var(--line);
+}
+
+.meter-track i[style*='width: 0%'] {
+  display: none;
+}

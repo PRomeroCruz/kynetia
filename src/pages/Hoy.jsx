@@ -1,5 +1,5 @@
 import CountUp from '../components/CountUp.jsx';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Ring from '../components/Ring.jsx';
 import { useStore } from '../store/StoreContext.jsx';
 import { dayPlan, phaseOf } from '../lib/plan.js';
@@ -19,11 +19,15 @@ import {
 
 import Icon from '../components/Icon.jsx';
 import { reminders } from '../lib/reminders.js';
+import Confetti from '../components/Confetti.jsx';
+import { useAccount } from '../store/AccountContext.jsx';
+import { currentMeal, templateMacros, templatesOf } from '../lib/nutrition.js';
 
 const fmt = (n) => Number(n).toLocaleString('es-ES');
 
 export default function Hoy() {
-  const { state, setHabit, setWeight, notify } = useStore();
+  const { state, setHabit, setWeight, addFood, notify } = useStore();
+  const { user, server } = useAccount();
   const d = today();
   const w = weekOf(d);
   const wk = Math.min(20, Math.max(1, w));
@@ -38,8 +42,43 @@ export default function Hoy() {
   const advice = moodAdvice(h);
   const pending = reminders(state);
 
+  // Celebración al llegar al 80 % de la misión (solo cuando se cruza, no al abrir)
+  const [party, setParty] = useState(0);
+  const prev = useRef(score);
+  useEffect(() => {
+    if (prev.current < 0.8 && score >= 0.8) {
+      setParty((n) => n + 1);
+      notify('¡Misión cumplida! Un día más para tu racha');
+    }
+    prev.current = score;
+  }, [score, notify]);
+
+  const shake = templatesOf(state)[0];
+  const addShake = () => {
+    addFood(d, { n: shake.n, g: null, src: 'tpl', m: currentMeal(), ...templateMacros(state, shake) });
+    notify(`Añadido a ${currentMeal()}: ${shake.n}`);
+  };
+
   return (
     <div className="page">
+      {party > 0 && <Confetti key={party} />}
+
+      {/* Sin cuenta: los datos son solo de este navegador */}
+      {!user && server === 'ok' && (
+        <section className="local-banner">
+          <span className="rem-icon">
+            <Icon name="escudo" size={18} />
+          </span>
+          <span className="grow">
+            <b>Estás usando Kynetia sin cuenta</b>
+            <small className="mute block">Lo que ves se guarda solo en este navegador. Crea una cuenta o entra y se sube a la nube para tenerlo en todos tus dispositivos.</small>
+          </span>
+          <a className="btn primary small-btn" href="#acceso">
+            Entrar o crear cuenta
+          </a>
+        </section>
+      )}
+
       {/* Avisos según la hora */}
       {pending.length > 0 && (
         <section className="reminders" aria-label="Avisos">
@@ -122,7 +161,7 @@ export default function Hoy() {
                   <b>{it.label}</b>
                   <small>{it.detail}</small>
                 </div>
-                <MissionAction item={it} d={d} h={h} setHabit={setHabit} setWeight={setWeight} notify={notify} />
+                <MissionAction item={it} d={d} h={h} setHabit={setHabit} setWeight={setWeight} notify={notify} onShake={shake ? addShake : null} shakeName={shake?.n} />
               </li>
             ))}
           </ul>
@@ -192,7 +231,7 @@ export default function Hoy() {
 }
 
 /* Acción de cada tarea de la misión */
-function MissionAction({ item, d, h, setHabit, setWeight, notify }) {
+function MissionAction({ item, d, h, setHabit, setWeight, notify, onShake, shakeName }) {
   const [value, setValue] = useState('');
 
   switch (item.key) {
@@ -238,11 +277,23 @@ function MissionAction({ item, d, h, setHabit, setWeight, notify }) {
         />
       );
     case 'prot':
-    case 'kcal':
       return (
         <a className="btn small-btn" href="#comida">
           Comida
         </a>
+      );
+    case 'kcal':
+      return (
+        <div className="action-pair">
+          {onShake && (
+            <button type="button" className="btn small-btn primary" onClick={onShake} title={`Añadir ${shakeName}`}>
+              + {shakeName.split(' ')[0]}
+            </button>
+          )}
+          <a className="btn small-btn" href="#comida">
+            Comida
+          </a>
+        </div>
       );
     case 'crea':
       return (
