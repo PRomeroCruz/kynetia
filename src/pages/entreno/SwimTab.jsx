@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useStore } from '../../store/StoreContext.jsx';
 import { dayPlan } from '../../lib/plan.js';
-import { addDays, dowOf, formatShort, today, weekOf, weekStart } from '../../lib/dates.js';
+import { DAY_NAMES, addDays, dowOf, today, weekOf, weekStart } from '../../lib/dates.js';
 import { nf, toNum } from '../../lib/training.js';
 import HistoryList from '../../components/HistoryList.jsx';
 
@@ -41,7 +41,7 @@ export default function SwimTab() {
   }
 
   return (
-    <div className="grid-2">
+    <div className="sport-layout">
       <section className="card">
         <h2>Apuntar natación</h2>
         <p className="note">{todayPlan.swim ? <>Hoy toca: <b>{todayPlan.swim}</b></> : 'Nada suave a ritmo cómodo: es para recuperar las piernas, no para cansarte.'}</p>
@@ -74,25 +74,44 @@ export default function SwimTab() {
         </form>
       </section>
 
-      <section className="card">
-        <div className="row between">
-          <h2 className="no-margin">Historial</h2>
-          <span className="pill">
-            {nf(weekM)} m esta semana · {nf(total / 1000)} km en total
-          </span>
-        </div>
-        <HistoryList
-          empty="Aún no has apuntado natación."
-          onRemove={(id) => removeItem('swims', id)}
-          items={swims.map((x) => ({
-            id: x.id,
-            d: x.d,
-            title: x.t,
-            stats: [x.m && `${nf(x.m)} m`, x.min && `${nf(x.min)} min`, pace100(x.m, x.min)],
-            note: x.nota
-          }))}
-        />
-      </section>
+      <div className="sport-side">
+        <section className="card">
+          <h2>Semana {w}</h2>
+          <p className="big-km">
+            {nf(weekM)} <small>m esta semana · {nf(total / 1000)} km en total</small>
+          </p>
+          <ul className="plain-list">
+            {DAY_NAMES.map((name, i) => {
+              const p = dayPlan(w, i);
+              const dd = addDays(from, i);
+              const done = swims.some((x) => x.d === dd);
+              return p.swim || done ? (
+                <li key={name} className={`${done ? 'is-done' : ''} ${dd === d ? 'is-today' : ''}`}>
+                  <b>{name}</b> <span>{p.swim || 'Natación extra'}</span>
+                  {done && <i className="done-mark">✓</i>}
+                </li>
+              ) : null;
+            })}
+          </ul>
+          {!DAY_NAMES.some((_, i) => dayPlan(w, i).swim) && <p className="mute small">Tu plan no tiene natación esta semana, pero puedes apuntar cualquier sesión.</p>}
+          <p className="mute small">Nada suave a ritmo cómodo: es para soltar las piernas y recuperar, no para cansarte.</p>
+        </section>
+
+          <section className="card">
+            <h2>Historial</h2>
+            <HistoryList
+              empty="Aún no has apuntado natación."
+              onRemove={(id) => removeItem('swims', id)}
+              items={swims.map((x) => ({
+                id: x.id,
+                d: x.d,
+                title: x.t,
+                stats: [x.m && `${nf(x.m)} m`, x.min && `${nf(x.min)} min`, pace100(x.m, x.min)],
+                note: x.nota
+              }))}
+            />
+          </section>
+      </div>
     </div>
   );
 }

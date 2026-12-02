@@ -1,5 +1,12 @@
 # Cambios
 
+## 1.9.1 · 2 dic 2026
+- Carrera, natación y bici con el mismo formato: a la izquierda apuntar; a la derecha la semana (con lo ya hecho tachado) y debajo el historial.
+- Nota del historial con letra normal y la etiqueta «Nota».
+- «Añadir a…» del buscador de comida del mismo alto que el campo de gramos.
+- Detalle completo de cada sesión de gimnasio: duración, series, repeticiones, volumen y récords; cada ejercicio serie a serie con volumen y 1RM, comparado con la vez anterior.
+- Hoy: fuera la frase de arriba; «Lección de los antiguos» grande, con ilustración griega animada (casco espartano o escudo, laurel que se dibuja, greca que gira y brillo dorado).
+
 ## 1.9.0 · 2 dic 2026
 - **Para cualquier deporte**: al crear la cuenta eliges qué entrenas (gimnasio, correr, ciclismo, natación, HYROX) y se crea tu plan. Entreno solo enseña tus deportes.
 - **Ciclismo** nuevo: rodaje, series y salida larga en el plan, registro con km, minutos, desnivel y velocidad.

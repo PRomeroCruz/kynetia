@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import Workout from './Workout.jsx';
 import HistoryList from '../../components/HistoryList.jsx';
+import WorkoutDetail from './WorkoutDetail.jsx';
 import { useStore } from '../../store/StoreContext.jsx';
 import { useWorkout } from '../../store/WorkoutContext.jsx';
 import { dayPlan, planRoutines, routine } from '../../lib/plan.js';
@@ -90,22 +91,11 @@ function History({ workouts, customRoutines, onDelete }) {
           ],
           note: w.nota,
           extra: (
-            <>
-              <button type="button" className="chip-btn hist-toggle" aria-expanded={open === w.id} onClick={() => setOpen(open === w.id ? null : w.id)}>
-                {open === w.id ? 'Ocultar series' : 'Ver series'}
-              </button>
-              {open === w.id && (
-                <div className="detail">
-                  {w.ex.map((x) => (
-                    <div key={x.n}>
-                      <b>{x.n}</b>{' '}
-                      <span className="mute">{x.sets.map((q) => (exInfo(x.n).unit === 'kg' ? `${nf(q.kg)}×${q.r}` : q.r)).join(' · ')}</span>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </>
-          )
+            <button type="button" className={`chip-btn hist-toggle ${open === w.id ? 'on' : ''}`} aria-expanded={open === w.id} onClick={() => setOpen(open === w.id ? null : w.id)}>
+              {open === w.id ? 'Ocultar detalle' : 'Ver detalle completo'}
+            </button>
+          ),
+          detail: open === w.id ? <WorkoutDetail w={w} workouts={workouts} /> : null
         }))}
       />
     </section>

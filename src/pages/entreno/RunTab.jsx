@@ -37,7 +37,7 @@ export default function RunTab() {
 
   return (
     <>
-      <div className="grid-2">
+      <div className="sport-layout">
         <section className="card">
           <h2>Apuntar carrera</h2>
           {todayPlan.run && (
@@ -78,42 +78,47 @@ export default function RunTab() {
           </form>
         </section>
 
-        <section className="card">
-          <h2>Semana {w}</h2>
-          <p className="big-km">
-            {nf(km)} <small>/ {KM_PLAN[w]} km aprox.</small>
-          </p>
-          <div className="progress">
-            <i style={{ width: `${Math.min(100, (km / KM_PLAN[w]) * 100)}%` }} />
-          </div>
-          <ul className="plain-list">
-            {[1, 3, 4, 5].map((i) => {
-              const p = dayPlan(w, i);
-              return p.run && p.run !== 'Descanso' ? (
-                <li key={i}>
-                  <b>{DAY_NAMES[i]}</b> <span>{p.run}</span>
-                </li>
-              ) : null;
-            })}
-          </ul>
-          <p className="mute small">Todo lo suave, a ritmo de poder hablar. Si una semana cuesta mucho, se repite.</p>
-        </section>
-      </div>
+        <div className="sport-side">
+          <section className="card">
+            <h2>Semana {w}</h2>
+            <p className="big-km">
+              {nf(km)} <small>/ {KM_PLAN[w]} km aprox.</small>
+            </p>
+            <div className="progress">
+              <i style={{ width: `${Math.min(100, (km / KM_PLAN[w]) * 100)}%` }} />
+            </div>
+            <ul className="plain-list">
+              {DAY_NAMES.map((name, i) => {
+                const p = dayPlan(w, i);
+                const dd = addDays(from, i);
+                const done = state.runs.some((r) => r.d === dd);
+                return p.run && p.run !== 'Descanso' ? (
+                  <li key={name} className={`${done ? 'is-done' : ''} ${dd === d ? 'is-today' : ''}`}>
+                    <b>{name}</b> <span>{p.run}</span>
+                    {done && <i className="done-mark">✓</i>}
+                  </li>
+                ) : null;
+              })}
+            </ul>
+            <p className="mute small">Todo lo suave, a ritmo de poder hablar. Si una semana cuesta mucho, se repite.</p>
+          </section>
 
-      <section className="card">
-        <h2>Historial</h2>
-        <HistoryList
-          empty="Aún no hay carreras."
-          onRemove={(id) => removeItem('runs', id)}
-          items={runs.map((r) => ({
-            id: r.id,
-            d: r.d,
-            title: r.t,
-            stats: [r.km != null && `${nf(r.km)} km`, r.min != null && `${nf(r.min)} min`, pace(r.km, r.min), r.rpe != null && `esfuerzo ${r.rpe}/10`],
-            note: r.nota
-          }))}
-        />
-      </section>
+          <section className="card">
+            <h2>Historial</h2>
+            <HistoryList
+              empty="Aún no hay carreras."
+              onRemove={(id) => removeItem('runs', id)}
+              items={runs.map((r) => ({
+                id: r.id,
+                d: r.d,
+                title: r.t,
+                stats: [r.km != null && `${nf(r.km)} km`, r.min != null && `${nf(r.min)} min`, pace(r.km, r.min), r.rpe != null && `esfuerzo ${r.rpe}/10`],
+                note: r.nota
+              }))}
+            />
+          </section>
+        </div>
+      </div>
     </>
   );
 }

@@ -22,9 +22,9 @@ import {
 import Icon from '../components/Icon.jsx';
 import { reminders } from '../lib/reminders.js';
 import Confetti from '../components/Confetti.jsx';
-import { phraseOfDay } from '../data/phrases.js';
 import { goalProgress } from '../lib/progress.js';
 import Emblem from '../components/Emblem.jsx';
+import GreekArt from '../components/GreekArt.jsx';
 import { lessonOfDay } from '../data/lessons.js';
 import { useWorkout } from '../store/WorkoutContext.jsx';
 import { currentMeal, templateMacros, templatesOf } from '../lib/nutrition.js';
@@ -67,11 +67,6 @@ export default function Hoy() {
   return (
     <div className="page">
       {party > 0 && <Confetti key={party} />}
-
-      <blockquote className="daily-quote">
-        <span>{phraseOfDay()}</span>
-        <Emblem kind="casco" size={54} className="quote-emblem" />
-      </blockquote>
 
       <NextStep items={items} />
 
@@ -125,6 +120,8 @@ export default function Hoy() {
         </div>
         {phase && <p className="tip">{phase.tip}</p>}
       </section>
+
+      <Lesson />
 
       <div className="grid-2">
         {/* Misión del día */}
@@ -193,8 +190,6 @@ export default function Hoy() {
               </span>
             </div>
           </section>
-
-          <Lesson />
 
           {/* Semana */}
           <section className="card">
@@ -340,22 +335,26 @@ function NextStep({ items }) {
   );
 }
 
-/* Lección del día de los antiguos (griegos y romanos) */
+/* Lección del día de los antiguos (griegos y romanos), con ilustración animada */
 function Lesson() {
   const [n, setN] = useState(0);
   const l = lessonOfDay(n);
   return (
     <section className="card lesson">
-      <Emblem kind={l.e} size={76} className="lesson-emblem" />
-      <div className="grow">
-        <p className="eyebrow">Lección de los antiguos</p>
-        <blockquote>“{l.q}”</blockquote>
-        <small className="mute">— {l.a}</small>
-        <p className="lesson-apply">{l.l}</p>
+      <div className="lesson-art">
+        <GreekArt key={l.e} kind={l.e} size={210} />
       </div>
-      <button type="button" className="btn small-btn ghost lesson-next" onClick={() => setN(n + 1)}>
-        Otra
-      </button>
+      <div className="lesson-text" key={n}>
+        <p className="eyebrow">Lección de los antiguos</p>
+        <blockquote>{l.q}</blockquote>
+        <p className="lesson-author">— {l.a}</p>
+        <p className="lesson-apply">
+          <b>Hoy:</b> {l.l}
+        </p>
+        <button type="button" className="btn small-btn ghost" onClick={() => setN(n + 1)}>
+          Otra lección
+        </button>
+      </div>
     </section>
   );
 }

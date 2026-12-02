@@ -34,7 +34,7 @@ export default function BikeTab() {
 
   return (
     <>
-      <div className="grid-2">
+      <div className="sport-layout">
         <section className="card">
           <h2>Apuntar salida en bici</h2>
           <p className="note">{todayPlan.bike ? <>Hoy toca: <b>{todayPlan.bike}</b></> : 'Hoy no toca bici en tu plan, pero puedes apuntar cualquier salida.'}</p>
@@ -71,44 +71,49 @@ export default function BikeTab() {
           </form>
         </section>
 
-        <section className="card">
-          <h2>Semana {w}</h2>
-          <p className="big-km">
-            {nf(weekKm)} <small>km esta semana · {nf(Math.round(totalKm))} km en total</small>
-          </p>
-          <ul className="plain-list">
-            {DAY_NAMES.map((name, i) => {
-              const p = dayPlan(w, i);
-              return p.bike ? (
-                <li key={name}>
-                  <b>{name}</b> <span>{p.bike}</span>
-                </li>
-              ) : null;
-            })}
-          </ul>
-          {!DAY_NAMES.some((_, i) => dayPlan(w, i).bike) && (
-            <p className="mute small">
-              Tu plan no tiene bici. Si quieres que la incluya, en <a href="#plan">Plan → Rehacer mi plan</a> marca Ciclismo. Ejemplo de esta semana: {bikeSession(w, 'b')}.
+        <div className="sport-side">
+          <section className="card">
+            <h2>Semana {w}</h2>
+            <p className="big-km">
+              {nf(weekKm)} <small>km esta semana · {nf(Math.round(totalKm))} km en total</small>
             </p>
-          )}
-          <p className="mute small">Lo suave, de verdad suave (puedes hablar). Las series, fuertes pero aguantando todas igual.</p>
-        </section>
-      </div>
+            <ul className="plain-list">
+              {DAY_NAMES.map((name, i) => {
+                const p = dayPlan(w, i);
+                const dd = addDays(from, i);
+                const done = rides.some((r) => r.d === dd);
+                return p.bike ? (
+                  <li key={name} className={`${done ? 'is-done' : ''} ${dd === d ? 'is-today' : ''}`}>
+                    <b>{name}</b> <span>{p.bike}</span>
+                    {done && <i className="done-mark">✓</i>}
+                  </li>
+                ) : null;
+              })}
+            </ul>
+            {!DAY_NAMES.some((_, i) => dayPlan(w, i).bike) && (
+              <p className="mute small">
+                Tu plan no tiene bici. Si quieres que la incluya, en <a href="#plan">Plan → Rehacer mi plan</a> marca Ciclismo. Ejemplo de esta semana: {bikeSession(w, 'b')}.
+              </p>
+            )}
+            <p className="mute small">Lo suave, de verdad suave (puedes hablar). Las series, fuertes pero aguantando todas igual.</p>
+          </section>
 
-      <section className="card">
-        <h2>Historial</h2>
-        <HistoryList
-          empty="Aún no has apuntado ninguna salida."
-          onRemove={(id) => removeItem('rides', id)}
-          items={rides.map((r) => ({
-            id: r.id,
-            d: r.d,
-            title: r.t,
-            stats: [r.km && `${nf(r.km)} km`, r.min && `${nf(r.min)} min`, speed(r.km, r.min), r.desnivel && `+${nf(r.desnivel)} m`],
-            note: r.nota
-          }))}
-        />
-      </section>
+          <section className="card">
+            <h2>Historial</h2>
+            <HistoryList
+              empty="Aún no has apuntado ninguna salida."
+              onRemove={(id) => removeItem('rides', id)}
+              items={rides.map((r) => ({
+                id: r.id,
+                d: r.d,
+                title: r.t,
+                stats: [r.km && `${nf(r.km)} km`, r.min && `${nf(r.min)} min`, speed(r.km, r.min), r.desnivel && `+${nf(r.desnivel)} m`],
+                note: r.nota
+              }))}
+            />
+          </section>
+        </div>
+      </div>
     </>
   );
 }

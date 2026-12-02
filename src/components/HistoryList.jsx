@@ -9,7 +9,7 @@ const DOW = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
  * fecha a la izquierda, título y datos en «chips», la nota aparte
  * y borrar con un icono discreto (pide confirmación).
  *
- * items: [{ id, d, title, stats: [texto], highlight?: texto, note?: texto, extra?: nodo }]
+ * items: [{ id, d, title, stats: [texto], highlight?: texto, note?: texto, extra?: nodo, detail?: nodo (a todo el ancho) }]
  */
 export default function HistoryList({ items, onRemove, empty = 'Aún no hay nada apuntado.', limit = 30 }) {
   const [confirm, setConfirm] = useState(null);
@@ -40,7 +40,12 @@ export default function HistoryList({ items, onRemove, empty = 'Aún no hay nada
                     ))}
                   </div>
                 )}
-                {x.note && <p className="hist-note">“{x.note}”</p>}
+                {x.note && (
+                  <p className="hist-note">
+                    <span>Nota</span>
+                    {x.note}
+                  </p>
+                )}
                 {x.extra}
               </div>
               {onRemove &&
@@ -58,6 +63,7 @@ export default function HistoryList({ items, onRemove, empty = 'Aún no hay nada
                     <Icon name="papelera" size={16} />
                   </button>
                 ))}
+              {x.detail && <div className="hist-detail">{x.detail}</div>}
             </li>
           );
         })}
