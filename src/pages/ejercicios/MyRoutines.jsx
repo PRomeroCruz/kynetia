@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import ExerciseFigure from '../../components/ExerciseFigure.jsx';
 import { useStore } from '../../store/StoreContext.jsx';
-import { ROUTINES } from '../../data/plan.js';
+import { planRoutines } from '../../lib/plan.js';
 import { allExerciseNames } from '../../lib/training.js';
 import { newDraft } from '../../lib/workout.js';
 
@@ -42,7 +42,7 @@ export default function MyRoutines() {
       </div>
       <p className="mute small">Crea tus propias rutinas o parte de una del plan y cámbiala a tu gusto.</p>
       <div className="chips">
-        {Object.entries(ROUTINES).map(([k, r]) => (
+        {Object.entries(planRoutines()).map(([k, r]) => (
           <button key={k} type="button" onClick={() => setEditing({ n: `${r.n} (mía)`, ex: r.ex.map((e) => [...e]) })}>
             Copiar {k} · {r.n}
           </button>
@@ -103,7 +103,7 @@ function RoutineEditor({ value, onSave, onCancel, notify }) {
       notify('Ese ejercicio no existe: créalo en «Mis ejercicios»');
       return;
     }
-    const fromPlan = Object.values(ROUTINES)
+    const fromPlan = Object.values(planRoutines())
       .flatMap((x) => x.ex)
       .find((x) => x[0] === n);
     setR((x) => ({ ...x, ex: [...x.ex, [n, fromPlan?.[1] || 3, fromPlan?.[2] || '10']] }));

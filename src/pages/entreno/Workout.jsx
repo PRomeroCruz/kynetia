@@ -6,7 +6,7 @@ import { makeExercise, routineOf } from '../../lib/workout.js';
 import ExerciseFigure from '../../components/ExerciseFigure.jsx';
 import { useGuide } from '../../components/Guide.jsx';
 import { useStore } from '../../store/StoreContext.jsx';
-import { ROUTINES } from '../../data/plan.js';
+import { routine } from '../../lib/plan.js';
 import { formatShort } from '../../lib/dates.js';
 import { allExerciseNames, bestExercise, e1rm, exInfo, lastExercise, nf, repRange, toNum } from '../../lib/training.js';
 
@@ -84,6 +84,7 @@ export default function Workout({ draft, setDraft }) {
       d: draft.d,
       ts: Date.now(),
       rut: draft.rut,
+      rn: draft.rn || routineOf(draft.rut, state.customRoutines).n,
       ex,
       nota: draft.nota,
       dur: Math.round((Date.now() - draft.start) / 1000)
@@ -110,7 +111,7 @@ export default function Workout({ draft, setDraft }) {
       <section className="card workout-head">
         <div className="row between">
           <div>
-            <p className="eyebrow">{draft.rut === 'L' ? 'Sesión libre' : ROUTINES[draft.rut] ? `Rutina ${draft.rut}` : 'Rutina propia'}</p>
+            <p className="eyebrow">{draft.rut === 'L' ? 'Sesión libre' : routine(draft.rut) ? `Rutina ${draft.rut}` : 'Rutina propia'}</p>
             <h2>{title}</h2>
           </div>
           <div className="workout-stat">
@@ -120,6 +121,7 @@ export default function Workout({ draft, setDraft }) {
             </small>
           </div>
         </div>
+        {draft.lighter && <p className="advice tone-up small">Hoy vas cansado: una serie menos en cada ejercicio. Mejor entrenar algo más suave que saltarte el día.</p>}
         <div className="progress">
           <i style={{ width: `${total ? (done / total) * 100 : 0}%` }} />
         </div>

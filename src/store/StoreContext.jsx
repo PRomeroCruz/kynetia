@@ -1,5 +1,6 @@
 import { uid } from '../lib/id.js';
 import { registerCustomExercises } from '../lib/training.js';
+import { setActivePlan } from '../lib/plan.js';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 
 /* =========================================================
@@ -43,7 +44,10 @@ export const INITIAL_STATE = {
   customFoods: [], // alimentos creados por el usuario
   templates: null, // comidas guardadas (null = las de por defecto)
   goals: [], // objetivos de progreso
-  measures: [] // medidas corporales (cm)
+  measures: [], // medidas corporales (cm)
+  swims: [], // natación
+  plan: null, // plan generado (null = el de por defecto)
+  daySwaps: {} // días del plan intercambiados { fecha: otraFecha }
 };
 
 function load() {
@@ -78,6 +82,7 @@ export function StoreProvider({ children }) {
 
   // Los ejercicios propios se registran antes de pintar para que exInfo() los conozca
   registerCustomExercises(state.customExercises);
+  setActivePlan(state); // plan generado y días cambiados
   const toastTimer = useRef();
 
   // Guarda en localStorage cada vez que cambia el estado (agrupando cambios rápidos)
@@ -130,7 +135,7 @@ export function StoreProvider({ children }) {
 
   const stateRef = useRef(state);
   stateRef.current = state;
-  const LIST_NAMES = { workouts: 'Sesión borrada', runs: 'Carrera borrada', goals: 'Objetivo borrado', customRoutines: 'Rutina borrada', hyroxTests: 'Test borrado', hyroxSims: 'Simulación borrada' };
+  const LIST_NAMES = { workouts: 'Sesión borrada', runs: 'Carrera borrada', goals: 'Objetivo borrado', customRoutines: 'Rutina borrada', hyroxTests: 'Test borrado', hyroxSims: 'Simulación borrada', swims: 'Natación borrada' };
 
   /* Borra un elemento y ofrece deshacerlo durante unos segundos */
   const removeItem = useCallback((list, id) => {

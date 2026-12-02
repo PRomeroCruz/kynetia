@@ -1,5 +1,4 @@
-import { dayPlan, routineName } from './plan.js';
-import { ROUTINES } from '../data/plan.js';
+import { dayPlan, routine, routineName } from './plan.js';
 import { addDays, dowOf, today, weekOf } from './dates.js';
 import { dayTotal } from './nutrition.js';
 import { targets } from './metabolism.js';
@@ -28,7 +27,7 @@ export function dayItems(state, d) {
     items.push({
       key: 'gym',
       label: `Gimnasio · ${plan.gym} ${routineName(plan.gym)}`,
-      detail: `${ROUTINES[plan.gym].ex.length} ejercicios`,
+      detail: `${routine(plan.gym)?.ex.length ?? 0} ejercicios`,
       done
     });
   }
@@ -36,7 +35,7 @@ export function dayItems(state, d) {
     const done = h.runDone || state.runs.some((x) => x.d === d);
     items.push({ key: 'run', label: 'Carrera', detail: plan.run, done });
   }
-  if (plan.swim) items.push({ key: 'swim', label: 'Natación', detail: plan.swim.replace('Natación ', ''), done: !!h.swimDone });
+  if (plan.swim) items.push({ key: 'swim', label: 'Natación', detail: plan.swim.replace('Natación ', ''), done: !!h.swimDone || (state.swims || []).some((x) => x.d === d) });
   items.push({
     key: 'pasos',
     label: 'Pasos',
@@ -81,7 +80,8 @@ export function hasData(state, d) {
     (state.food[d] || []).length > 0 ||
     state.body.some((b) => b.d === d) ||
     state.workouts.some((x) => x.d === d) ||
-    state.runs.some((x) => x.d === d)
+    state.runs.some((x) => x.d === d) ||
+    (state.swims || []).some((x) => x.d === d)
   );
 }
 

@@ -52,6 +52,16 @@ export function exportSheets(state) {
       rows: [...state.runs].sort(byDate).map((r) => [r.d, r.t || '', r1(r.km), r1(r.min), pace(r.km, r.min)])
     },
     {
+      name: 'Natación',
+      columns: [
+        { h: 'Fecha', type: 'date', w: 12 },
+        { h: 'Estilo', w: 14 },
+        { h: 'Metros', type: 'num', w: 9 },
+        { h: 'Minutos', type: 'num', w: 9 }
+      ],
+      rows: [...(state.swims || [])].sort(byDate).map((s) => [s.d, s.t || '', s.m ?? '', r1(s.min)])
+    },
+    {
       name: 'Peso',
       columns: [
         { h: 'Fecha', type: 'date', w: 12 },

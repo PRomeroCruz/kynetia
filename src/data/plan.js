@@ -41,7 +41,7 @@ P1:{n:'Pierna · cuádriceps',ex:[['Sentadilla hack',4,'6-8'],['Press de piernas
 T2:{n:'Torso · brazos y hombro',ex:[['Press militar en máquina',3,'8-10'],['Elevación lateral a un brazo en polea',3,'12-15'],['Curl predicador en máquina',3,'8-10'],['Press francés o fondos',3,'8-10'],['Curl martillo',3,'10-12'],['Extensión de tríceps a un brazo en polea',3,'12'],['Curl inclinado con mancuernas',2,'12'],['Jalón al pecho',2,'10']]},
 P2:{n:'Pierna · glúteo y femoral',ex:[['Peso muerto rumano',4,'8'],['Zancada búlgara',3,'10'],['Curl femoral tumbado',3,'10-12'],['Press de piernas',3,'12-15'],['Gemelo sentado',3,'15'],['Rotación landmine',3,'10']]},
 T3:{n:'Torso · pecho y brazos',ex:[['Press inclinado en Smith',4,'6-8'],['Press banca con mancuernas o fondos',3,'8-10'],['Aperturas en máquina',3,'12-15'],['Elevación lateral',4,'15'],['Curl con barra',3,'10'],['Extensión de tríceps en polea',3,'12'],['Remo sentado agarre en V',2,'12']]},
-HX:{n:'Hyrox · estaciones',ex:[['Peso muerto',3,'5'],['Zancadas con saco',3,'20 m'],['Wall balls',3,'15'],['Remo o SkiErg',3,'500 m'],['Trineo empuje + arrastre',4,'15 m'],['Farmer carry',3,'40 m'],['Burpees con salto',3,'8']]}};
+HX:{n:'Hyrox · estaciones',hyrox:true,ex:[['Peso muerto',3,'5'],['Zancadas con saco',3,'20 m'],['Wall balls',3,'15'],['Remo o SkiErg',3,'500 m'],['Trineo empuje + arrastre',4,'15 m'],['Farmer carry',3,'40 m'],['Burpees con salto',3,'8']]}};
 
 /* Rutinas del plan anterior: solo para poner nombre a las sesiones antiguas */
 export const LEGACY_ROUTINES = {

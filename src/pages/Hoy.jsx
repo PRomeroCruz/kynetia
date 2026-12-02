@@ -218,10 +218,22 @@ function MissionAction({ item, d, h, setHabit, setWeight, notify, onShake, shake
 
   switch (item.key) {
     case 'swim':
+      if (item.done && !h.swimDone) return <span className="pill ok">Registrado</span>;
+      if (h.swimDone)
+        return (
+          <button type="button" className="btn small-btn ok" onClick={() => setHabit(d, { swimDone: null })} title="Quitar la marca">
+            Hecho
+          </button>
+        );
       return (
-        <button type="button" className={`btn small-btn ${h.swimDone ? 'ok' : ''}`} aria-pressed={!!h.swimDone} onClick={() => setHabit(d, { swimDone: !h.swimDone })}>
-          {h.swimDone ? 'Hecho' : 'Marcar'}
-        </button>
+        <div className="action-pair">
+          <a className="btn small-btn primary" href="#entreno" onClick={() => sessionStorage.setItem('kynetia-tab', 'swim')}>
+            Apuntar
+          </a>
+          <button type="button" className="btn small-btn" aria-label="Marcar natación como hecha" onClick={() => setHabit(d, { swimDone: true })}>
+            ✓
+          </button>
+        </div>
       );
     case 'gym':
     case 'run': {

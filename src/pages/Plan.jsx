@@ -1,14 +1,67 @@
-import { DELOAD, KM_PLAN, PHASES, ROUTINES } from '../data/plan.js';
+import { useState } from 'react';
+import { DELOAD, KM_PLAN, PHASES } from '../data/plan.js';
+import PlanWizard from './plan/PlanWizard.jsx';
+import { useStore } from '../store/StoreContext.jsx';
+import { SPLITS, PRIORITIES } from '../lib/generator.js';
 import { useGuide } from '../components/Guide.jsx';
-import { dayPlan, phaseOf } from '../lib/plan.js';
+import { DEFAULT_TEMPLATE, dayPlan, phaseOf, planRoutines, routineName } from '../lib/plan.js';
 import { DAY_NAMES, addDays, formatShort, today, weekOf, weekStart } from '../lib/dates.js';
 
 export default function Plan() {
   const current = weekOf(today());
   const { open } = useGuide();
+  const { state, setState, notify } = useStore();
+  const [wizard, setWizard] = useState(false);
+  const cfg = state.plan?.config;
+  const template = state.plan?.template || DEFAULT_TEMPLATE;
+  const routines = planRoutines();
 
   return (
     <div className="page">
+      {wizard && <PlanWizard onClose={() => setWizard(false)} />}
+
+      <section className="card my-plan">
+        <div className="row between">
+          <div>
+            <p className="eyebrow">Tu plan</p>
+            <h2 className="no-margin">{cfg ? `${SPLITS[cfg.split].label} · ${cfg.days} días` : 'Torso / Pierna · 6 días (por defecto)'}</h2>
+            <p className="mute small no-margin">
+              {cfg
+                ? [cfg.prio.length ? `Prioridad: ${cfg.prio.map((p) => PRIORITIES[p].toLowerCase()).join(', ')}` : 'Sin prioridad', cfg.run && 'correr', cfg.hyrox && 'Hyrox', cfg.swim && 'natación'].filter(Boolean).join(' · ')
+                : 'Prioridad: pecho, hombros, brazos y pierna · correr · Hyrox · natación'}
+            </p>
+          </div>
+          <div className="row">
+            {cfg && (
+              <button
+                type="button"
+                className="btn ghost"
+                onClick={() => {
+                  setState((s) => ({ ...s, plan: null }));
+                  notify('Vuelves al plan por defecto');
+                }}
+              >
+                Plan por defecto
+              </button>
+            )}
+            <button type="button" className="btn primary" onClick={() => setWizard(true)}>
+              {cfg ? 'Rehacer mi plan' : 'Crear mi plan a medida'}
+            </button>
+          </div>
+        </div>
+        <div className="wiz-week compact-week">
+          {template.map((t, i) => (
+            <div key={DAY_NAMES[i]} className={t.gym || t.run || t.swim ? '' : 'day-off'}>
+              <b>{DAY_NAMES[i]}</b>
+              {t.gym && <span className="wiz-gym">{routines[t.gym]?.n}</span>}
+              {t.run && <span className="wiz-run">{t.run === 'sat' ? 'Larga / rondas' : 'Carrera'}</span>}
+              {t.swim && <span className="wiz-swim">Natación</span>}
+              {!t.gym && !t.run && !t.swim && <span className="mute">Descanso</span>}
+            </div>
+          ))}
+        </div>
+      </section>
+
       <section className="card">
         <h2>Las 20 semanas</h2>
         <div className="plan-track" aria-label={`Semana ${current} de 20`}>
@@ -68,7 +121,7 @@ export default function Plan() {
                     <b>
                       {name} {formatShort(addDays(weekStart(w), i))}
                     </b>
-                    {p.gym && <span>{`${p.gym} · ${ROUTINES[p.gym].n}`}</span>}
+                    {p.gym && <span>{`${p.gym} · ${routineName(p.gym)}`}</span>}
                     {p.run && <span className="run">{p.run}</span>}
                     {p.swim && <span className="swim">{p.swim}</span>}
                     {p.note && <small className="mute">{p.note}</small>}
@@ -83,7 +136,7 @@ export default function Plan() {
       <section className="card">
         <h2>Rutinas</h2>
         <div className="routines">
-          {Object.entries(ROUTINES).map(([code, r]) => (
+          {Object.entries(routines).map(([code, r]) => (
             <div key={code} className="routine">
               <h3>
                 <span className="code">{code}</span> {r.n}

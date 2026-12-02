@@ -4,6 +4,7 @@ import { HttpError, handle } from '../http.js';
 import { requireUser } from '../auth.js';
 import { pushConfigured, sendPush } from '../push.js';
 import { reminders } from '../../src/lib/reminders.js';
+import { setActivePlan } from '../../src/lib/plan.js';
 
 const router = express.Router();
 const B64U = /^[A-Za-z0-9_-]+$/;
@@ -84,6 +85,7 @@ export const cron = handle(async (req, res) => {
     const state = { workouts: [], runs: [], body: [], food: {}, habits: {}, hyroxTests: [], hyroxSims: [], customExercises: [], customRoutines: [], ...data };
     let pending = [];
     try {
+      setActivePlan(state); // el plan de cada usuario
       pending = reminders(state, new Date());
     } catch {
       pending = [];

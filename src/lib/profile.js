@@ -65,6 +65,7 @@ export function recentActivity(state, n = 6) {
     ...state.body
       .filter((b) => b.peso != null)
       .map((b) => ({ d: b.d, ts: 0, icon: 'balanza', title: 'Pesaje', detail: `${nf(b.peso)} kg` })),
+    ...(state.swims || []).map((s) => ({ d: s.d, ts: 0, icon: 'gota', title: `Natación · ${s.t || ''}`, detail: [s.m && `${nf(s.m)} m`, s.min && `${nf(s.min)} min`].filter(Boolean).join(' · ') })),
     ...state.hyroxTests.map((t) => ({ d: t.d, ts: 0, icon: 'cronometro', title: 'Test Hyrox', detail: stationName(t.st) })),
     ...state.hyroxSims.map((t) => ({ d: t.d, ts: 0, icon: 'trofeo', title: 'Simulación Hyrox', detail: 'Carrera completa' }))
   ];

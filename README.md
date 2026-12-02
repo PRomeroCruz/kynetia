@@ -19,16 +19,21 @@ Se abre en `http://localhost:5173`.
 
 ## Plan de entrenamiento
 
-Lunes a sábado (domingo descanso), torso / pierna con prioridad en pecho, hombro, brazos y pierna:
+Por defecto, lunes a sábado (domingo descanso), torso / pierna con prioridad en pecho, hombro, brazos y pierna:
 
 | Día | Gimnasio | Además |
 |---|---|---|
-| Lunes | T1 · Torso pecho y hombro | Carrera suave |
-| Martes | P1 · Pierna cuádriceps | |
-| Miércoles | T2 · Torso brazos y hombro | Carrera larga suave |
-| Jueves | P2 · Pierna glúteo y femoral | Natación suave |
-| Viernes | T3 · Torso pecho y brazos | Carrera de calidad |
-| Sábado | HX · Hyrox estaciones (o rondas de carrera + estación) | |
+| Lunes | P1 · Pierna cuádriceps | |
+| Martes | T1 · Torso pecho y hombro | Carrera |
+| Miércoles | T2 · Torso brazos y hombro | Natación suave |
+| Jueves | P2 · Pierna glúteo y femoral | |
+| Viernes | T3 · Torso pecho y brazos | Carrera |
+| Sábado | HX · Hyrox estaciones (o rondas) | Carrera larga o rondas |
+
+- **Plan a medida** (Plan → Crear mi plan a medida): días de gimnasio, tipo de rutina, músculos prioritarios y si quieres correr, Hyrox o natación. Genera las rutinas y reparte la semana (`src/lib/generator.js`).
+- **Mover días** (Entreno → Gimnasio): toca un día y luego otro para intercambiarlos.
+- **Días de cansancio**: con energía 1-2 o agujetas 4-5 en Hoy, la sesión trae una serie menos por ejercicio.
+- **Natación**: pestaña propia en Entreno, con metros, minutos y ritmo por 100 m.
 
 ## Exportar
 

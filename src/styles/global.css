@@ -5814,3 +5814,200 @@ html.theme-anim *::before {
 .heat-wrap .heat-days {
   padding-bottom: 18px;
 }
+
+/* Semana: mover días */
+.strip-days button {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 8px 0 6px;
+  border-radius: 12px;
+  background: var(--card-2);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+  transition: transform 0.15s var(--ease), border-color 0.2s;
+}
+.strip-days button:disabled {
+  cursor: default;
+}
+.strip-days button:not(:disabled):hover {
+  border-color: var(--accent-line);
+}
+.strip-days button small {
+  font-size: 11px;
+  color: var(--mute);
+}
+.strip-days button b {
+  font: 800 15px var(--font-title);
+}
+.strip-days button.off b {
+  color: var(--mute);
+}
+.strip-days button.done {
+  background: var(--grad);
+  border-color: transparent;
+  color: var(--on-accent);
+}
+.strip-days button.done small {
+  color: var(--on-accent);
+}
+.strip-days button.now:not(.done) {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgb(var(--accent-rgb) / 0.15);
+}
+.strip-days button.picked {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px rgb(var(--blue-rgb) / 0.25);
+  transform: translateY(-2px);
+}
+.strip-days button.moved:not(.done) b {
+  color: var(--blue);
+}
+.strip-extras {
+  display: flex;
+  gap: 3px;
+  height: 6px;
+}
+.strip-extras em {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+.dot-run {
+  background: var(--accent);
+}
+.dot-swim {
+  background: var(--blue);
+}
+.strip-help {
+  margin: 10px 0 0;
+}
+
+/* Plan a medida */
+.my-plan {
+  background:
+    radial-gradient(80% 140% at 0% 0%, rgb(var(--accent-rgb) / 0.12), transparent 60%),
+    var(--card);
+}
+.wiz-week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 14px;
+}
+.wiz-week > div {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  padding: 10px 8px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--card-2);
+  font-size: 12px;
+  min-height: 84px;
+}
+.wiz-week > div.day-off {
+  opacity: 0.6;
+}
+.wiz-week b {
+  font: 800 13px var(--font-title);
+}
+.wiz-gym {
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.25;
+}
+.wiz-run {
+  color: var(--accent);
+  font-weight: 600;
+}
+.wiz-swim {
+  color: var(--blue);
+  font-weight: 600;
+}
+@media (max-width: 700px) {
+  .wiz-week {
+    grid-template-columns: 1fr;
+  }
+  .wiz-week > div {
+    min-height: 0;
+    grid-auto-flow: column;
+    justify-content: start;
+    gap: 10px;
+    align-items: center;
+  }
+  .wiz-week b {
+    width: 34px;
+  }
+}
+.wizard {
+  width: min(720px, 100%);
+}
+.wizard .wiz-week {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+@media (max-width: 700px) {
+  .wizard .wiz-week {
+    grid-template-columns: 1fr;
+  }
+}
+.seg-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.seg-row button {
+  display: grid;
+  justify-items: center;
+  padding: 14px 6px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--card-2);
+  color: var(--ink);
+}
+.seg-row button b {
+  font: 800 28px var(--font-title);
+}
+.seg-row button small {
+  color: var(--mute);
+}
+.seg-row button.on {
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
+}
+.seg-row button.on b {
+  color: var(--accent);
+}
+.split-pick {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 4px;
+}
+@media (max-width: 560px) {
+  .split-pick {
+    grid-template-columns: 1fr;
+  }
+}
+.chip-pick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.chip-pick button {
+  padding: 10px 16px;
+  border-radius: 99px;
+  border: 1px solid var(--line-2);
+  background: var(--card-2);
+  color: var(--ink);
+  font-weight: 700;
+}
+.chip-pick button.on {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+}
+
+.strip-help .link-btn {
+  margin-left: 6px;
+}

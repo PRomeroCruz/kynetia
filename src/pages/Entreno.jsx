@@ -2,11 +2,13 @@ import { useState } from 'react';
 import GymTab from './entreno/GymTab.jsx';
 import RunTab from './entreno/RunTab.jsx';
 import HyroxTab from './entreno/HyroxTab.jsx';
+import SwimTab from './entreno/SwimTab.jsx';
 
 const TABS = [
   ['gym', 'Gimnasio'],
   ['run', 'Carrera'],
-  ['hyrox', 'Hyrox']
+  ['hyrox', 'Hyrox'],
+  ['swim', 'Natación']
 ];
 
 export default function Entreno() {
@@ -29,6 +31,7 @@ export default function Entreno() {
       {tab === 'gym' && <GymTab />}
       {tab === 'run' && <RunTab />}
       {tab === 'hyrox' && <HyroxTab />}
+      {tab === 'swim' && <SwimTab />}
     </div>
   );
 }
