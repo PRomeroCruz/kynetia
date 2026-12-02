@@ -4,8 +4,6 @@ import { HttpError, handle } from '../http.js';
 import { createHash, randomBytes } from 'node:crypto';
 import { endSession, fakeVerify, hashPassword, publicUser, requireUser, startSession, verifyPassword } from '../auth.js';
 import { mailConfigured, resetEmail, sendMail } from '../mail.js';
-import { mirror } from './data.js';
-import { DEMO_EMAIL, DEMO_NAME, buildDemo } from '../../src/data/demo.js';
 
 const router = express.Router();
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -34,7 +32,7 @@ router.post(
     const { rows } = await query(
       `INSERT INTO users (email, name, password_hash, role, last_login_at)
        VALUES ($1, $2, $3,
-               CASE WHEN $4 OR NOT EXISTS (SELECT 1 FROM users WHERE email <> 'demo@kynetia.app') THEN 'admin' ELSE 'user' END,
+               CASE WHEN $4 OR NOT EXISTS (SELECT 1 FROM users) THEN 'admin' ELSE 'user' END,
                now())
        RETURNING id, email, name, role`,
       [email, name, await hashPassword(password), email === admin]
@@ -170,35 +168,6 @@ router.post(
   })
 );
 
-
-/* Cuenta de demostración: entra sin contraseña y deja los datos de ejemplo
-   como nuevos (10 semanas hasta hoy). Se apaga con DEMO=off. */
-export const demoEnabled = () => process.env.DEMO !== 'off';
-const isoToday = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' });
-
-router.post(
-  '/demo',
-  handle(async (req, res) => {
-    if (!demoEnabled()) throw new HttpError(404, 'La cuenta de demostración no está activada.');
-    // Contraseña aleatoria que nadie conoce: solo se entra con este botón
-    const { rows } = await query(
-      `INSERT INTO users (email, name, password_hash, role) VALUES ($1, $2, $3, 'user')
-       ON CONFLICT (email) DO UPDATE SET name = EXCLUDED.name, role = 'user', blocked = false, last_login_at = now()
-       RETURNING id, email, name, role`,
-      [DEMO_EMAIL, DEMO_NAME, await hashPassword(randomBytes(24).toString('base64url'))]
-    );
-    const u = rows[0];
-    const data = buildDemo(isoToday());
-    await query(
-      `INSERT INTO user_data (user_id, data, version) VALUES ($1, $2::jsonb, 1)
-       ON CONFLICT (user_id) DO UPDATE SET data = EXCLUDED.data, version = user_data.version + 1, updated_at = now()`,
-      [u.id, JSON.stringify(data)]
-    );
-    await mirror(u.id, data);
-    await startSession(req, res, u.id);
-    res.json({ user: publicUser(u) });
-  })
-);
 
 /* Borrar la cuenta y todos sus datos */
 router.delete(

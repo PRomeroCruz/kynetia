@@ -130,27 +130,38 @@ test('notificaciones: cifrado según el ejemplo oficial (RFC 8291)', () => {
   );
 });
 
-test('cuenta demo: 10 semanas de datos coherentes', async () => {
-  const { buildDemo } = await import('../src/data/demo.js');
-  const d = buildDemo('2026-12-02');
-  assert.ok(d.workouts.length > 40 && d.runs.length > 15 && d.goals.length >= 5);
-  assert.ok(d.workouts.every((w) => w.d < '2026-12-02'));
-  assert.deepEqual(buildDemo('2026-12-02').body, d.body); // siempre igual para el mismo día
-});
-
 test('objetivos sugeridos según lo que pide cada usuario', async () => {
-  const { buildDemo } = await import('../src/data/demo.js');
   const { setActivePlan } = await import('../src/lib/plan.js');
   const { suggestedGoals } = await import('../src/lib/progress.js');
-  const base = buildDemo('2026-12-02');
+  const { addDays } = await import('../src/lib/dates.js');
+  // Usuario de ejemplo: 10 semanas con pesos, carreras y gimnasio
+  const days = Array.from({ length: 70 }, (_, i) => addDays('2026-09-23', i));
+  const base = {
+    settings: { objetivo: 'volumen', altura: 180, edad: 24, sexo: 'h', evento: { tipo: 'hyrox', nombre: 'HYROX', fecha: '2027-04-14' } },
+    body: days.filter((_, i) => i % 3 === 0).map((d, i) => ({ id: `b${i}`, d, peso: 76.4 + i * 0.1 })),
+    runs: days.filter((_, i) => i % 4 === 1).map((d, i) => ({ id: `r${i}`, d, t: 'Suave', km: 5 + (i % 5), min: 30 + (i % 5) * 6 })),
+    workouts: days.filter((_, i) => i % 2 === 0).map((d, i) => ({ id: `w${i}`, d, rut: 'T1', ex: [{ n: 'Press banca en Smith', sets: [{ kg: 60 + i * 0.5, r: 8 }] }] })),
+    food: {},
+    habits: {},
+    hyroxTests: [],
+    hyroxSims: [{ id: 'x', d: '2026-11-28', sec: 6600 }],
+    customExercises: [],
+    customRoutines: [],
+    customFoods: [],
+    goals: [],
+    measures: [{ d: '2026-11-28', brazo: 37, cintura: 81 }],
+    swims: [],
+    rides: [],
+    plan: null
+  };
   setActivePlan(base);
   const vol = suggestedGoals(base);
-  assert.ok(vol.ahora.find((g) => g.type === 'peso').target > 78);
+  assert.ok(vol.ahora.find((g) => g.type === 'peso').target > 78.5);
   assert.ok(vol.hyrox.some((g) => g.type === 'hyrox'));
   const def = { ...base, settings: { ...base.settings, objetivo: 'definir', evento: { tipo: 'media', nombre: 'Media', fecha: '2027-03-01' } }, plan: { config: { days: 4, prio: ['brazos'], run: true, hyrox: false } } };
   setActivePlan(def);
   const s = suggestedGoals(def);
-  assert.ok(s.ahora.find((g) => g.type === 'peso').target < 78);
+  assert.ok(s.ahora.find((g) => g.type === 'peso').target < 78.5);
   assert.ok(!s.hyrox.some((g) => g.type === 'hyrox' || g.type === 'estacion'));
   assert.ok(s.hyrox.some((g) => g.type === 'tiempo' && g.km === 21.1));
   assert.equal(s.ahora.find((g) => g.type === 'ejercicio').why, 'Tu prioridad: brazos');

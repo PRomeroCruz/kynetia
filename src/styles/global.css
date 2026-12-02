@@ -6308,39 +6308,6 @@ html.theme-anim *::before {
   }
 }
 
-/* Acceso: entrar en la demo */
-.demo-box {
-  display: grid;
-  gap: 8px;
-  justify-items: center;
-  margin-top: 14px;
-  text-align: center;
-}
-.demo-or {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-  font-size: 12px;
-  color: var(--mute);
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
-}
-.demo-or::before,
-.demo-or::after {
-  content: '';
-  flex: 1;
-  height: 1px;
-  background: var(--line);
-}
-.demo-btn {
-  width: 100%;
-  justify-content: center;
-}
-.demo-box small {
-  max-width: 40ch;
-  font-size: 12.5px;
-}
 
 /* Objetivos y sugeridos: nunca se queda una tarjeta sola a medio ancho.
    Rejilla de 6 columnas: 3 por fila (2 de ancho cada una); la fila
@@ -7149,228 +7116,302 @@ a.next-step:hover {
   }
 }
 
-/* Lección de los antiguos: ilustración grande animada + frase */
-.lesson {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 28px;
-  align-items: center;
-  position: relative;
-  overflow: hidden;
-  padding: 22px 28px;
-  background:
-    radial-gradient(120% 140% at 0% 50%, rgb(var(--accent-rgb) / 0.14), transparent 55%),
-    var(--card);
+.sport-layout .form-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
-.lesson::before {
-  content: '';
+
+/* =========================================================
+   Lección de los antiguos (medallón + cita)
+   ========================================================= */
+.lesson {
+  position: relative;
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: 32px;
+  align-items: center;
+  padding: 28px 32px 34px;
+  overflow: hidden;
+  border-color: rgb(var(--accent-rgb) / 0.22);
+  background:
+    radial-gradient(60% 120% at 0% 50%, rgb(var(--accent-rgb) / 0.13), transparent 60%),
+    radial-gradient(80% 90% at 100% 0%, rgb(255 255 255 / 0.035), transparent 60%),
+    linear-gradient(135deg, var(--card) 0%, color-mix(in srgb, var(--card) 80%, #000) 100%);
+}
+/* Greca al pie */
+.lesson-frieze {
   position: absolute;
-  inset: 0;
-  background: repeating-linear-gradient(90deg, transparent 0 22px, rgb(var(--accent-rgb) / 0.035) 22px 23px);
-  pointer-events: none;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 12px;
+  opacity: 0.55;
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='12'><path d='M0 11h22V1H6v8h12V5H10v2' fill='none' stroke='%23e2bf7a' stroke-opacity='.55' stroke-width='1.2'/></svg>") repeat-x left bottom;
+  mask-image: linear-gradient(90deg, transparent, #000 15%, #000 85%, transparent);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 15%, #000 85%, transparent);
 }
 .lesson-art {
   position: relative;
   display: grid;
   place-items: center;
+  aspect-ratio: 1;
 }
-.lesson-text {
+.lesson-art::before {
+  content: '';
+  position: absolute;
+  inset: 8%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, rgb(var(--accent-rgb) / 0.12), rgb(0 0 0 / 0.25) 70%);
+  box-shadow: inset 0 0 0 1px rgb(var(--accent-rgb) / 0.18), 0 20px 50px -20px rgb(0 0 0 / 0.8);
+}
+.lesson-body {
+  position: relative;
+  min-width: 0;
+}
+.lesson-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.lesson-top .eyebrow {
+  margin: 0;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  font-size: 11.5px;
+}
+.lesson-num {
+  font: 600 13px/1 var(--font-display);
+  letter-spacing: 0.12em;
+  color: var(--mute);
+}
+.lesson-num i {
+  font-style: normal;
+  opacity: 0.5;
+  margin: 0 2px;
+}
+.lesson-fig {
+  margin: 14px 0 0;
   position: relative;
   animation: lesson-in 0.7s var(--ease) both;
 }
-.lesson .eyebrow {
-  margin: 0 0 8px;
+.lesson-fig::before {
+  content: '“';
+  position: absolute;
+  left: -14px;
+  top: -34px;
+  font: 700 110px/1 var(--font-display);
+  color: rgb(var(--accent-rgb) / 0.14);
+  pointer-events: none;
 }
-.lesson blockquote {
+.lesson-fig blockquote {
+  position: relative;
   margin: 0;
-  font: 600 italic clamp(22px, 2.6vw, 30px) / 1.25 var(--font-display);
-  background: var(--grad);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  font: 500 clamp(22px, 2.5vw, 31px) / 1.28 var(--font-display);
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  text-wrap: balance;
 }
-.lesson-author {
-  margin: 8px 0 0;
-  color: var(--mute);
-  font-size: 13.5px;
+.lesson-fig figcaption {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+  color: var(--accent);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.lesson-rule {
+  width: 28px;
+  height: 1px;
+  background: var(--accent);
 }
 .lesson-apply {
-  margin: 14px 0 14px;
-  padding: 10px 12px;
-  border-radius: 12px;
-  background: rgb(var(--accent-rgb) / 0.08);
-  border: 1px solid rgb(var(--accent-rgb) / 0.2);
-  font-size: 14.5px;
-  max-width: 60ch;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  margin-top: 18px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgb(var(--accent-rgb) / 0.07);
+  border: 1px solid rgb(var(--accent-rgb) / 0.18);
+  max-width: 62ch;
+  animation: lesson-in 0.7s var(--ease) 0.12s both;
 }
-.lesson-apply b {
+.lesson-apply-ico {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--accent);
+  color: #15110a;
+  flex: none;
+}
+.lesson-apply small {
+  display: block;
   color: var(--accent);
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.lesson-apply p {
+  margin: 2px 0 0;
+  font-size: 14.5px;
+  line-height: 1.45;
+}
+.lesson-nav {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 18px;
+  max-width: 62ch;
+}
+.lesson-nav button {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid var(--accent-line);
+  background: transparent;
+  color: var(--accent);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.2s var(--ease);
+}
+.lesson-nav button:hover {
+  background: var(--accent-soft);
+  transform: scale(1.06);
+}
+.lesson-track {
+  flex: 1;
+  height: 2px;
+  border-radius: 2px;
+  background: rgb(var(--accent-rgb) / 0.15);
+  overflow: hidden;
+}
+.lesson-track i {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transition: width 0.5s var(--ease);
 }
 @keyframes lesson-in {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(8px);
   }
 }
-@media (max-width: 700px) {
+@media (max-width: 760px) {
   .lesson {
     grid-template-columns: 1fr;
     justify-items: center;
-    text-align: center;
-    padding: 18px;
-    gap: 10px;
+    gap: 6px;
+    padding: 20px 18px 28px;
+  }
+  .lesson-art {
+    width: 170px;
   }
   .lesson-art svg {
     width: 170px;
     height: 170px;
   }
-  .lesson-apply {
-    text-align: left;
+  .lesson-body {
+    width: 100%;
+  }
+  .lesson-fig::before {
+    left: -6px;
+    top: -26px;
+    font-size: 80px;
   }
 }
 
-/* La ilustración y sus animaciones */
+/* Medallón: trazo dorado fino que se dibuja y respira */
 .greek-art {
+  position: relative;
   overflow: visible;
-  filter: drop-shadow(0 10px 30px rgb(var(--accent-rgb) / 0.25));
 }
-.greek-art .ga-ring {
+.greek-art .ga-stroke {
   fill: none;
-  stroke: rgb(var(--accent-rgb) / 0.4);
-  stroke-width: 1.2;
-  transform-origin: 100px 100px;
-  animation: ga-spin 80s linear infinite;
+  stroke: var(--accent);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
-.greek-art .ga-pulse {
-  transform-origin: 100px 100px;
-  animation: ga-pulse 5s ease-in-out infinite;
+.greek-art .ga-strong {
+  stroke-width: 2.4;
+}
+.greek-art .ga-thin {
+  stroke-width: 0.9;
+  stroke: rgb(var(--accent-rgb) / 0.45);
+}
+.greek-art .ga-dot {
+  fill: var(--accent);
+}
+.greek-art .ga-leaf-shape {
+  fill: rgb(var(--accent-rgb) / 0.16);
 }
 .greek-art .ga-draw {
-  fill: none;
-  stroke: var(--accent);
-  stroke-width: 2.4;
-  stroke-linecap: round;
-  stroke-dasharray: 180;
-  stroke-dashoffset: 180;
-  animation: ga-draw 1.4s var(--ease) 0.1s forwards;
-}
-.greek-art .ga-leaf ellipse {
-  fill: rgb(var(--accent-rgb) / 0.75);
-  stroke: var(--accent);
-  stroke-width: 1;
+  stroke-dasharray: 420;
+  stroke-dashoffset: 420;
+  animation: ga-draw 1.8s cubic-bezier(0.6, 0, 0.2, 1) forwards;
 }
 .greek-art .ga-leaf {
   opacity: 0;
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: ga-leaf 0.5s var(--ease) forwards;
+  animation: ga-fade 0.6s ease forwards;
 }
-.greek-art .ga-ribbon {
-  fill: none;
-  stroke: var(--accent);
-  stroke-width: 2.2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+.greek-art .ga-ring {
+  transform-origin: 100px 100px;
+  animation: ga-spin 120s linear infinite;
 }
-.greek-art .ga-float {
-  animation: ga-float 6s ease-in-out infinite;
+.greek-art .ga-breathe {
+  transform-origin: 100px 100px;
+  animation: ga-breathe 6s ease-in-out infinite;
 }
-.greek-art .ga-metal {
-  fill: var(--gold);
-  stroke: #6b5122;
-  stroke-width: 1.6;
+.greek-art .ga-subject {
+  animation: ga-float 7s ease-in-out 1.8s infinite;
 }
 .greek-art .ga-crest {
-  fill: none;
-  stroke: #b3262e;
-  stroke-width: 15;
-  stroke-linecap: round;
-}
-.greek-art .ga-bristles {
-  fill: none;
-  stroke: #d9454c;
-  stroke-width: 3;
-  stroke-linecap: round;
-  animation: ga-sway 3.5s ease-in-out infinite;
-  transform-origin: 100px 74px;
-}
-@keyframes ga-sway {
-  50% {
-    transform: rotate(-2.5deg);
-  }
-}
-.greek-art .ga-line {
-  fill: none;
-  stroke: #5a4318;
-  stroke-width: 2.2;
-  stroke-linecap: round;
-}
-.greek-art .ga-lambda {
-  fill: none;
-  stroke: #4a3712;
-  stroke-width: 9;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.greek-art .ga-shine-layer {
-  pointer-events: none;
-  mix-blend-mode: soft-light;
-}
-.greek-art .ga-spark {
-  stroke: #fff3cf;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  opacity: 0;
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: ga-spark 4s ease-in-out infinite;
-}
-@keyframes ga-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-@keyframes ga-pulse {
-  50% {
-    transform: scale(1.06);
-    opacity: 0.7;
-  }
+  transform-origin: 100px 80px;
+  animation: ga-sway 5s ease-in-out 1.8s infinite;
 }
 @keyframes ga-draw {
   to {
     stroke-dashoffset: 0;
   }
 }
-@keyframes ga-leaf {
-  from {
-    opacity: 0;
-    transform: scale(0.3);
-  }
+@keyframes ga-fade {
   to {
     opacity: 1;
-    transform: scale(1);
+  }
+}
+@keyframes ga-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes ga-breathe {
+  50% {
+    transform: scale(1.05);
+    opacity: 0.6;
   }
 }
 @keyframes ga-float {
   50% {
-    transform: translateY(-5px);
+    transform: translateY(-3px);
   }
 }
-@keyframes ga-spark {
-  0%,
-  70%,
-  100% {
-    opacity: 0;
-    transform: scale(0.4) rotate(0deg);
-  }
-  80% {
-    opacity: 1;
-    transform: scale(1.1) rotate(45deg);
+@keyframes ga-sway {
+  50% {
+    transform: rotate(-1.5deg);
   }
 }
 @media (prefers-reduced-motion: reduce) {
   .greek-art *,
-  .lesson-text {
+  .lesson-fig,
+  .lesson-apply {
     animation: none !important;
   }
   .greek-art .ga-draw {
@@ -7379,8 +7420,4 @@ a.next-step:hover {
   .greek-art .ga-leaf {
     opacity: 1;
   }
-}
-
-.sport-layout .form-grid {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
 }

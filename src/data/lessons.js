@@ -23,4 +23,7 @@ export const LESSONS = [
 
 const dayNumber = (d = new Date()) => Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 86400000);
 
+/* Posición de la lección de hoy (rota cada día) */
+export const lessonIndex = (offset = 0) => (((dayNumber() + offset) % LESSONS.length) + LESSONS.length) % LESSONS.length;
+
 export const lessonOfDay = (offset = 0) => LESSONS[(((dayNumber() + offset) % LESSONS.length) + LESSONS.length) % LESSONS.length];

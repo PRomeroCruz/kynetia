@@ -1,5 +1,5 @@
 import express from 'express';
-import authRoutes, { demoEnabled } from './routes/auth.js';
+import authRoutes from './routes/auth.js';
 import dataRoutes from './routes/data.js';
 import adminRoutes from './routes/admin.js';
 import pushRoutes, { cron } from './routes/push.js';
@@ -40,14 +40,13 @@ export function createApp() {
     app.use('/api', rateLimit({ name: 'api', max: 300, windowMs: MIN }));
     app.use('/api/auth/login', rateLimit({ name: 'login', max: 20, windowMs: 15 * MIN, message: 'Demasiados intentos de entrar. Espera 15 minutos.' }));
     app.use('/api/auth/register', rateLimit({ name: 'register', max: 5, windowMs: 60 * MIN, message: 'Se han creado demasiadas cuentas desde aquí. Prueba dentro de una hora.' }));
-    app.use('/api/auth/demo', rateLimit({ name: 'demo', max: 20, windowMs: 60 * MIN, message: 'Has entrado muchas veces en la demo. Prueba dentro de un rato.' }));
     app.use('/api/auth/forgot', rateLimit({ name: 'forgot', max: 5, windowMs: 60 * MIN, message: 'Ya has pedido varios enlaces. Prueba dentro de una hora.' }));
   }
 
   app.use('/api', express.json({ limit: '5mb' }));
   app.use('/api', loadUser);
 
-  app.get('/api/health', (req, res) => res.json({ ok: true, db: !!process.env.DATABASE_URL, demo: demoEnabled() }));
+  app.get('/api/health', (req, res) => res.json({ ok: true, db: !!process.env.DATABASE_URL }));
   app.use('/api/auth', authRoutes);
   app.use('/api/data', dataRoutes);
   app.use('/api/admin', adminRoutes);

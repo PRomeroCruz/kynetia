@@ -1,5 +1,9 @@
 # Cambios
 
+## 1.9.2 · 2 dic 2026
+- Lección de los antiguos rediseñada: medallón con trazo dorado fino que se dibuja (casco corintio de perfil, escudo espartano o columna jónica), cita grande, número romano, «Para hoy» y flechas para pasar lecciones.
+- Fuera la cuenta de demostración: sin botón, sin ruta y `npm run db:setup` borra el usuario demo con todos sus datos.
+
 ## 1.9.1 · 2 dic 2026
 - Carrera, natación y bici con el mismo formato: a la izquierda apuntar; a la derecha la semana (con lo ya hecho tachado) y debajo el historial.
 - Nota del historial con letra normal y la etiqueta «Nota».

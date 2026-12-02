@@ -13,25 +13,8 @@ const PERKS = [
 ];
 
 export default function Acceso() {
-  const { user, server, login, loginDemo, register, resetPassword, logout } = useAccount();
-  const [demo, setDemo] = useState(false);
-  useEffect(() => {
-    api('/health').then((r) => setDemo(!!r.demo && !!r.db)).catch(() => {});
-  }, []);
+  const { user, server, login, register, resetPassword, logout } = useAccount();
 
-  async function enterDemo() {
-    setError('');
-    setBusy(true);
-    try {
-      await loginDemo();
-      notify('Estás en la cuenta de demostración: 10 semanas de datos de ejemplo');
-      window.location.hash = 'hoy';
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setBusy(false);
-    }
-  }
   const { notify } = useStore();
   // Enlace del correo: #restablecer=TOKEN
   const resetToken = window.location.hash.startsWith('#restablecer=') ? window.location.hash.slice('#restablecer='.length) : null;
@@ -208,15 +191,6 @@ export default function Acceso() {
                   </button>
                 )}
               </form>
-            )}
-            {demo && mode === 'login' && !sent && (
-              <div className="demo-box">
-                <span className="demo-or">o</span>
-                <button type="button" className="btn demo-btn" disabled={busy || server === 'offline'} onClick={enterDemo}>
-                  Probar con datos de ejemplo
-                </button>
-                <small className="mute">Entra en una cuenta de demostración con 10 semanas de entrenos, comidas y progreso. Se reinicia cada vez que entras.</small>
-              </div>
             )}
             <p className="skip-link">
               Para usar Kynetia necesitas una cuenta. Es gratis y tus datos quedan guardados en la nube. · <a href="#privacidad">Privacidad y aviso legal</a>

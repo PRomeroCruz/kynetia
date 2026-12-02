@@ -1,117 +1,104 @@
 /* =========================================================
-   Ilustración grande de la antigua Grecia, animada:
-   anillo con greca que gira, corona de laurel que se dibuja,
-   casco corintio (o escudo espartano) que flota con un brillo
-   dorado y destellos. Dibujo propio en SVG, sin imágenes.
+   Medallón griego (dibujo propio en SVG, trazo dorado fino):
+   casco corintio de perfil, escudo espartano o columna jónica,
+   dentro de una corona de laurel y un anillo con greca.
+   Se dibuja al aparecer y respira despacio.
    ========================================================= */
 
-const LEAVES = Array.from({ length: 9 }, (_, i) => i);
+const LEAVES = Array.from({ length: 8 }, (_, i) => i);
 
 function Wreath() {
   return (
     <g className="ga-wreath">
-      <path className="ga-draw" d="M100 176C58 170 30 136 34 92" />
-      <path className="ga-draw" d="M100 176c42-6 70-40 66-84" />
+      <path className="ga-stroke ga-draw" d="M96 172C58 166 32 134 36 94" />
+      <path className="ga-stroke ga-draw" d="M104 172c38-6 64-38 60-78" />
       {LEAVES.map((i) => {
-        const t = i / 8;
-        const th = 112 + t * 100; // ángulo en grados, de abajo hacia arriba por la izquierda
-        const r = 70;
-        const x = 100 + r * Math.cos((th * Math.PI) / 180);
-        const y = 104 + r * Math.sin((th * Math.PI) / 180);
-        const rot = th + 90;
+        const th = 116 + (i / 7) * 92;
+        const x = 100 + 68 * Math.cos((th * Math.PI) / 180);
+        const y = 104 + 68 * Math.sin((th * Math.PI) / 180);
+        const rot = th + 120;
         return (
-          <g key={i} className="ga-leaf" style={{ animationDelay: `${0.25 + i * 0.07}s` }}>
-            <ellipse cx={x} cy={y} rx="10" ry="4.6" transform={`rotate(${rot + 30} ${x} ${y})`} />
-            <ellipse cx={200 - x} cy={y} rx="10" ry="4.6" transform={`rotate(${-(rot + 30)} ${200 - x} ${y})`} />
+          <g key={i} className="ga-leaf" style={{ animationDelay: `${0.5 + i * 0.06}s` }}>
+            <path className="ga-stroke ga-leaf-shape" d="M0 0c4-5 12-6 18-2-5 5-13 6-18 2z" transform={`translate(${x} ${y}) rotate(${rot})`} />
+            <path className="ga-stroke ga-leaf-shape" d="M0 0c4-5 12-6 18-2-5 5-13 6-18 2z" transform={`translate(${200 - x} ${y}) rotate(${180 - rot}) scale(1 -1)`} />
           </g>
         );
       })}
-      <path className="ga-ribbon" d="M90 178l10-8 10 8M94 186l6-6 6 6" />
     </g>
   );
 }
 
+/* Casco corintio de perfil, mirando a la derecha, con penacho grabado */
 function Helmet() {
   return (
-    <g className="ga-float">
-      {/* Penacho de crin, de atrás hacia delante */}
-      <path className="ga-crest" d="M70 74C64 44 84 24 110 26c18 2 30 16 28 44" />
-      <path className="ga-bristles" d="M68 62l-9-3M70 50l-9-6M76 39l-7-8M86 31l-4-9M98 27l-1-10M110 26l2-10M122 29l5-9M131 36l7-7M137 46l9-4M139 58l9-1" />
+    <g className="ga-subject">
+      {/* Penacho: líneas finas como un grabado */}
+      <g className="ga-crest">
+        {Array.from({ length: 9 }, (_, i) => (
+          <path key={i} className="ga-stroke ga-draw" style={{ animationDelay: `${0.15 + i * 0.04}s` }} d={`M${66 + i * 1.2} ${80 - i * 0.6}C${70 + i} ${44 - i * 1.6} ${112 + i} ${34 - i * 1.4} ${142 - i * 0.4} ${62 - i * 0.2}`} />
+        ))}
+      </g>
       <path
-        className="ga-metal"
-        fillRule="evenodd"
-        d="M100 58c-25 0-41 18-41 43v33c0 10 7 16 16 16h50c9 0 16-6 16-16v-33c0-25-16-43-41-43zM73 101h54c2 0 3 1 3 3v6c0 2-1 3-3 3l-17 2-2 35H92l-2-35-17-2c-2 0-3-1-3-3v-6c0-2 1-3 3-3z"
+        className="ga-stroke ga-strong ga-draw"
+        d="M60 138C52 110 57 80 84 66c24-12 52-7 64 16 6 11 7 23 3 33l-2 6v14c0 13-4 25-11 36h-14c2-12 2-22-4-30l-15-2c-6 0-9 4-9 9v8c-9 2-22 0-34-12z"
       />
-      <path className="ga-line" d="M66 128c7 3 12 10 14 19M134 128c-7 3-12 10-14 19M76 84c7-7 15-10 24-10s17 3 24 10" />
+      <path className="ga-stroke ga-draw" d="M118 104c9-5 22-5 31 2v9c-10-3-21-1-29 4z" />
+      <path className="ga-stroke ga-draw" d="M86 78c16-6 38-6 58 6M70 120c8 8 18 12 26 12M62 132c-4 8-4 16 0 22" />
+      <circle className="ga-stroke" cx="80" cy="100" r="2.2" />
+      <circle className="ga-stroke" cx="88" cy="114" r="2.2" />
     </g>
   );
 }
 
+/* Escudo espartano (hoplon) con la lambda */
 function Shield() {
   return (
-    <g className="ga-float">
-      <circle className="ga-metal" cx="100" cy="104" r="48" />
-      <circle className="ga-line" cx="100" cy="104" r="39" />
-      <path className="ga-lambda" d="M80 130l20-50 20 50" />
+    <g className="ga-subject">
+      <circle className="ga-stroke ga-strong ga-draw" cx="100" cy="104" r="46" />
+      <circle className="ga-stroke ga-draw" cx="100" cy="104" r="38" />
+      <path className="ga-stroke ga-strong ga-draw" d="M80 128l20-48 20 48" />
+      {Array.from({ length: 12 }, (_, i) => (
+        <circle key={i} className="ga-dot" cx={100 + 42 * Math.cos((i * 30 * Math.PI) / 180)} cy={104 + 42 * Math.sin((i * 30 * Math.PI) / 180)} r="1.6" />
+      ))}
     </g>
   );
 }
 
+/* Columna jónica */
+function Column() {
+  return (
+    <g className="ga-subject">
+      <path className="ga-stroke ga-strong ga-draw" d="M70 58h60M74 64h52" />
+      <path className="ga-stroke ga-draw" d="M74 64c-12 0-14 14-4 14 6 0 6-7 1-7M126 64c12 0 14 14 4 14-6 0-6-7-1-7" />
+      <path className="ga-stroke ga-draw" d="M80 76h40M82 80v66M90 80v66M100 80v66M110 80v66M118 80v66" />
+      <path className="ga-stroke ga-strong ga-draw" d="M76 146h48M70 152h60M66 158h68" />
+    </g>
+  );
+}
+
+const SUBJECTS = { casco: Helmet, escudo: Shield, laurel: Column };
+
 export default function GreekArt({ kind = 'casco', size = 220 }) {
-  const id = `ga-${kind}`;
+  const Subject = SUBJECTS[kind] || Helmet;
   return (
     <svg className="greek-art" viewBox="0 0 200 200" width={size} height={size} aria-hidden="true">
       <defs>
-        <linearGradient id={`${id}-gold`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#fff3cf" />
-          <stop offset="0.45" style={{ stopColor: "var(--accent)" }} />
-          <stop offset="1" stopColor="#8a6a2c" />
-        </linearGradient>
-        <linearGradient id={`${id}-shine`} x1="-1" y1="0" x2="0" y2="0" gradientUnits="objectBoundingBox">
-          <stop offset="0" stopColor="#fff" stopOpacity="0" />
-          <stop offset="0.5" stopColor="#fff" stopOpacity="0.55" />
-          <stop offset="1" stopColor="#fff" stopOpacity="0" />
-          <animate attributeName="x1" values="-1;1.2" dur="4.5s" repeatCount="indefinite" />
-          <animate attributeName="x2" values="0;2.2" dur="4.5s" repeatCount="indefinite" />
-        </linearGradient>
-        <radialGradient id={`${id}-glow`}>
-          <stop offset="0" style={{ stopColor: "var(--accent)", stopOpacity: 0.35 }} />
-          <stop offset="1" style={{ stopColor: "var(--accent)", stopOpacity: 0 }} />
+        <radialGradient id="ga-glow">
+          <stop offset="0" style={{ stopColor: 'var(--accent)', stopOpacity: 0.22 }} />
+          <stop offset="1" style={{ stopColor: 'var(--accent)', stopOpacity: 0 }} />
         </radialGradient>
       </defs>
-
-      <circle cx="100" cy="100" r="96" fill={`url(#${id}-glow)`} className="ga-pulse" />
-      {/* Anillo con greca que gira despacio */}
+      <circle cx="100" cy="100" r="98" fill="url(#ga-glow)" className="ga-breathe" />
+      {/* Anillo con greca */}
       <g className="ga-ring">
-        <circle cx="100" cy="100" r="92" />
-        <circle cx="100" cy="100" r="84" />
-        {Array.from({ length: 36 }, (_, i) => (
-          <path key={i} d="M100 9v5h4v-3" transform={`rotate(${i * 10} 100 100)`} />
+        <circle className="ga-stroke ga-thin" cx="100" cy="100" r="94" />
+        <circle className="ga-stroke ga-thin" cx="100" cy="100" r="86" />
+        {Array.from({ length: 40 }, (_, i) => (
+          <path key={i} className="ga-stroke ga-thin" d="M98 8v6h5v-3h-2" transform={`rotate(${i * 9} 100 100)`} />
         ))}
       </g>
-
-      <g style={{ '--gold': `url(#${id}-gold)` }}>
-        <Wreath />
-        {kind === 'escudo' ? <Shield /> : <Helmet />}
-        {/* Brillo que cruza el metal */}
-        <g className="ga-float ga-shine-layer" style={{ '--shine': `url(#${id}-shine)` }}>
-          {kind === 'escudo' ? (
-            <circle cx="100" cy="104" r="48" fill={`url(#${id}-shine)`} />
-          ) : (
-            <path fill={`url(#${id}-shine)`} d="M100 58c-25 0-41 18-41 43v33c0 10 7 16 16 16h50c9 0 16-6 16-16v-33c0-25-16-43-41-43z" />
-          )}
-        </g>
-      </g>
-
-      {/* Destellos */}
-      {[
-        [40, 44, 0],
-        [162, 58, 1.2],
-        [154, 150, 2.1],
-        [46, 150, 3]
-      ].map(([x, y, delay]) => (
-        <path key={x} className="ga-spark" style={{ animationDelay: `${delay}s` }} d={`M${x} ${y - 5}v10M${x - 5} ${y}h10`} />
-      ))}
+      <Wreath />
+      <Subject />
     </svg>
   );
 }

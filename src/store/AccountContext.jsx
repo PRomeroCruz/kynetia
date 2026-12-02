@@ -213,17 +213,6 @@ export function AccountProvider({ children }) {
     [link]
   );
 
-  /* Cuenta de demostración: el servidor deja los datos de ejemplo como nuevos */
-  const loginDemo = useCallback(async () => {
-    const r = await api('/auth/demo', { method: 'POST', body: {} });
-    setServer('ok');
-    const meta = readMeta();
-    // Si ya estabas en la demo en este dispositivo, se cogen los datos nuevos sin preguntar
-    if (meta.userId === r.user.id) writeMeta({ ...meta, dirty: false });
-    await link(r.user);
-    return r.user;
-  }, [link]);
-
   const register = useCallback(
     async (name, email, password) => {
       const r = await api('/auth/register', { method: 'POST', body: { name, email, password } });
@@ -288,8 +277,8 @@ export function AccountProvider({ children }) {
   );
 
   const value = useMemo(
-    () => ({ user, server, sync, conflict, login, loginDemo, register, resetPassword, logout, resolveConflict, syncNow: () => (readMeta().dirty ? push() : pull()), changeName, changePassword, deleteAccount }),
-    [user, server, sync, conflict, login, loginDemo, register, resetPassword, logout, resolveConflict, push, pull, changeName, changePassword, deleteAccount]
+    () => ({ user, server, sync, conflict, login, register, resetPassword, logout, resolveConflict, syncNow: () => (readMeta().dirty ? push() : pull()), changeName, changePassword, deleteAccount }),
+    [user, server, sync, conflict, login, register, resetPassword, logout, resolveConflict, push, pull, changeName, changePassword, deleteAccount]
   );
 
   return <AccountContext.Provider value={value}>{children}</AccountContext.Provider>;

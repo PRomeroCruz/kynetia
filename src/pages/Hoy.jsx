@@ -25,7 +25,7 @@ import Confetti from '../components/Confetti.jsx';
 import { goalProgress } from '../lib/progress.js';
 import Emblem from '../components/Emblem.jsx';
 import GreekArt from '../components/GreekArt.jsx';
-import { lessonOfDay } from '../data/lessons.js';
+import { LESSONS, lessonIndex } from '../data/lessons.js';
 import { useWorkout } from '../store/WorkoutContext.jsx';
 import { currentMeal, templateMacros, templatesOf } from '../lib/nutrition.js';
 
@@ -335,26 +335,53 @@ function NextStep({ items }) {
   );
 }
 
-/* Lección del día de los antiguos (griegos y romanos), con ilustración animada */
+/* Lección del día de los antiguos (griegos y romanos), con medallón animado */
+const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV', 'XVI', 'XVII', 'XVIII', 'XIX', 'XX'];
 function Lesson() {
   const [n, setN] = useState(0);
-  const l = lessonOfDay(n);
+  const i = lessonIndex(n);
+  const l = LESSONS[i];
   return (
-    <section className="card lesson">
+    <section className="card lesson" aria-label="Lección de los antiguos">
       <div className="lesson-art">
-        <GreekArt key={l.e} kind={l.e} size={210} />
+        <GreekArt key={i} kind={l.e} size={196} />
       </div>
-      <div className="lesson-text" key={n}>
-        <p className="eyebrow">Lección de los antiguos</p>
-        <blockquote>{l.q}</blockquote>
-        <p className="lesson-author">— {l.a}</p>
-        <p className="lesson-apply">
-          <b>Hoy:</b> {l.l}
-        </p>
-        <button type="button" className="btn small-btn ghost" onClick={() => setN(n + 1)}>
-          Otra lección
-        </button>
+      <div className="lesson-body">
+        <div className="lesson-top">
+          <p className="eyebrow">Lección de los antiguos</p>
+          <span className="lesson-num">
+            {ROMAN[i + 1] || i + 1} <i>/</i> {ROMAN[LESSONS.length] || LESSONS.length}
+          </span>
+        </div>
+        <figure className="lesson-fig" key={`q${i}`}>
+          <blockquote>{l.q}</blockquote>
+          <figcaption>
+            <span className="lesson-rule" aria-hidden="true" />
+            {l.a}
+          </figcaption>
+        </figure>
+        <div className="lesson-apply" key={`a${i}`}>
+          <span className="lesson-apply-ico" aria-hidden="true">
+            <Icon name="fuego" size={18} />
+          </span>
+          <div>
+            <small>Para hoy</small>
+            <p>{l.l}</p>
+          </div>
+        </div>
+        <div className="lesson-nav">
+          <button type="button" aria-label="Lección anterior" onClick={() => setN(n - 1)}>
+            ‹
+          </button>
+          <div className="lesson-track" aria-hidden="true">
+            <i style={{ width: `${((i + 1) / LESSONS.length) * 100}%` }} />
+          </div>
+          <button type="button" aria-label="Lección siguiente" onClick={() => setN(n + 1)}>
+            ›
+          </button>
+        </div>
       </div>
+      <div className="lesson-frieze" aria-hidden="true" />
     </section>
   );
 }
