@@ -6,6 +6,10 @@ import Footer from './components/Footer.jsx';
 import CommandPalette from './components/CommandPalette.jsx';
 import { SECTIONS } from './data/sections.js';
 import { useHashRoute } from './hooks/useHashRoute.js';
+import { useOnline } from './hooks/useOnline.js';
+import { useStore } from './store/StoreContext.jsx';
+import { applyTheme, watchSystemTheme } from './lib/theme.js';
+import { notifyPending } from './lib/reminders.js';
 
 const IDS = SECTIONS.map((s) => s.id);
 
@@ -27,6 +31,22 @@ export default function App() {
   const [palette, setPalette] = useState(false);
   const [nonce, setNonce] = useState(0);
   const Page = PAGES[route];
+  const { state } = useStore();
+  const online = useOnline();
+  const tema = state.settings.tema;
+
+  // Tema claro / oscuro / del sistema
+  useEffect(() => {
+    applyTheme(tema);
+    return watchSystemTheme(tema);
+  }, [tema]);
+
+  // Avisos: se revisan al abrir y cada 10 minutos
+  useEffect(() => {
+    notifyPending(state);
+    const id = setInterval(() => notifyPending(state), 10 * 60 * 1000);
+    return () => clearInterval(id);
+  }, [state]);
 
   useEffect(() => {
     const onKey = (e) => {
@@ -61,6 +81,11 @@ export default function App() {
       </main>
       {route !== 'inicio' && <Footer />}
       <CommandPalette open={palette} onClose={() => setPalette(false)} />
+      {!online && (
+        <div className="offline-pill" role="status">
+          Sin conexión · todo se sigue guardando
+        </div>
+      )}
     </>
   );
 }

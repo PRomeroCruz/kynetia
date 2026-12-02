@@ -10,6 +10,9 @@ import { nf, pace } from '../lib/training.js';
 import pkg from '../../package.json';
 import Heatmap from '../components/Heatmap.jsx';
 import { badges, recentGrid } from '../lib/progress.js';
+import { applyTheme } from '../lib/theme.js';
+import { useInstall } from '../hooks/useInstall.js';
+import { notifyPending } from '../lib/reminders.js';
 import { useStore } from '../store/StoreContext.jsx';
 import { resizeAvatar } from '../lib/image.js';
 import { today } from '../lib/dates.js';
@@ -26,6 +29,8 @@ export default function Perfil() {
   const [form, setForm] = useState({ nombre: settings.nombre, bio: settings.bio });
   const [goals, setGoals] = useState({ aguaObj: settings.aguaObj, pasosObj: settings.pasosObj, suenoObj: settings.suenoObj });
   const [confirmReset, setConfirmReset] = useState(false);
+  const inst = useInstall();
+  const notifSupported = typeof Notification !== 'undefined';
   const [tab, setTab] = useState(() => sessionStorage.getItem('kynetia-perfil-tab') || 'resumen');
   const fileRef = useRef(null);
 
@@ -58,6 +63,30 @@ export default function Perfil() {
     { icon: 'cronometro', label: 'Tests Hyrox', value: state.hyroxTests.length + state.hyroxSims.length },
     { icon: 'ejercicios', label: 'Rutinas y ejercicios propios', value: state.customRoutines.length + state.customExercises.length }
   ];
+
+  const setTema = (tema) => {
+    applyTheme(tema, true);
+    updateSettings({ tema });
+  };
+
+  async function toggleAvisos() {
+    if (settings.avisos) {
+      updateSettings({ avisos: false });
+      notify('Avisos desactivados');
+      return;
+    }
+    if (!notifSupported) return notify('Este navegador no permite avisos');
+    const perm = Notification.permission === 'granted' ? 'granted' : await Notification.requestPermission();
+    if (perm !== 'granted') return notify('Sin permiso: actívalo en los ajustes del navegador');
+    updateSettings({ avisos: true });
+    notify('Avisos activados');
+    notifyPending({ ...state, settings: { ...settings, avisos: true } });
+  }
+
+  async function onInstall() {
+    const ok = await inst.install();
+    notify(ok ? 'Kynetia instalada' : 'Instalación cancelada');
+  }
 
   const changeTab = (t) => {
     setTab(t);
@@ -322,6 +351,37 @@ export default function Perfil() {
         {tab === 'ajustes' && (
           <div className="grid-2">
             <section className="card">
+              <h2>Apariencia</h2>
+              <div className="theme-pick" role="radiogroup" aria-label="Tema">
+                {[
+                  ['oscuro', 'Oscuro', 'luna'],
+                  ['claro', 'Claro', 'hoy'],
+                  ['auto', 'Automático', 'info']
+                ].map(([id, label, icon]) => (
+                  <button key={id} type="button" role="radio" aria-checked={(settings.tema || 'oscuro') === id} className={(settings.tema || 'oscuro') === id ? 'on' : ''} onClick={() => setTema(id)}>
+                    <span className={`theme-swatch ${id}`} aria-hidden="true" />
+                    <Icon name={icon} size={16} />
+                    {label}
+                  </button>
+                ))}
+              </div>
+              <p className="mute small">«Automático» sigue el modo del móvil o del ordenador.</p>
+            </section>
+
+            <section className="card">
+              <div className="row between">
+                <h2 className="no-margin">Avisos</h2>
+                <button type="button" role="switch" aria-checked={!!settings.avisos} className={`switch ${settings.avisos ? 'on' : ''}`} onClick={toggleAvisos} aria-label="Avisos en el móvil">
+                  <i />
+                </button>
+              </div>
+              <p className="mute small">
+                Te aviso si te falta pesarte, el entreno, la creatina, el agua o la proteína según la hora. Siempre salen arriba en Hoy; con esto activado, también como notificación mientras Kynetia esté abierta o en segundo plano.
+              </p>
+              {!notifSupported && <p className="note">Este navegador no permite notificaciones. En iPhone, instala la app primero.</p>}
+            </section>
+
+            <section className="card">
               <h2>Tus datos</h2>
               <form className="form" onSubmit={onSave}>
                 <label>
@@ -404,6 +464,30 @@ export default function Perfil() {
                   <input type="file" accept="application/json,.json" onChange={onImport} />
                 </label>
               </div>
+            </section>
+
+            <section className="card install-card">
+              <h2>Instalar en el móvil</h2>
+              {inst.installed ? (
+                <p className="advice tone-ok">Ya estás usando Kynetia como app instalada.</p>
+              ) : inst.available ? (
+                <>
+                  <p className="mute small">Se abre a pantalla completa, con su icono, y funciona sin conexión en el gimnasio.</p>
+                  <button type="button" className="btn primary" onClick={onInstall}>
+                    Instalar Kynetia
+                  </button>
+                </>
+              ) : inst.ios ? (
+                <ol className="steps">
+                  <li>Ábrela en Safari.</li>
+                  <li>Pulsa el botón Compartir (el cuadrado con la flecha).</li>
+                  <li>Elige «Añadir a pantalla de inicio».</li>
+                </ol>
+              ) : (
+                <p className="mute small">
+                  Cuando esté publicada (con <code>npm run build</code> o en Vercel), el navegador te dejará instalarla desde aquí o desde su menú: «Instalar aplicación» o «Añadir a pantalla de inicio».
+                </p>
+              )}
             </section>
 
             <section className="card">

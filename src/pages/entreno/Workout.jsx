@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import RestTimer from '../../components/RestTimer.jsx';
 import Elapsed from '../../components/Elapsed.jsx';
 import { makeExercise, routineOf } from '../../lib/workout.js';
@@ -17,6 +17,24 @@ export default function Workout({ draft, setDraft }) {
   const [rest, setRest] = useState(null);
   const [newEx, setNewEx] = useState('');
   const [confirmDiscard, setConfirmDiscard] = useState(false);
+
+  // Mantiene la pantalla encendida mientras entrenas (si el navegador lo permite)
+  useEffect(() => {
+    let lock = null;
+    const ask = async () => {
+      try {
+        if ('wakeLock' in navigator && document.visibilityState === 'visible') lock = await navigator.wakeLock.request('screen');
+      } catch {
+        lock = null;
+      }
+    };
+    ask();
+    document.addEventListener('visibilitychange', ask);
+    return () => {
+      document.removeEventListener('visibilitychange', ask);
+      lock?.release?.().catch(() => {});
+    };
+  }, []);
 
   const total = draft.ex.reduce((a, x) => a + x.sets.length, 0);
   const done = draft.ex.reduce((a, x) => a + x.sets.filter((s) => s.ok).length, 0);

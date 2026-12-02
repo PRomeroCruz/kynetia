@@ -17,6 +17,9 @@ import {
   weekStart
 } from '../lib/dates.js';
 
+import Icon from '../components/Icon.jsx';
+import { reminders } from '../lib/reminders.js';
+
 const fmt = (n) => Number(n).toLocaleString('es-ES');
 
 export default function Hoy() {
@@ -33,9 +36,27 @@ export default function Hoy() {
   const streak = streaks(state);
   const daysLeft = Math.max(0, diffDays(d, HYROX_DATE));
   const advice = moodAdvice(h);
+  const pending = reminders(state);
 
   return (
     <div className="page">
+      {/* Avisos según la hora */}
+      {pending.length > 0 && (
+        <section className="reminders" aria-label="Avisos">
+          {pending.map((r) => (
+            <a key={r.key} className="reminder" href={r.href}>
+              <span className="rem-icon">
+                <Icon name={r.icon} size={18} />
+              </span>
+              <span className="grow">
+                <b>{r.title}</b>
+                <small className="mute block">{r.text}</small>
+              </span>
+            </a>
+          ))}
+        </section>
+      )}
+
       {/* Cabecera: semana, cuenta atrás y racha */}
       <section className="card hero">
         <div className="row between">

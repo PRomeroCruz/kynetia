@@ -4,6 +4,11 @@ import App from './App.jsx';
 import { StoreProvider } from './store/StoreContext.jsx';
 import { GuideProvider } from './components/Guide.jsx';
 import './styles/global.css';
+import { applyStoredTheme } from './lib/theme.js';
+import { registerSW } from './lib/pwa.js';
+
+applyStoredTheme();
+registerSW();
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

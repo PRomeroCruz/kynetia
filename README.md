@@ -33,7 +33,7 @@ Se abre en `http://localhost:5173`.
 | 6 | Comida: mis comidas, platos de casa, cenas con receta, «¿qué ceno hoy?» y buscador | ✅ |
 | 7 | Metabolismo: gasto, mantenimiento, objetivos de calorías y metabolismo real | ✅ |
 | 8 | Progreso: gráficas, objetivos, calendario, resumen semanal y logros | ✅ |
-| 9 | PWA (instalable y sin conexión) y despliegue en Vercel | ⏳ |
+| 9 | PWA (instalable y sin conexión) y despliegue en Vercel | ✅ |
 | 10 | Backend: Node.js + Express + PostgreSQL, registro e inicio de sesión, y administración | ⏳ |
 
 ## Estructura
@@ -76,6 +76,24 @@ git commit -m "Fase N: ..."
 git push
 ```
 
+## Probar la versión instalable en tu ordenador
+
+El modo sin conexión y la instalación solo funcionan con la versión final (no con `npm run dev`):
+
+```bash
+npm run build     # crea la carpeta dist
+npm run preview   # la sirve en http://localhost:4173
+```
+
+Abre esa dirección en Chrome y pulsa el icono de instalar de la barra de direcciones.
+
 ## Publicar en Vercel
 
-Importa el repositorio en [vercel.com](https://vercel.com) (**Add New → Project**). Detecta Vite solo. Desde ahí, cada `git push` publica la versión nueva.
+1. Entra en [vercel.com](https://vercel.com) con tu cuenta de GitHub.
+2. **Add New → Project** y elige el repositorio `kynetia`.
+3. Vercel detecta Vite solo: comando `npm run build` y carpeta `dist`. Pulsa **Deploy**.
+4. En un minuto tendrás una dirección tipo `kynetia.vercel.app`. Ábrela en el móvil y pulsa **Instalar** (Android) o **Compartir → Añadir a pantalla de inicio** (iPhone).
+
+Desde entonces, cada `git push` publica la versión nueva sola. El archivo `vercel.json` hace que el service worker (`public/sw.js`) se actualice siempre.
+
+> Tus datos se guardan en el navegador de cada dispositivo. Para pasarlos del ordenador al móvil, usa **Perfil → Datos y copia → Descargar copia** y **Restaurar copia**. En la fase 10 se guardarán en tu cuenta.

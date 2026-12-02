@@ -26,7 +26,9 @@ export const INITIAL_STATE = {
     edad: null,
     sexo: 'h', // h = hombre, m = mujer
     grasa: null, // % de grasa (opcional)
-    objetivo: 'volumen' // definir | mantener | volumen
+    objetivo: 'volumen', // definir | mantener | volumen
+    tema: 'oscuro', // oscuro | claro | auto
+    avisos: false, // notificaciones del sistema
   },
   // Se irán usando en las próximas fases
   body: [], // pesos y medidas

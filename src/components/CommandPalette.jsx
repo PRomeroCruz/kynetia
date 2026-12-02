@@ -7,12 +7,13 @@ import { allExerciseNames } from '../lib/training.js';
 import { currentMeal, templateMacros, templatesOf } from '../lib/nutrition.js';
 import { today } from '../lib/dates.js';
 import { navigate } from '../lib/nav.js';
+import { applyTheme } from '../lib/theme.js';
 
 const norm = (s) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 
 /* Buscador rápido: Ctrl + K (o ⌘ + K) para ir a cualquier sitio o hacer algo */
 export default function CommandPalette({ open, onClose }) {
-  const { state, addFood, notify } = useStore();
+  const { state, addFood, updateSettings, notify } = useStore();
   const guide = useGuide();
   const [q, setQ] = useState('');
   const [sel, setSel] = useState(0);
@@ -40,7 +41,19 @@ export default function CommandPalette({ open, onClose }) {
       { group: 'Acciones', icon: 'cronometro', label: 'Apuntar un test Hyrox', hint: 'Entreno · Hyrox', run: go('entreno', ['kynetia-tab', 'hyrox']) },
       { group: 'Acciones', icon: 'balanza', label: 'Pesarme hoy', hint: 'Metabolismo', run: go('metabolismo') },
       { group: 'Acciones', icon: 'estrella', label: 'Crear una rutina', hint: 'Ejercicios · Mis rutinas', run: go('ejercicios', ['kynetia-ex-tab', 'routines']) },
-      { group: 'Acciones', icon: 'escudo', label: 'Descargar copia de seguridad', hint: 'Perfil · Datos', run: go('perfil') },
+      { group: 'Acciones', icon: 'escudo', label: 'Descargar copia de seguridad', hint: 'Perfil · Datos', run: go('perfil', ['kynetia-perfil-tab', 'datos']) },
+      {
+        group: 'Acciones',
+        icon: 'luna',
+        label: state.settings.tema === 'claro' ? 'Cambiar a modo oscuro' : 'Cambiar a modo claro',
+        hint: 'Apariencia',
+        run: () => {
+          const tema = state.settings.tema === 'claro' ? 'oscuro' : 'claro';
+          applyTheme(tema, true);
+          updateSettings({ tema });
+        }
+      },
+      { group: 'Acciones', icon: 'info', label: 'Instalar Kynetia en el móvil', hint: 'Perfil · Datos', run: go('perfil', ['kynetia-perfil-tab', 'datos']) },
       ...templatesOf(state).map((t) => ({
         group: 'Añadir comida',
         icon: 'comida',
@@ -67,7 +80,7 @@ export default function CommandPalette({ open, onClose }) {
       .sort((a, b) => a.s - b.s)
       .slice(0, 20);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [q, state.templates, state.customExercises]);
+  }, [q, state.templates, state.customExercises, state.settings.tema]);
 
   useEffect(() => setSel(0), [q]);
   useEffect(() => {

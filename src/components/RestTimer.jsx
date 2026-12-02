@@ -47,6 +47,7 @@ export default function RestTimer({ rest, setRest }) {
   useEffect(() => {
     if (rest && left <= 0) {
       beep(audio.current);
+      navigator.vibrate?.([220, 120, 220]); // vibra en el móvil
       setRest(null);
     }
   }, [rest, left, setRest]);
