@@ -16,8 +16,49 @@ const ALIASES = {
   'Pechuga de pollo': 'pollo',
   'Copos de maíz': 'cereales cornflakes',
   'Refresco de cola (ml)': 'cocacola coca cola',
-  'Batido de chocolate (ml)': 'cacaolat colacao batido'
+  'Batido de chocolate (ml)': 'cacaolat colacao batido',
+  Nocilla: 'crema cacao chocolate untar',
+  Nutella: 'crema cacao chocolate untar',
+  'Refresco cero (ml)': 'cocacola zero coca cola light',
+  'Proteína vegana': 'proteina batido polvo',
+  'Emperador / pez espada': 'pez espada emperador',
+  'Palitos de cangrejo (surimi)': 'surimi cangrejo',
+  'Heura / proteína vegetal': 'heura vegetal vegano',
+  'Hamburguesa completa (restaurante)': 'burger hamburguesa mcdonalds burger king',
+  'Big Mac': 'mcdonalds burger',
+  'Kebab (pan de pita)': 'doner kebap',
+  'Gainer / ganador de peso': 'gainer volumen',
+  'Jamón cocido': 'york jamon dulce',
+  'Queso crema (tipo Philadelphia)': 'philadelphia untar'
 };
+
+/* Cada palabra buscada tiene que aparecer (sin plurales: «pimientos» encuentra «pimiento») */
+const stem = (w) => (w.length > 4 && w.endsWith('es') ? w.slice(0, -2) : w.length > 3 && w.endsWith('s') ? w.slice(0, -1) : w);
+const words = (s) =>
+  s
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .split(/[^a-z0-9]+/)
+    .filter(Boolean)
+    .map(stem);
+function searchFoods(list, query) {
+  const qw = words(query);
+  const qn = norm(query);
+  if (!qw.length) return [];
+  return list
+    .map((f) => {
+      const hay = `${norm(f.n)} ${norm(ALIASES[f.n] || '')}`;
+      const fw = words(`${f.n} ${ALIASES[f.n] || ''}`);
+      const ok = hay.includes(qn) || qw.every((w) => fw.some((x) => x.startsWith(w) || x.includes(w)));
+      if (!ok) return null;
+      const score = norm(f.n).startsWith(qn) ? 0 : fw[0]?.startsWith(qw[0]) ? 1 : 2;
+      return { f, score };
+    })
+    .filter(Boolean)
+    .sort((a, b) => a.score - b.score || a.f.n.length - b.f.n.length)
+    .map((x) => x.f);
+}
 
 const norm = (s) =>
   s
@@ -36,7 +77,7 @@ export default function FoodSearch({ meal, onAdd }) {
 
   const q = query.trim().toLowerCase();
   const nq = norm(q);
-  const results = nq ? allFoods(state).filter((f) => norm(`${f.n} ${ALIASES[f.n] || ''}`).includes(nq)).slice(0, 8) : [];
+  const results = nq ? searchFoods(allFoods(state), q).slice(0, 12) : [];
   const recents = recentFoods(state, today(), addDays);
 
   const pick = (food) => {

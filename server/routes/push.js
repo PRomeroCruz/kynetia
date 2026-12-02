@@ -43,7 +43,7 @@ router.post(
   })
 );
 
-async function sendToUser(userId, message) {
+export async function sendToUser(userId, message) {
   const { rows } = await query('SELECT endpoint, p256dh, auth FROM push_subscriptions WHERE user_id = $1', [userId]);
   let sent = 0;
   for (const sub of rows) {

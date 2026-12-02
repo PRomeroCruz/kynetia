@@ -1,6 +1,7 @@
 import { Suspense, lazy, useEffect, useState } from 'react';
 import Header from './components/Header.jsx';
-import Inicio from './pages/Inicio.jsx';
+import RestTimer from './components/RestTimer.jsx';
+import LiveStrip from './components/LiveStrip.jsx';
 import PageHeader from './components/PageHeader.jsx';
 import Footer from './components/Footer.jsx';
 import CommandPalette from './components/CommandPalette.jsx';
@@ -34,11 +35,11 @@ const PAGES = {
 };
 
 export default function App() {
-  const route = useHashRoute(IDS, 'inicio');
-  const section = SECTIONS.find((s) => s.id === route);
+  const route = useHashRoute(IDS, 'hoy');
+  const section = SECTIONS.find((s) => s.id === (route === 'inicio' ? 'hoy' : route));
   const [palette, setPalette] = useState(false);
   const [nonce, setNonce] = useState(0);
-  const Page = PAGES[route];
+  const Page = PAGES[route] || PAGES.hoy;
   const { state } = useStore();
   const { user, server } = useAccount();
   const online = useOnline();
@@ -57,8 +58,9 @@ export default function App() {
     return () => clearInterval(id);
   }, [state]);
 
-  // Ejercicios y Metabolismo ahora viven dentro de Entreno y Progreso
+  // Inicio ya no existe: todo empieza en Hoy. Ejercicios y Metabolismo viven dentro de Entreno y Progreso
   useEffect(() => {
+    if (route === 'inicio') window.location.replace('#hoy');
     if (route === 'ejercicios') {
       sessionStorage.setItem('kynetia-tab', 'ejercicios');
       window.location.replace('#entreno');
@@ -109,10 +111,9 @@ export default function App() {
   return (
     <>
       <Header route={route} onSearch={() => setPalette(true)} />
+      <LiveStrip route={route} />
       <main id="main" className="main" key={`${route}-${nonce}`}>
-        {route === 'inicio' ? (
-          <Inicio />
-        ) : route === 'acceso' ? (
+        {route === 'acceso' ? (
           <Suspense fallback={<div className="page-loading" aria-label="Cargando" />}>
             <PAGES.acceso />
           </Suspense>
@@ -125,7 +126,8 @@ export default function App() {
           </>
         )}
       </main>
-      {route !== 'inicio' && route !== 'acceso' && <Footer />}
+      {route !== 'acceso' && <Footer />}
+      <RestTimer />
       <ConflictDialog />
       <Welcome route={route} />
       <CommandPalette open={palette} onClose={() => setPalette(false)} />

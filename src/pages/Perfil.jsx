@@ -6,6 +6,7 @@ import { GOALS } from '../lib/metabolism.js';
 import { currentWeight } from '../lib/nutrition.js';
 import { streaks } from '../lib/mission.js';
 import { EVENT, HYROX_DATE, diffDays, formatShort, weekOf } from '../lib/dates.js';
+import { sportsOf } from '../lib/plan.js';
 import { planProgress, recentActivity, runRecords, storageSize, topLifts, totalTonnes } from '../lib/profile.js';
 import { nf, pace } from '../lib/training.js';
 import pkg from '../../package.json';
@@ -59,6 +60,7 @@ export default function Perfil() {
   const medals = badges(state);
   const earned = medals.filter((b) => b.done);
 
+  const sports = sportsOf(state);
   const stats = [
     { icon: 'pesa', label: 'Sesiones de gimnasio', value: state.workouts.length },
     { icon: 'ruta', label: 'Km corridos', value: nf(km) },
@@ -66,7 +68,11 @@ export default function Perfil() {
     { icon: 'fuego', label: `Racha (mejor ${streak.best})`, value: `${streak.current} d` },
     { icon: 'calendario', label: 'Días apuntados', value: Object.keys(state.habits).length },
     { icon: 'balanza', label: 'Pesajes', value: state.body.filter((b) => b.peso != null).length },
-    { icon: 'cronometro', label: 'Tests Hyrox', value: state.hyroxTests.length + state.hyroxSims.length },
+    sports.includes('bike') || (state.rides || []).length
+      ? { icon: 'bici', label: 'Km en bici', value: nf(Math.round((state.rides || []).reduce((a, r) => a + (r.km || 0), 0))) }
+      : sports.includes('hyrox')
+        ? { icon: 'cronometro', label: 'Tests Hyrox', value: state.hyroxTests.length + state.hyroxSims.length }
+        : { icon: 'gota', label: 'Metros nadados', value: nf((state.swims || []).reduce((a, x) => a + (x.m || 0), 0)) },
     { icon: 'ejercicios', label: 'Rutinas y ejercicios propios', value: state.customRoutines.length + state.customExercises.length }
   ];
 
@@ -386,6 +392,23 @@ export default function Perfil() {
 
             <section className="card">
               <div className="row between">
+                <h2 className="no-margin">Creatina en la misión</h2>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={settings.creatina !== false}
+                  className={`switch ${settings.creatina !== false ? 'on' : ''}`}
+                  onClick={() => updateSettings({ creatina: settings.creatina === false })}
+                  aria-label="Creatina en la misión del día"
+                >
+                  <i />
+                </button>
+              </div>
+              <p className="mute small">Si no tomas creatina, desactívalo y desaparece de la misión y de los avisos.</p>
+            </section>
+
+            <section className="card">
+              <div className="row between">
                 <h2 className="no-margin">Avisos</h2>
                 <button type="button" role="switch" aria-checked={!!settings.avisos} className={`switch ${settings.avisos ? 'on' : ''}`} onClick={toggleAvisos} aria-label="Avisos en el móvil">
                   <i />
@@ -539,7 +562,7 @@ export default function Perfil() {
                 <span className="chip gold about-version">Versión {pkg.version}</span>
               </div>
               <p className="mute about-text">
-                Aplicación web para planificar, registrar y seguir tu entrenamiento de gimnasio, carrera e Hyrox, tu comida y tu progreso. Funciona en el móvil como una app, también sin conexión, y guarda tus datos en tu cuenta.
+                Aplicación web para planificar, registrar y seguir tu entrenamiento (gimnasio, carrera, bici, natación o HYROX), tu comida, tus medidas y tu progreso. Funciona en el móvil como una app, también sin conexión, y guarda tus datos en tu cuenta.
               </p>
               <div className="about-grid">
                 <div>

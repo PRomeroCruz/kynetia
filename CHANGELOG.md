@@ -1,0 +1,38 @@
+# Cambios
+
+## 1.9.0 · 2 dic 2026
+- **Para cualquier deporte**: al crear la cuenta eliges qué entrenas (gimnasio, correr, ciclismo, natación, HYROX) y se crea tu plan. Entreno solo enseña tus deportes.
+- **Ciclismo** nuevo: rodaje, series y salida larga en el plan, registro con km, minutos, desnivel y velocidad.
+- **Entreno en el móvil**: el descanso guarda su hora de fin (no se pierde al cambiar de app ni se queda pillado), aviso push al terminar el descanso con el móvil bloqueado, pesos con decimales (27,5), barra de sesión compacta, tarjeta de ejercicio más limpia y franja «Entrenando» en todas las secciones y en otros dispositivos.
+- En Android, notificación fija del entreno con el botón «Serie hecha».
+- **Guía de comidas** según tu objetivo, con los gramos calculados y «Añadir al diario».
+- **Casi 380 alimentos** (pimientos, Nocilla, pescados, embutidos, comida rápida…) y búsqueda que entiende plurales.
+- **Historiales nuevos**: fecha, datos en etiquetas, la nota aparte y borrar discreto.
+- Hoy: «Lo siguiente» y «Lección de los antiguos» con emblemas griegos. Inicio desaparece: todo empieza en Hoy.
+- Acceso más compacto en el móvil. La creatina se puede quitar de la misión.
+
+## 1.8.1 · 2 dic 2026
+- Arreglado: con la app abierta en varias pestañas, si en una se entra con otra cuenta o se cierra sesión, las demás se recargan solas. Así nunca se mezclan ni se suben los datos de una cuenta a otra.
+
+## 1.8.0 · 2 dic 2026
+- Cuenta de demostración («Probar con datos de ejemplo») con 10 semanas de datos que se regeneran en cada entrada.
+- Objetivos sugeridos para cada usuario según su meta, su prueba, su plan y sus marcas, con el motivo de cada uno.
+- «Descargar mis datos» a todo el ancho, con tarjetas grandes.
+- Ninguna tarjeta de objetivos se queda sola a medio ancho.
+- Pruebas automáticas en GitHub Actions, licencia MIT y README nuevo con capturas.
+
+## 1.7.0
+- Plan para cualquier prueba (HYROX, media maratón, 10 km, otra o ninguna) con su fecha.
+- Menú de 7 secciones (Ejercicios dentro de Entreno y Metabolismo dentro de Progreso).
+- Recuperar contraseña por correo o con contraseña temporal del administrador.
+- Política de privacidad y aviso legal, con consentimiento al registrarse.
+- Límite de peticiones por IP y pruebas automáticas (`npm test`).
+- Frase del día en Hoy.
+
+## 1.6.0
+- Plan a medida (generador de rutinas), días intercambiables, natación y medidas corporales.
+- Objetivos con fecha límite y objetivos sugeridos.
+- Avisos push con la app cerrada (Web Push sin librerías) y cron diario.
+
+## 1.0.0 – 1.5.0
+- Fases 1 a 10: base React + Vite, datos y perfil, plan de 20 semanas, entreno, biblioteca de ejercicios, comida, metabolismo, progreso, PWA y backend con cuentas, sincronización y administración.

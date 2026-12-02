@@ -7,6 +7,7 @@ import MyMeals from './comida/MyMeals.jsx';
 import HomePlates from './comida/HomePlates.jsx';
 import Dinners from './comida/Dinners.jsx';
 import FoodSearch from './comida/FoodSearch.jsx';
+import MealGuide from './comida/MealGuide.jsx';
 import { useStore } from '../store/StoreContext.jsx';
 import { MEALS } from '../data/foods.js';
 import { addDays, formatLong, formatShort, today } from '../lib/dates.js';
@@ -32,6 +33,11 @@ export default function Comida() {
   const [d, setD] = useState(today());
   const [tool, setTool] = useState('mine');
   const [meal, setMeal] = useState(currentMeal());
+  const [view, setView] = useState(() => sessionStorage.getItem('kynetia-food-view') || 'diario');
+  const changeView = (v) => {
+    setView(v);
+    sessionStorage.setItem('kynetia-food-view', v);
+  };
 
   const t = targets(state);
   const total = dayTotal(state, d);
@@ -84,8 +90,30 @@ export default function Comida() {
   ];
   const isToday = d === today();
 
+  const tabs = (
+    <div className="tabs" role="tablist" aria-label="Comida">
+      {[
+        ['diario', 'Mi diario'],
+        ['guia', 'Guía de comidas']
+      ].map(([id, l]) => (
+        <button key={id} role="tab" type="button" aria-selected={view === id} className={view === id ? 'on' : ''} onClick={() => changeView(id)}>
+          {l}
+        </button>
+      ))}
+    </div>
+  );
+
+  if (view === 'guia')
+    return (
+      <div className="page">
+        {tabs}
+        <MealGuide d={d} onAdded={() => {}} />
+      </div>
+    );
+
   return (
     <div className="page">
+      {tabs}
       {/* Resumen del día */}
       <section className="card food-summary">
         <div className="day-nav">

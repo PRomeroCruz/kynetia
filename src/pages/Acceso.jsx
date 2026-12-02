@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api } from '../lib/api.js';
+import Emblem from '../components/Emblem.jsx';
 import Logo from '../components/Logo.jsx';
 import Icon from '../components/Icon.jsx';
 import { useAccount } from '../store/AccountContext.jsx';
@@ -73,11 +74,12 @@ export default function Acceso() {
   return (
     <div className="auth">
       <aside className="auth-side">
-        <a className="brand" href="#inicio">
+        <a className="brand" href="#hoy">
           <Logo size={52} />
           <span className="wordmark">Kynetia</span>
         </a>
         <h1 className="auth-title">Entrena. Registra. Evoluciona.</h1>
+        <Emblem kind="casco" size={150} className="auth-emblem" />
         <ul className="perks">
           {PERKS.map(([icon, text]) => (
             <li key={text}>

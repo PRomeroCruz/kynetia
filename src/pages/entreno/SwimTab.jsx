@@ -3,6 +3,7 @@ import { useStore } from '../../store/StoreContext.jsx';
 import { dayPlan } from '../../lib/plan.js';
 import { addDays, dowOf, formatShort, today, weekOf, weekStart } from '../../lib/dates.js';
 import { nf, toNum } from '../../lib/training.js';
+import HistoryList from '../../components/HistoryList.jsx';
 
 const STYLES = ['Crol', 'Braza', 'Espalda', 'Mixto', 'Técnica / pies'];
 const EMPTY = { d: today(), t: 'Crol', m: '', min: '', nota: '' };
@@ -19,7 +20,6 @@ const pace100 = (m, min) => {
 export default function SwimTab() {
   const { state, addItem, removeItem, notify } = useStore();
   const [form, setForm] = useState(EMPTY);
-  const [confirm, setConfirm] = useState(null);
   const d = today();
   const todayPlan = dayPlan(weekOf(d), dowOf(d));
   const swims = [...(state.swims || [])].sort((a, b) => (a.d < b.d ? 1 : -1));
@@ -81,28 +81,17 @@ export default function SwimTab() {
             {nf(weekM)} m esta semana · {nf(total / 1000)} km en total
           </span>
         </div>
-        {!swims.length && <p className="mute">Aún no has apuntado natación.</p>}
-        <ul className="history">
-          {swims.slice(0, 30).map((s) => (
-            <li key={s.id} className="row between">
-              <span>
-                <b>
-                  {formatShort(s.d)} · {s.t}
-                </b>
-                <small className="mute block">
-                  {[s.m && `${nf(s.m)} m`, s.min && `${nf(s.min)} min`, pace100(s.m, s.min), s.nota].filter(Boolean).join(' · ')}
-                </small>
-              </span>
-              <button
-                type="button"
-                className={`btn small-btn ${confirm === s.id ? 'danger' : 'ghost'}`}
-                onClick={() => (confirm === s.id ? removeItem('swims', s.id) : setConfirm(s.id))}
-              >
-                {confirm === s.id ? '¿Borrar?' : 'Borrar'}
-              </button>
-            </li>
-          ))}
-        </ul>
+        <HistoryList
+          empty="Aún no has apuntado natación."
+          onRemove={(id) => removeItem('swims', id)}
+          items={swims.map((x) => ({
+            id: x.id,
+            d: x.d,
+            title: x.t,
+            stats: [x.m && `${nf(x.m)} m`, x.min && `${nf(x.min)} min`, pace100(x.m, x.min)],
+            note: x.nota
+          }))}
+        />
       </section>
     </div>
   );

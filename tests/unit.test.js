@@ -155,3 +155,54 @@ test('objetivos sugeridos según lo que pide cada usuario', async () => {
   assert.ok(s.hyrox.some((g) => g.type === 'tiempo' && g.km === 21.1));
   assert.equal(s.ahora.find((g) => g.type === 'ejercicio').why, 'Tu prioridad: brazos');
 });
+
+test('plan para cualquier deporte: solo correr, solo bici, gimnasio + bici', async () => {
+  const { generatePlan } = await import('../src/lib/generator.js');
+  const run = generatePlan({ gym: false, run: true, hyrox: false, swim: false });
+  assert.equal(run.template.filter((t) => t.gym).length, 0);
+  assert.equal(run.template.filter((t) => t.run).length, 3);
+  const bike = generatePlan({ gym: false, run: false, hyrox: false, swim: false, bike: true });
+  assert.deepEqual(bike.template.map((t) => t.bike || null).filter(Boolean).sort(), ['a', 'b', 'long']);
+  const mix = generatePlan({ days: 4, run: false, hyrox: false, swim: false, bike: true });
+  assert.equal(mix.template.filter((t) => t.gym).length, 4);
+  assert.equal(mix.template.filter((t) => t.bike).length, 3);
+  // Nunca dos sesiones de cardio el mismo día
+  assert.ok(mix.template.every((t) => !(t.run && t.bike)));
+});
+
+test('sesión en curso: marcar serie pone el descanso y «serie hecha» marca la siguiente', async () => {
+  const { toggleSetIn, completeNext, nextPending, draftCounts } = await import('../src/lib/workout.js');
+  const draft = { rn: 'Torso', start: 0, ex: [{ n: 'Press militar en máquina', reps: '8-10', sets: [{ kg: 27.5, r: null, ok: false }, { kg: 27.5, r: null, ok: false }] }] };
+  const a = toggleSetIn(draft, 0, 0, 1000);
+  assert.equal(a.ex[0].sets[0].ok, true);
+  assert.equal(a.ex[0].sets[0].r, 10); // pone las reps del rango si no las has escrito
+  assert.ok(a.rest.end > 1000 && a.rest.token);
+  assert.deepEqual(nextPending(a), { i: 0, j: 1 });
+  const b = completeNext(a, 2000);
+  assert.deepEqual(draftCounts(b), { done: 2, total: 2 });
+  assert.equal(nextPending(b), null);
+  assert.equal(draft.ex[0].sets[0].ok, false); // no cambia la sesión original
+});
+
+test('guía de comidas: reparte calorías y proteína del día', async () => {
+  const { mealPlan } = await import('../src/lib/mealplan.js');
+  const t = { k: 2600, p: 160, c: 300, f: 70 };
+  const plan = mealPlan(t, 'definir', '2026-12-02');
+  assert.equal(plan.length, 5);
+  const k = plan.reduce((a, m) => a + m.kcal, 0);
+  const p = plan.reduce((a, m) => a + m.p, 0);
+  assert.ok(Math.abs(k - t.k) / t.k < 0.12, `kcal ${k}`);
+  assert.ok(Math.abs(p - t.p) / t.p < 0.2, `prot ${p}`);
+  assert.ok(plan.every((m) => m.items.every((x) => x.g >= 5 && x.g % 5 === 0)));
+  // Cambia de plato de un día a otro
+  assert.notDeepEqual(mealPlan(t, 'definir', '2026-12-03').map((m) => m.name), plan.map((m) => m.name));
+});
+
+test('alimentos: hay pimientos y Nocilla, sin nombres repetidos', async () => {
+  const { FOODS } = await import('../src/data/foods.js');
+  const names = FOODS.map((f) => f.n.toLowerCase());
+  assert.ok(FOODS.length > 300);
+  assert.equal(new Set(names).size, names.length);
+  assert.ok(FOODS.some((f) => f.n === 'Nocilla') && FOODS.some((f) => /^Pimiento/.test(f.n)));
+  assert.ok(FOODS.every((f) => f.k >= 0 && f.p >= 0 && f.c >= 0 && f.f >= 0 && f.g > 0));
+});

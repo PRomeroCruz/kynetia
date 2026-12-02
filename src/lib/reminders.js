@@ -26,7 +26,7 @@ export function reminders(state, now = new Date()) {
   if (plan.run && plan.run !== 'Descanso' && plan.run !== '—' && hour >= 18 && !h.runDone && !state.runs.some((r) => r.d === d))
     out.push({ key: 'run', icon: 'ruta', title: 'Te falta la carrera', text: plan.run, href: '#entreno' });
 
-  if (!h.crea && hour >= 13) out.push({ key: 'crea', icon: 'escudo', title: 'Creatina', text: 'Aún no la has marcado: 3-5 g con cualquier comida.', href: '#hoy' });
+  if (state.settings?.creatina !== false && !h.crea && hour >= 13) out.push({ key: 'crea', icon: 'escudo', title: 'Creatina', text: 'Aún no la has marcado: 3-5 g con cualquier comida.', href: '#hoy' });
 
   // Agua: lo que deberías llevar a esta hora, repartido de 8 a 22 h
   const expected = Math.floor(Math.max(0, Math.min(1, (hour - 8) / 14)) * s.aguaObj);

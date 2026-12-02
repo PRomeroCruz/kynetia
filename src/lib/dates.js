@@ -44,11 +44,12 @@ export const DAY_NAMES = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
 export const mondayOf = (s) => addDays(s, -dowOf(s));
 
 export const EVENT_TYPES = {
-  hyrox: 'HYROX',
-  media: 'Media maratón',
+  ninguna: 'Ninguna: solo entrenar',
   '10k': 'Carrera de 10 km',
-  otra: 'Otra prueba',
-  ninguna: 'Sin prueba: ciclos de 20 semanas'
+  media: 'Media maratón',
+  ciclismo: 'Marcha ciclista',
+  hyrox: 'HYROX',
+  otra: 'Otra prueba'
 };
 
 export const DEFAULT_EVENT = { tipo: 'hyrox', nombre: 'HYROX Málaga', fecha: '2027-04-14' };

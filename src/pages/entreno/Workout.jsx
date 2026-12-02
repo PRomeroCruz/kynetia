@@ -1,21 +1,24 @@
 import ExerciseHistory from '../../components/ExerciseHistory.jsx';
 import { useEffect, useState } from 'react';
-import RestTimer from '../../components/RestTimer.jsx';
+import { primeAudio } from '../../components/RestTimer.jsx';
+import NumInput from '../../components/NumInput.jsx';
+import { useWorkout } from '../../store/WorkoutContext.jsx';
+import PushHint from './PushHint.jsx';
 import Elapsed from '../../components/Elapsed.jsx';
-import { makeExercise, routineOf } from '../../lib/workout.js';
+import { makeExercise, nextPending, routineOf, toggleSetIn } from '../../lib/workout.js';
 import ExerciseFigure from '../../components/ExerciseFigure.jsx';
 import { useGuide } from '../../components/Guide.jsx';
 import { useStore } from '../../store/StoreContext.jsx';
 import { routine } from '../../lib/plan.js';
 import { formatShort } from '../../lib/dates.js';
-import { allExerciseNames, bestExercise, e1rm, exInfo, lastExercise, nf, repRange, toNum } from '../../lib/training.js';
+import { allExerciseNames, bestExercise, e1rm, exInfo, lastExercise, nf, repRange } from '../../lib/training.js';
 
 const UNIT_LABEL = { kg: 'reps', reps: 'reps', s: 'seg', m: 'metros' };
 
-export default function Workout({ draft, setDraft }) {
+export default function Workout() {
+  const { draft, setDraft, counts } = useWorkout();
   const { state, addItem, notify } = useStore();
   const { open } = useGuide();
-  const [rest, setRest] = useState(null);
   const [newEx, setNewEx] = useState('');
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   const [history, setHistory] = useState(null);
@@ -38,8 +41,8 @@ export default function Workout({ draft, setDraft }) {
     };
   }, []);
 
-  const total = draft.ex.reduce((a, x) => a + x.sets.length, 0);
-  const done = draft.ex.reduce((a, x) => a + x.sets.filter((s) => s.ok).length, 0);
+  const { total, done } = counts;
+  const pending = nextPending(draft);
   const title = routineOf(draft.rut, state.customRoutines).n;
 
   /* Actualiza la sesión de forma inmutable */
@@ -51,17 +54,8 @@ export default function Workout({ draft, setDraft }) {
     });
 
   function toggleSet(i, j) {
-    const ex = draft.ex[i];
-    const set = ex.sets[j];
-    edit((d) => {
-      const s = d.ex[i].sets[j];
-      s.ok = !s.ok;
-      if (s.ok && !s.r) {
-        const range = repRange(ex.reps);
-        if (range) s.r = range[1];
-      }
-    });
-    if (!set.ok) setRest({ end: Date.now() + exInfo(ex.n).rest * 1000, total: exInfo(ex.n).rest, name: ex.n });
+    primeAudio(); // deja listo el pitido del final del descanso
+    setDraft((d) => toggleSetIn(d, i, j));
   }
 
   function finish() {
@@ -90,7 +84,6 @@ export default function Workout({ draft, setDraft }) {
       dur: Math.round((Date.now() - draft.start) / 1000)
     });
     setDraft(null);
-    setRest(null);
     notify(records.length ? `Sesión guardada. Récord en ${records.slice(0, 2).join(' y ')}` : 'Sesión guardada');
   }
 
@@ -108,27 +101,28 @@ export default function Workout({ draft, setDraft }) {
 
   return (
     <>
-      <section className="card workout-head">
-        <div className="row between">
-          <div>
-            <p className="eyebrow">{draft.rut === 'L' ? 'Sesión libre' : routine(draft.rut) ? `Rutina ${draft.rut}` : 'Rutina propia'}</p>
-            <h2>{title}</h2>
-          </div>
-          <div className="workout-stat">
-            <Elapsed start={draft.start} />
-            <small>
-              {done}/{total} series
-            </small>
-          </div>
+      <div className="workout-bar" role="status">
+        <div className="grow">
+          <b>{title}</b>
+          <small>{pending ? `Ahora: ${draft.ex[pending.i].n} · serie ${pending.j + 1}` : '¡Todas las series hechas!'}</small>
         </div>
+        <div className="workout-stat">
+          <Elapsed start={draft.start} />
+          <small>
+            {done}/{total} series
+          </small>
+        </div>
+        <i className="workout-bar-fill" style={{ width: `${total ? (done / total) * 100 : 0}%` }} />
+      </div>
+
+      <section className="card workout-meta">
+        <p className="eyebrow">{draft.rut === 'L' ? 'Sesión libre' : routine(draft.rut) ? `Rutina ${draft.rut}` : 'Rutina propia'}</p>
         {draft.lighter && <p className="advice tone-up small">Hoy vas cansado: una serie menos en cada ejercicio. Mejor entrenar algo más suave que saltarte el día.</p>}
-        <div className="progress">
-          <i style={{ width: `${total ? (done / total) * 100 : 0}%` }} />
-        </div>
         <label className="date-field">
           Fecha
           <input type="date" value={draft.d} onChange={(e) => edit((d) => (d.d = e.target.value))} />
         </label>
+        <PushHint />
       </section>
 
       {draft.ex.map((x, i) => {
@@ -136,7 +130,7 @@ export default function Workout({ draft, setDraft }) {
         const last = lastExercise(state.workouts, x.n, draft.d);
         const range = repRange(x.reps);
         return (
-          <section key={`${x.n}-${i}`} className="card exercise">
+          <section key={`${x.n}-${i}`} className={`card exercise ${pending?.i === i ? 'current' : ''} ${x.sets.every((q) => q.ok) ? 'done' : ''}`}>
             <div className="ex-head">
               <button type="button" className="ex-thumb" onClick={() => open(x.n)} aria-label={`Ver técnica de ${x.n}`}>
                 <ExerciseFigure name={x.n} />
@@ -144,24 +138,24 @@ export default function Workout({ draft, setDraft }) {
               <div className="grow">
                 <h3>{x.n}</h3>
                 <small className="mute">
-                  {x.target && `Objetivo ${x.target} · `}descanso {Math.floor(info.rest / 60)}:{String(info.rest % 60).padStart(2, '0')}
+                  {x.target && `${x.target} · `}descanso {Math.floor(info.rest / 60)}:{String(info.rest % 60).padStart(2, '0')}
                 </small>
-                {x.sg?.text && <p className={`suggest ${x.sg.up ? 'up' : ''}`}>{x.sg.text}</p>}
-                {last && (
-                  <small className="mute block">
-                    Última vez ({formatShort(last.d)}): {last.sets.map((s) => (info.unit === 'kg' ? `${nf(s.kg)}×${s.r}` : s.r)).join(' · ')}
-                  </small>
-                )}
-              </div>
-              <div className="ex-actions">
-                <button type="button" className={`btn small-btn ${history === i ? 'on-soft' : 'ghost'}`} aria-expanded={history === i} onClick={() => setHistory(history === i ? null : i)}>
-                  Progreso
-                </button>
-                <button type="button" className="btn small-btn ghost" onClick={() => open(x.n)}>
-                  Técnica
-                </button>
               </div>
             </div>
+            <div className="ex-chips">
+              <button type="button" className="chip-btn" onClick={() => open(x.n)}>
+                Cómo se hace
+              </button>
+              <button type="button" className={`chip-btn ${history === i ? 'on' : ''}`} aria-expanded={history === i} onClick={() => setHistory(history === i ? null : i)}>
+                Mi progreso
+              </button>
+            </div>
+            {x.sg?.text && <p className={`suggest ${x.sg.up ? 'up' : ''}`}>{x.sg.text}</p>}
+            {last && (
+              <small className="mute block last-time">
+                Última vez ({formatShort(last.d)}): {last.sets.map((q) => (info.unit === 'kg' ? `${nf(q.kg)}×${q.r}` : q.r)).join(' · ')}
+              </small>
+            )}
             {history === i && <ExerciseHistory workouts={state.workouts} name={x.n} />}
 
             <div className="sets">
@@ -172,22 +166,21 @@ export default function Workout({ draft, setDraft }) {
                 <span />
               </div>
               {x.sets.map((s, j) => (
-                <div key={j} className={`set ${s.ok ? 'ok' : ''}`}>
+                <div key={j} className={`set ${s.ok ? 'ok' : ''} ${pending?.i === i && pending?.j === j ? 'next' : ''}`}>
                   <span className="set-n">{j + 1}</span>
-                  <input
-                    inputMode="decimal"
+                  <NumInput
                     aria-label={`Peso serie ${j + 1}`}
                     placeholder={info.unit === 'kg' ? 'kg' : '—'}
                     disabled={info.unit !== 'kg'}
-                    value={s.kg ?? ''}
-                    onChange={(e) => edit((d) => (d.ex[i].sets[j].kg = toNum(e.target.value)))}
+                    value={s.kg}
+                    onChange={(n) => edit((d) => (d.ex[i].sets[j].kg = n))}
                   />
-                  <input
-                    inputMode="numeric"
+                  <NumInput
+                    decimals={false}
                     aria-label={`Repeticiones serie ${j + 1}`}
                     placeholder={range ? String(range[1]) : ''}
-                    value={s.r ?? ''}
-                    onChange={(e) => edit((d) => (d.ex[i].sets[j].r = toNum(e.target.value)))}
+                    value={s.r}
+                    onChange={(n) => edit((d) => (d.ex[i].sets[j].r = n))}
                   />
                   <button
                     type="button"
@@ -253,14 +246,13 @@ export default function Workout({ draft, setDraft }) {
           <button
             type="button"
             className={`btn ${confirmDiscard ? 'danger' : 'ghost'}`}
-            onClick={() => (confirmDiscard ? (setDraft(null), setRest(null)) : setConfirmDiscard(true))}
+            onClick={() => (confirmDiscard ? setDraft(null) : setConfirmDiscard(true))}
           >
             {confirmDiscard ? '¿Seguro?' : 'Descartar'}
           </button>
         </div>
       </section>
 
-      <RestTimer rest={rest} setRest={setRest} />
     </>
   );
 }

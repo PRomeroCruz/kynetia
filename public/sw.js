@@ -5,7 +5,7 @@
      y se actualizan por detrás.
    Sube VERSION cuando cambies este archivo.
    ========================================================= */
-const VERSION = 'kynetia-v3';
+const VERSION = 'kynetia-v4';
 const CORE = ['/', '/index.html', '/manifest.webmanifest', '/kynetia.svg', '/kynetia-192.png', '/kynetia-512.png'];
 
 self.addEventListener('install', (event) => {
@@ -69,20 +69,41 @@ self.addEventListener('push', (event) => {
     msg = { body: event.data?.text() };
   }
   event.waitUntil(
-    self.registration.showNotification(msg.title || 'Kynetia', {
-      body: msg.body || '',
-      icon: '/kynetia-192.png',
-      badge: '/kynetia-192.png',
-      tag: msg.tag || 'kynetia',
-      data: { url: msg.url || '/#hoy' }
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(async (list) => {
+      // Fin de descanso con Kynetia abierta y a la vista: la app ya pita, el aviso se quita solo
+      const visible = msg.tag === 'kynetia-rest' && list.some((c) => c.visibilityState === 'visible');
+      await self.registration.showNotification(msg.title || 'Kynetia', {
+        body: msg.body || '',
+        icon: '/kynetia-192.png',
+        badge: '/kynetia-192.png',
+        tag: msg.tag || 'kynetia',
+        renotify: !visible,
+        silent: visible,
+        vibrate: visible ? undefined : [300, 120, 300, 120, 300],
+        data: { url: msg.url || '/#hoy' }
+      });
+      if (visible) {
+        await new Promise((r) => setTimeout(r, 3000));
+        (await self.registration.getNotifications({ tag: msg.tag })).forEach((n) => n.close());
+      }
     })
   );
 });
 
 // Al tocar un aviso, abre Kynetia en la sección correspondiente
 self.addEventListener('notificationclick', (event) => {
-  event.notification.close();
   const url = event.notification.data?.url || '/#hoy';
+  // «Serie hecha» desde la notificación de entreno (Android): la app marca la serie
+  if (event.action === 'set-done') {
+    event.waitUntil(
+      self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
+        if (list.length) list.forEach((c) => c.postMessage({ type: 'kynetia-set-done' }));
+        else return self.clients.openWindow('/#entreno');
+      })
+    );
+    return;
+  }
+  event.notification.close();
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
       const open = list.find((c) => 'focus' in c);

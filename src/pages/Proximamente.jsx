@@ -10,7 +10,7 @@ export default function Proximamente({ section }) {
       <p className="soon-phase">Fase {section.phase}</p>
       <h1>{section.label}</h1>
       <p className="soon-desc">{section.desc}</p>
-      <a className="btn-grad" href="#inicio">
+      <a className="btn-grad" href="#hoy">
         Volver al inicio
       </a>
     </section>

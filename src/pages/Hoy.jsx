@@ -24,6 +24,9 @@ import { reminders } from '../lib/reminders.js';
 import Confetti from '../components/Confetti.jsx';
 import { phraseOfDay } from '../data/phrases.js';
 import { goalProgress } from '../lib/progress.js';
+import Emblem from '../components/Emblem.jsx';
+import { lessonOfDay } from '../data/lessons.js';
+import { useWorkout } from '../store/WorkoutContext.jsx';
 import { currentMeal, templateMacros, templatesOf } from '../lib/nutrition.js';
 
 const fmt = (n) => Number(n).toLocaleString('es-ES');
@@ -65,7 +68,12 @@ export default function Hoy() {
     <div className="page">
       {party > 0 && <Confetti key={party} />}
 
-      <blockquote className="daily-quote">{phraseOfDay()}</blockquote>
+      <blockquote className="daily-quote">
+        <span>{phraseOfDay()}</span>
+        <Emblem kind="casco" size={54} className="quote-emblem" />
+      </blockquote>
+
+      <NextStep items={items} />
 
       {/* Avisos según la hora */}
       {pending.length > 0 && (
@@ -88,7 +96,7 @@ export default function Hoy() {
       <section className="card hero">
         <div className="row between">
           <span className="pill">
-            {w >= 1 && w <= 20 ? `Semana ${w} de 20 · ${phase?.n}` : w < 1 ? 'Empieza el 30 de noviembre' : 'Plan completado'}
+            {w >= 1 && w <= 20 ? `Semana ${w} de 20 · ${phase?.n}` : w < 1 ? `Empieza el ${formatLong(START)}` : 'Plan completado'}
           </span>
           {DELOAD.includes(w) && <span className="pill alt">Semana de descarga</span>}
         </div>
@@ -186,6 +194,8 @@ export default function Hoy() {
             </div>
           </section>
 
+          <Lesson />
+
           {/* Semana */}
           <section className="card">
             <div className="row between">
@@ -199,7 +209,7 @@ export default function Hoy() {
                 const dd = addDays(weekStart(wk), i);
                 const p = dayPlan(wk, i);
                 const s = dd <= d && hasData(state, dd) ? dayScore(state, dd) : null;
-                const label = [p.gym, p.run && p.run !== 'Descanso' ? 'Correr' : null, p.swim ? 'Nadar' : null].filter(Boolean).join(' + ') || 'Descanso';
+                const label = [p.gym, p.run && p.run !== 'Descanso' ? 'Correr' : null, p.bike ? 'Bici' : null, p.swim ? 'Nadar' : null].filter(Boolean).join(' + ') || 'Descanso';
                 return (
                   <div key={name} className={`day ${dd === d ? 'today' : ''}`}>
                     <b>{name}</b>
@@ -263,29 +273,119 @@ function GoalsMini({ state }) {
   );
 }
 
+/* «Lo siguiente»: una sola cosa que hacer ahora, con su botón */
+const SPORT_TAB = { gym: 'gym', run: 'run', bike: 'bike', swim: 'swim' };
+function NextStep({ items }) {
+  const { draft, counts } = useWorkout();
+  if (draft)
+    return (
+      <a className="next-step live" href="#entreno" onClick={() => sessionStorage.setItem('kynetia-tab', 'gym')}>
+        <span className="next-ico">
+          <Icon name="pesa" size={20} />
+        </span>
+        <span className="grow">
+          <small>Estás entrenando</small>
+          <b>
+            {draft.rn} · {counts.done}/{counts.total} series
+          </b>
+        </span>
+        <span className="btn small-btn primary">Seguir</span>
+      </a>
+    );
+  const sport = items.find((i) => SPORT_TAB[i.key] && !i.done);
+  const hour = new Date().getHours();
+  const food = items.find((i) => (i.key === 'prot' || i.key === 'kcal') && !i.done);
+  const water = items.find((i) => i.key === 'agua' && !i.done);
+  const weigh = items.find((i) => i.key === 'peso' && !i.done);
+  const pick = weigh && hour < 11
+    ? { icon: 'balanza', small: 'Lo primero del día', b: 'Pésate en ayunas', href: '#progreso', cta: 'Apuntar' }
+    : sport
+      ? { icon: sport.key === 'gym' ? 'pesa' : sport.key === 'bike' ? 'bici' : sport.key === 'swim' ? 'gota' : 'ruta', small: 'Lo siguiente', b: `${sport.label}${sport.key === 'gym' ? '' : `: ${sport.detail}`}`, href: '#entreno', tab: SPORT_TAB[sport.key], cta: sport.key === 'gym' ? 'Empezar' : 'Apuntar' }
+      : food
+        ? { icon: 'comida', small: 'Lo siguiente', b: `Comida: ${food.detail}`, href: '#comida', cta: 'Ver guía' }
+        : water
+          ? { icon: 'gota', small: 'Lo siguiente', b: `Agua: ${water.detail}`, href: null, cta: null }
+          : null;
+  if (!pick)
+    return (
+      <div className="next-step done">
+        <span className="next-ico">
+          <Emblem kind="laurel" size={26} />
+        </span>
+        <span className="grow">
+          <small>Lo siguiente</small>
+          <b>Hoy lo tienes todo hecho. Descansa como un campeón.</b>
+        </span>
+      </div>
+    );
+  const Tag = pick.href ? 'a' : 'div';
+  return (
+    <Tag
+      className="next-step"
+      href={pick.href || undefined}
+      onClick={() => {
+        if (pick.tab) sessionStorage.setItem('kynetia-tab', pick.tab);
+        if (pick.href === '#comida') sessionStorage.setItem('kynetia-food-view', 'guia');
+      }}
+    >
+      <span className="next-ico">
+        <Icon name={pick.icon} size={20} />
+      </span>
+      <span className="grow">
+        <small>{pick.small}</small>
+        <b>{pick.b}</b>
+      </span>
+      {pick.cta && <span className="btn small-btn primary">{pick.cta}</span>}
+    </Tag>
+  );
+}
+
+/* Lección del día de los antiguos (griegos y romanos) */
+function Lesson() {
+  const [n, setN] = useState(0);
+  const l = lessonOfDay(n);
+  return (
+    <section className="card lesson">
+      <Emblem kind={l.e} size={76} className="lesson-emblem" />
+      <div className="grow">
+        <p className="eyebrow">Lección de los antiguos</p>
+        <blockquote>“{l.q}”</blockquote>
+        <small className="mute">— {l.a}</small>
+        <p className="lesson-apply">{l.l}</p>
+      </div>
+      <button type="button" className="btn small-btn ghost lesson-next" onClick={() => setN(n + 1)}>
+        Otra
+      </button>
+    </section>
+  );
+}
+
 /* Acción de cada tarea de la misión */
 function MissionAction({ item, d, h, setHabit, setWeight, notify, onShake, shakeName }) {
   const [value, setValue] = useState('');
 
   switch (item.key) {
     case 'swim':
-      if (item.done && !h.swimDone) return <span className="pill ok">Registrado</span>;
-      if (h.swimDone)
+    case 'bike': {
+      const flag = `${item.key}Done`;
+      if (item.done && !h[flag]) return <span className="pill ok">Registrado</span>;
+      if (h[flag])
         return (
-          <button type="button" className="btn small-btn ok" onClick={() => setHabit(d, { swimDone: null })} title="Quitar la marca">
+          <button type="button" className="btn small-btn ok" onClick={() => setHabit(d, { [flag]: null })} title="Quitar la marca">
             Hecho
           </button>
         );
       return (
         <div className="action-pair">
-          <a className="btn small-btn primary" href="#entreno" onClick={() => sessionStorage.setItem('kynetia-tab', 'swim')}>
+          <a className="btn small-btn primary" href="#entreno" onClick={() => sessionStorage.setItem('kynetia-tab', item.key)}>
             Apuntar
           </a>
-          <button type="button" className="btn small-btn" aria-label="Marcar natación como hecha" onClick={() => setHabit(d, { swimDone: true })}>
+          <button type="button" className="btn small-btn" aria-label={`Marcar ${item.label.toLowerCase()} como hecha`} onClick={() => setHabit(d, { [flag]: true })}>
             ✓
           </button>
         </div>
       );
+    }
     case 'gym':
     case 'run': {
       const flag = item.key === 'gym' ? 'gymDone' : 'runDone';

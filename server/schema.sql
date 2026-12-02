@@ -105,3 +105,12 @@ CREATE TABLE IF NOT EXISTS password_resets (
   expires_at  timestamptz NOT NULL,
   used        boolean NOT NULL DEFAULT false
 );
+
+-- Entreno en curso: para verlo desde otro dispositivo y avisar al acabar el descanso
+CREATE TABLE IF NOT EXISTS live_sessions (
+  user_id     uuid PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  data        jsonb,
+  rest_token  text,
+  rest_end    timestamptz,
+  updated_at  timestamptz NOT NULL DEFAULT now()
+);

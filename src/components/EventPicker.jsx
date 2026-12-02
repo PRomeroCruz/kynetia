@@ -24,7 +24,7 @@ export default function EventPicker({ value, onChange }) {
         <div className="form form-grid">
           <label>
             Nombre de la prueba
-            <input value={v.nombre || ''} maxLength={40} placeholder="Ej.: HYROX Málaga" onChange={(e) => set({ nombre: e.target.value })} />
+            <input value={v.nombre || ''} maxLength={40} placeholder="Ej.: Media de Sevilla" onChange={(e) => set({ nombre: e.target.value })} />
           </label>
           <label>
             Fecha
@@ -32,7 +32,7 @@ export default function EventPicker({ value, onChange }) {
           </label>
         </div>
       )}
-      {v.tipo === 'ninguna' && <p className="mute small">Entrenarás en ciclos de 20 semanas que empiezan esta semana, con test de 5 km al final de cada uno.</p>}
+      {v.tipo === 'ninguna' && <p className="mute small">Entrenarás en ciclos de 20 semanas que empiezan esta semana: subes poco a poco, con semanas de descarga, y al acabar empiezas otro.</p>}
       {soon && <p className="note">Falta poco para la prueba: empezarás el plan a mitad, en la semana que corresponda.</p>}
     </div>
   );

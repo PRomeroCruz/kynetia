@@ -18,7 +18,12 @@ const readMeta = () => {
     return {};
   }
 };
-const writeMeta = (m) => localStorage.setItem(META_KEY, JSON.stringify(m));
+/* Usuario de los datos que tiene esta pestaña en memoria */
+let knownUserId = readMeta().userId || null;
+const writeMeta = (m) => {
+  knownUserId = m.userId || null;
+  localStorage.setItem(META_KEY, JSON.stringify(m));
+};
 
 /* ¿Hay algo apuntado en este dispositivo? */
 const hasLocalData = (s) =>
@@ -49,7 +54,8 @@ export function AccountProvider({ children }) {
   /* Sube los datos actuales */
   const push = useCallback(async ({ force = false } = {}) => {
     const meta = readMeta();
-    if (!meta.userId || busy.current) return;
+    // Nunca se suben datos si la cuenta guardada ya no es la de esta pestaña
+    if (!meta.userId || meta.userId !== knownUserId || busy.current) return;
     busy.current = true;
     setSync((s) => ({ ...s, status: 'saving' }));
     try {
@@ -139,6 +145,26 @@ export function AccountProvider({ children }) {
         } else setServer(e.offline ? 'offline' : 'none');
       });
     // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Otra pestaña ha entrado con otra cuenta o ha cerrado sesión: esta se recarga
+  // para no quedarse con los datos de la cuenta anterior ni subirlos a la nueva
+  useEffect(() => {
+    const onStorage = (e) => {
+      if (e.storageArea !== localStorage || (e.key !== META_KEY && e.key !== null)) return;
+      let next = null;
+      try {
+        next = JSON.parse(e.newValue || '{}').userId || null;
+      } catch {
+        /* valor raro: se trata como sin cuenta */
+      }
+      if (next !== knownUserId) {
+        clearTimeout(timer.current);
+        window.location.reload();
+      }
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
   }, []);
 
   // Cada cambio local se sube 1,5 s después

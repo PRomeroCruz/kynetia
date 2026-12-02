@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import HistoryList from '../../components/HistoryList.jsx';
 import { useStore } from '../../store/StoreContext.jsx';
 import { STATIONS } from '../../data/hyrox.js';
 import { formatShort, today } from '../../lib/dates.js';
@@ -10,7 +11,6 @@ export default function HyroxTab() {
   const { state, addItem, removeItem, notify } = useStore();
   const [test, setTest] = useState({ st: STATIONS[0][0], t: '', d: today() });
   const [sim, setSim] = useState({ t: '', d: today() });
-  const [confirm, setConfirm] = useState(null);
   const best = hyroxBest(state.hyroxTests);
   const estimate = hyroxEstimate(state.hyroxTests);
 
@@ -118,26 +118,14 @@ export default function HyroxTab() {
 
       <section className="card">
         <h2>Registros</h2>
-        {!log.length && <p className="mute">Aún no hay tiempos. A partir de la fase específica (semana 13) es buen momento para hacer tests.</p>}
-        <ul className="history">
-          {log.map((x) => (
-            <li key={x.id} className="row between">
-              <span>
-                {formatShort(x.d)} · {x.label}
-              </span>
-              <span className="row">
-                <b className="num">{mmss(x.sec)}</b>
-                <button
-                  type="button"
-                  className={`btn small-btn ${confirm === x.id ? 'danger' : 'ghost'}`}
-                  onClick={() => (confirm === x.id ? removeItem(x.list, x.id) : setConfirm(x.id))}
-                >
-                  {confirm === x.id ? '¿Borrar?' : 'Borrar'}
-                </button>
-              </span>
-            </li>
-          ))}
-        </ul>
+        <HistoryList
+          empty="Aún no hay tiempos. A partir de la fase específica (semana 13) es buen momento para hacer tests."
+          onRemove={(id) => {
+            const x = log.find((q) => q.id === id);
+            if (x) removeItem(x.list, id);
+          }}
+          items={log.map((x) => ({ id: x.id, d: x.d, title: x.label, highlight: mmss(x.sec), note: x.nota }))}
+        />
       </section>
     </>
   );

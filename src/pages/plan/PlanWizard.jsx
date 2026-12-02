@@ -3,13 +3,16 @@ import { useStore } from '../../store/StoreContext.jsx';
 import { DEFAULT_CONFIG, PRIORITIES, SPLITS, generatePlan } from '../../lib/generator.js';
 import { DAY_NAMES } from '../../lib/dates.js';
 
-const SPORTS = [
-  ['run', 'Correr', 'Dos carreras entre semana y una larga o rondas el sábado'],
-  ['hyrox', 'Hyrox', 'Rutina de estaciones y rondas de carrera + estación'],
-  ['swim', 'Natación', 'Una sesión suave a la semana para recuperar']
+export const SPORT_CHOICES = [
+  ['gym', 'Gimnasio', 'Rutinas de fuerza con series, pesos y técnica'],
+  ['run', 'Correr', 'Dos carreras entre semana y una tirada larga'],
+  ['bike', 'Ciclismo', 'Rodaje, intervalos y una salida larga'],
+  ['swim', 'Natación', 'Una sesión a la semana'],
+  ['hyrox', 'HYROX', 'Estaciones y rondas de carrera + estación']
 ];
 
-const runLabel = { a: 'Carrera', b: 'Carrera', sat: 'Larga / rondas' };
+const runLabel = (t, cfg) => (t === 'sat' ? (cfg.hyrox ? 'Larga / rondas' : 'Tirada larga') : 'Carrera');
+const bikeLabel = { a: 'Bici suave', b: 'Bici series', long: 'Bici larga' };
 
 /* Preguntas para crear el plan a tu medida */
 export default function PlanWizard({ onClose }) {
@@ -20,15 +23,37 @@ export default function PlanWizard({ onClose }) {
   const toggle = (list, v) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
 
   function save() {
-    setState((s) => ({ ...s, plan: preview, daySwaps: {} }));
+    const deportes = SPORT_CHOICES.map(([id]) => id).filter((id) => (id === 'gym' ? cfg.gym !== false : cfg[id]));
+    setState((s) => ({ ...s, plan: preview, daySwaps: {}, settings: { ...s.settings, deportes } }));
     notify('Plan nuevo guardado');
     onClose();
   }
 
-  const steps = [
+  const gym = cfg.gym !== false;
+  const sportsStep = (
+    <>
+      <h2 id="wiz-title">¿Qué entrenas?</h2>
+      <p className="mute">Elige todo lo que hagas. El plan reparte las sesiones en la semana.</p>
+      <div className="segmented split-pick">
+        {SPORT_CHOICES.map(([id, l, hint]) => {
+          const on = id === 'gym' ? gym : !!cfg[id];
+          return (
+            <button key={id} type="button" aria-pressed={on} className={on ? 'on' : ''} onClick={() => setCfg({ ...cfg, [id]: id === 'gym' ? !gym : !cfg[id] })}>
+              <b>
+                {on ? '✓ ' : ''}
+                {l}
+              </b>
+              <small>{hint}</small>
+            </button>
+          );
+        })}
+      </div>
+    </>
+  );
+  const gymSteps = [
     <>
       <h2 id="wiz-title">¿Cuántos días quieres ir al gimnasio?</h2>
-      <p className="mute">El domingo siempre es de descanso. Con correr además, 5-6 días es mucho: si te cuesta recuperar, baja uno.</p>
+      <p className="mute">Si además corres o haces bici, 5-6 días es mucho: si te cuesta recuperar, baja uno.</p>
       <div className="seg-row">
         {[3, 4, 5, 6].map((n) => (
           <button key={n} type="button" className={cfg.days === n ? 'on' : ''} onClick={() => setCfg({ ...cfg, days: n })}>
@@ -59,37 +84,28 @@ export default function PlanWizard({ onClose }) {
           </button>
         ))}
       </div>
-    </>,
-    <>
-      <h2 id="wiz-title">¿Qué más quieres hacer?</h2>
-      <div className="segmented split-pick">
-        {SPORTS.map(([id, l, hint]) => (
-          <button key={id} type="button" aria-pressed={cfg[id]} className={cfg[id] ? 'on' : ''} onClick={() => setCfg({ ...cfg, [id]: !cfg[id] })}>
-            <b>
-              {cfg[id] ? '✓ ' : ''}
-              {l}
-            </b>
-            <small>{hint}</small>
-          </button>
-        ))}
-      </div>
-    </>,
+    </>
+  ];
+  const weekStep = (
     <>
       <h2 id="wiz-title">Tu semana</h2>
       <p className="mute">Así queda. Puedes cambiar días sueltos más tarde desde Entreno.</p>
       <div className="wiz-week">
         {preview.template.map((t, i) => (
-          <div key={DAY_NAMES[i]} className={t.gym || t.run || t.swim ? '' : 'day-off'}>
+          <div key={DAY_NAMES[i]} className={t.gym || t.run || t.swim || t.bike ? '' : 'day-off'}>
             <b>{DAY_NAMES[i]}</b>
             {t.gym && <span className="wiz-gym">{preview.routines[t.gym].n}</span>}
-            {t.run && <span className="wiz-run">{runLabel[t.run]}</span>}
+            {t.run && <span className="wiz-run">{runLabel(t.run, cfg)}</span>}
+            {t.bike && <span className="wiz-bike">{bikeLabel[t.bike]}</span>}
             {t.swim && <span className="wiz-swim">Natación</span>}
-            {!t.gym && !t.run && !t.swim && <span className="mute">Descanso</span>}
+            {!t.gym && !t.run && !t.swim && !t.bike && <span className="mute">Descanso</span>}
           </div>
         ))}
       </div>
     </>
-  ];
+  );
+  const steps = [sportsStep, ...(gym ? gymSteps : []), weekStep];
+  const nothing = !gym && !cfg.run && !cfg.bike && !cfg.swim && !cfg.hyrox;
 
   return (
     <div className="palette-backdrop welcome-backdrop">
@@ -99,13 +115,13 @@ export default function PlanWizard({ onClose }) {
             <i key={i} className={i <= step ? 'on' : ''} />
           ))}
         </div>
-        {steps[step]}
+        {steps[Math.min(step, steps.length - 1)]}
         <div className="welcome-actions">
           <button type="button" className="btn ghost" onClick={() => (step ? setStep(step - 1) : onClose())}>
             {step ? 'Atrás' : 'Cancelar'}
           </button>
           {step < steps.length - 1 ? (
-            <button type="button" className="btn primary" onClick={() => setStep(step + 1)}>
+            <button type="button" className="btn primary" disabled={nothing} onClick={() => setStep(Math.min(step + 1, steps.length - 1))}>
               Siguiente
             </button>
           ) : (

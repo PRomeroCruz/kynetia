@@ -1,70 +1,130 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { mmss } from '../lib/training.js';
+import { useWorkout } from '../store/WorkoutContext.jsx';
+import { useStore } from '../store/StoreContext.jsx';
 
-/* Pitido corto con Web Audio (sin archivos de sonido) */
-function beep(ctx) {
-  if (!ctx) return;
-  [0, 0.18, 0.36].forEach((t, i) => {
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.frequency.value = i === 2 ? 1046 : 880;
-    gain.gain.setValueAtTime(0.0001, ctx.currentTime + t);
-    gain.gain.exponentialRampToValueAtTime(0.3, ctx.currentTime + t + 0.02);
-    gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + t + 0.15);
-    osc.connect(gain).connect(ctx.destination);
-    osc.start(ctx.currentTime + t);
-    osc.stop(ctx.currentTime + t + 0.16);
-  });
+/* =========================================================
+   Descanso entre series
+   El descanso se guarda con su hora de fin dentro de la sesión:
+   si cambias de app o el móvil recarga la página, al volver
+   sigue en su sitio (o te dice que ya ha terminado).
+   ========================================================= */
+
+let ctx = null;
+/* El navegador solo deja sonar audio tras un toque: se prepara al marcar la serie */
+export function primeAudio() {
+  try {
+    ctx ??= new (window.AudioContext || window.webkitAudioContext)();
+    if (ctx.state === 'suspended') ctx.resume();
+    // Un sonido mudo desbloquea el audio en iPhone
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    g.gain.value = 0.0001;
+    o.connect(g).connect(ctx.destination);
+    o.start();
+    o.stop(ctx.currentTime + 0.01);
+  } catch {
+    ctx = null;
+  }
 }
 
-/**
- * Barra de descanso entre series.
- * `rest` = { end, total, name } o null.
- */
-export default function RestTimer({ rest, setRest }) {
+/* Tres pitidos cortos con Web Audio (sin archivos de sonido) */
+function beep() {
+  if (!ctx) return;
+  try {
+    if (ctx.state === 'suspended') ctx.resume();
+    [0, 0.2, 0.4].forEach((t, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.frequency.value = i === 2 ? 1175 : 880;
+      gain.gain.setValueAtTime(0.0001, ctx.currentTime + t);
+      gain.gain.exponentialRampToValueAtTime(0.5, ctx.currentTime + t + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + t + 0.17);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(ctx.currentTime + t);
+      osc.stop(ctx.currentTime + t + 0.18);
+    });
+  } catch {
+    /* sin audio */
+  }
+}
+
+async function localAlarm(next) {
+  try {
+    if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
+    const reg = await navigator.serviceWorker?.getRegistration();
+    await reg?.showNotification('⏱ Descanso terminado', {
+      body: next ? `Siguiente: ${next}` : '¡A por la siguiente serie!',
+      tag: 'kynetia-rest',
+      icon: '/kynetia-192.png',
+      vibrate: [300, 120, 300],
+      renotify: true,
+      data: { url: '/#entreno' }
+    });
+  } catch {
+    /* sin avisos */
+  }
+}
+
+export default function RestTimer() {
+  const { draft, setDraft, next, serverAlarm } = useWorkout();
+  const { notify } = useStore();
+  const rest = draft?.rest || null;
   const [now, setNow] = useState(Date.now());
-  const audio = useRef(null);
 
-  // El navegador solo deja crear el audio tras un toque del usuario: se crea al empezar el descanso
+  // Se recalcula con la hora real (no con un contador), así nunca se queda pillado
   useEffect(() => {
-    if (!rest) return;
-    try {
-      audio.current ??= new (window.AudioContext || window.webkitAudioContext)();
-      audio.current.resume?.();
-    } catch {
-      audio.current = null;
-    }
+    if (!rest) return undefined;
+    const tick = () => setNow(Date.now());
+    tick();
+    const id = setInterval(tick, 250);
+    document.addEventListener('visibilitychange', tick);
+    window.addEventListener('focus', tick);
+    window.addEventListener('pageshow', tick);
+    return () => {
+      clearInterval(id);
+      document.removeEventListener('visibilitychange', tick);
+      window.removeEventListener('focus', tick);
+      window.removeEventListener('pageshow', tick);
+    };
   }, [rest]);
 
-  useEffect(() => {
-    if (!rest) return;
-    const id = setInterval(() => setNow(Date.now()), 250);
-    return () => clearInterval(id);
-  }, [rest]);
-
-  const left = rest ? (rest.end - now) / 1000 : 0;
+  const left = rest ? Math.max(0, (rest.end - now) / 1000) : 0;
 
   useEffect(() => {
-    if (rest && left <= 0) {
-      beep(audio.current);
-      navigator.vibrate?.([220, 120, 220]); // vibra en el móvil
-      setRest(null);
-    }
-  }, [rest, left, setRest]);
+    if (!rest || rest.end > now) return;
+    const late = now - rest.end > 4000; // ha terminado mientras estabas en otra app
+    if (document.visibilityState === 'visible') {
+      if (!late) beep();
+      navigator.vibrate?.([300, 120, 300]);
+      notify(late ? 'El descanso terminó mientras estabas fuera. ¡A por la siguiente serie!' : '¡Descanso terminado! A por la siguiente serie');
+    } else if (!serverAlarm) localAlarm(next);
+    setDraft((d) => (d && d.rest?.token === rest.token ? { ...d, rest: null } : d));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [rest, now]);
 
+  const change = (secs) =>
+    setDraft((d) => {
+      if (!d?.rest) return d;
+      const end = d.rest.end + secs * 1000;
+      // Token nuevo: el servidor cancela el aviso anterior y programa el nuevo
+      return { ...d, rest: { ...d.rest, end, total: Math.max(d.rest.total + (secs > 0 ? secs : 0), 1), token: `${d.rest.token.split('~')[0]}~${end.toString(36)}` } };
+    });
+
+  const on = rest && left > 0;
   return (
-    <div className={`rest ${rest && left > 0 ? 'on' : ''}`} role="timer" aria-live="off">
+    <div className={`rest ${on ? 'on' : ''}`} role="timer" aria-live="off">
       <div className="grow">
-        <small>{rest?.name || 'Descanso'}</small>
+        <small>{next ? `Siguiente: ${next}` : rest?.name || 'Descanso'}</small>
         <b>{mmss(left)}</b>
       </div>
-      <button type="button" onClick={() => setRest((r) => r && { ...r, end: r.end - 15000 })} aria-label="Quitar 15 segundos">
+      <button type="button" onClick={() => change(-15)} aria-label="Quitar 15 segundos">
         −15
       </button>
-      <button type="button" onClick={() => setRest((r) => r && { ...r, end: r.end + 15000, total: r.total + 15 })} aria-label="Añadir 15 segundos">
+      <button type="button" onClick={() => change(15)} aria-label="Añadir 15 segundos">
         +15
       </button>
-      <button type="button" onClick={() => setRest(null)}>
+      <button type="button" onClick={() => setDraft((d) => (d ? { ...d, rest: null } : d))}>
         Saltar
       </button>
       <i className="rest-bar" style={{ width: rest ? `${100 - (left / rest.total) * 100}%` : 0 }} />

@@ -46,6 +46,7 @@ export const INITIAL_STATE = {
   goals: [], // objetivos de progreso
   measures: [], // medidas corporales (cm)
   swims: [], // natación
+  rides: [], // ciclismo
   plan: null, // plan generado (null = el de por defecto)
   daySwaps: {} // días del plan intercambiados { fecha: otraFecha }
 };

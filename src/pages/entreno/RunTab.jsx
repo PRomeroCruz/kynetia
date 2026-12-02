@@ -1,17 +1,17 @@
 import { useState } from 'react';
 import { useStore } from '../../store/StoreContext.jsx';
 import { KM_PLAN } from '../../data/plan.js';
-import { dayPlan } from '../../lib/plan.js';
+import { dayPlan, sportsOf } from '../../lib/plan.js';
 import { DAY_NAMES, addDays, dowOf, formatShort, today, weekOf, weekStart } from '../../lib/dates.js';
 import { nf, pace, toNum } from '../../lib/training.js';
+import HistoryList from '../../components/HistoryList.jsx';
 
-const TYPES = ['Suave', 'Correr/andar', 'Series', 'Larga', 'Rondas Hyrox', 'Competición'];
+const TYPES = ['Suave', 'Correr/andar', 'Series', 'Tempo', 'Larga', 'Rondas Hyrox', 'Competición'];
 const EMPTY = { d: today(), t: 'Suave', km: '', min: '', rpe: '', nota: '' };
 
 export default function RunTab() {
   const { state, addItem, removeItem, notify } = useStore();
   const [form, setForm] = useState(EMPTY);
-  const [confirm, setConfirm] = useState(null);
   const d = today();
   const w = Math.min(20, Math.max(1, weekOf(d)));
   const todayPlan = dayPlan(weekOf(d), dowOf(d));
@@ -53,7 +53,7 @@ export default function RunTab() {
             <label>
               Tipo
               <select value={form.t} onChange={set('t')}>
-                {TYPES.map((t) => (
+                {TYPES.filter((t) => t !== 'Rondas Hyrox' || sportsOf(state).includes('hyrox')).map((t) => (
                   <option key={t}>{t}</option>
                 ))}
               </select>
@@ -102,31 +102,17 @@ export default function RunTab() {
 
       <section className="card">
         <h2>Historial</h2>
-        {!runs.length && <p className="mute">Aún no hay carreras.</p>}
-        <ul className="history">
-          {runs.map((r) => (
-            <li key={r.id} className="row between">
-              <div>
-                <b>
-                  {formatShort(r.d)} · {r.t}
-                </b>
-                <small className="mute block">
-                  {[r.km != null && `${nf(r.km)} km`, r.min != null && `${nf(r.min)} min`, pace(r.km, r.min), r.rpe != null && `esfuerzo ${r.rpe}`]
-                    .filter(Boolean)
-                    .join(' · ')}
-                  {r.nota && ` · ${r.nota}`}
-                </small>
-              </div>
-              <button
-                type="button"
-                className={`btn small-btn ${confirm === r.id ? 'danger' : 'ghost'}`}
-                onClick={() => (confirm === r.id ? removeItem('runs', r.id) : setConfirm(r.id))}
-              >
-                {confirm === r.id ? '¿Borrar?' : 'Borrar'}
-              </button>
-            </li>
-          ))}
-        </ul>
+        <HistoryList
+          empty="Aún no hay carreras."
+          onRemove={(id) => removeItem('runs', id)}
+          items={runs.map((r) => ({
+            id: r.id,
+            d: r.d,
+            title: r.t,
+            stats: [r.km != null && `${nf(r.km)} km`, r.min != null && `${nf(r.min)} min`, pace(r.km, r.min), r.rpe != null && `esfuerzo ${r.rpe}/10`],
+            note: r.nota
+          }))}
+        />
       </section>
     </>
   );

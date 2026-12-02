@@ -4,14 +4,16 @@ import { useStore } from '../../store/StoreContext.jsx';
 import { planRoutines } from '../../lib/plan.js';
 import { allExerciseNames } from '../../lib/training.js';
 import { newDraft } from '../../lib/workout.js';
+import { useWorkout } from '../../store/WorkoutContext.jsx';
 
 export default function MyRoutines() {
   const { state, addItem, updateItem, removeItem, notify } = useStore();
   const [editing, setEditing] = useState(null); // { id?, n, ex: [[nombre, series, reps]] }
   const [confirm, setConfirm] = useState(null);
+  const { setDraft } = useWorkout();
 
   function startWorkout(id) {
-    localStorage.setItem('kynetia-draft', JSON.stringify(newDraft(id, state.workouts, state.customRoutines)));
+    setDraft(newDraft(id, state.workouts, state.customRoutines));
     sessionStorage.setItem('kynetia-tab', 'gym');
     window.location.hash = '#entreno';
   }

@@ -1,8 +1,8 @@
 /* Secciones de la app, en el orden del menú. `phase` indica en qué fase se construye. */
 export const SECTIONS = [
-  { id: 'inicio', label: 'Inicio', icon: 'inicio', phase: 1, desc: 'La frase del día.' },
+  { id: 'inicio', merged: 'hoy', label: 'Inicio', icon: 'inicio', phase: 1, desc: 'Ahora todo empieza en Hoy.' },
   { id: 'hoy', sub: 'Tu misión del día, paso a paso.', label: 'Hoy', icon: 'hoy', phase: 3, desc: 'Tu misión del día: entreno, carrera, pasos, agua, sueño, creatina, comida y peso, con racha.' },
-  { id: 'entreno', sub: 'Gimnasio, carrera, Hyrox, natación y técnica de ejercicios.', label: 'Entreno', icon: 'entreno', phase: 4, desc: 'Registro de series con cronómetro, descanso automático, sugerencias para subir peso, carrera y tests Hyrox.' },
+  { id: 'entreno', sub: 'Registra tus sesiones y mira cómo se hace cada ejercicio.', label: 'Entreno', icon: 'entreno', phase: 4, desc: 'Registro de series con cronómetro, descanso automático, sugerencias para subir peso, carrera y tests Hyrox.' },
   { id: 'ejercicios', merged: 'entreno', sub: 'Técnica, rutinas y tus ejercicios propios.', label: 'Ejercicios', icon: 'ejercicios', phase: 5, desc: 'Biblioteca con figuras animadas y guías de técnica, y tus rutinas y ejercicios propios.' },
   { id: 'comida', sub: 'Lo que comes hoy y lo que te falta.', label: 'Comida', icon: 'comida', phase: 6, desc: 'Mis comidas, platos de casa, cenas con receta y buscador de alimentos.' },
   { id: 'progreso', sub: 'Cómo evolucionas: entrenos, cuerpo y metabolismo.', label: 'Progreso', icon: 'progreso', phase: 8, desc: 'Gráficas, objetivos, calendario de cumplimiento, resumen semanal y logros.' },

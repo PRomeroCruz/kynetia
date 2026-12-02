@@ -37,7 +37,7 @@ export default function CommandPalette({ open, onClose }) {
 
   const items = useMemo(() => {
     const base = [
-      ...SECTIONS.filter((s) => !s.hidden && (!s.admin || account.user?.role === 'admin')).map((s) => ({ group: 'Ir a', icon: s.icon, label: s.label, hint: s.sub || '', run: go(s.id) })),
+      ...SECTIONS.filter((s) => !s.hidden && !s.merged && (!s.admin || account.user?.role === 'admin')).map((s) => ({ group: 'Ir a', icon: s.icon, label: s.label, hint: s.sub || '', run: go(s.id) })),
       ...(account.user
         ? [{ group: 'Cuenta', icon: 'calendario', label: 'Sincronizar ahora', hint: account.user.email, run: () => account.syncNow() }]
         : []),

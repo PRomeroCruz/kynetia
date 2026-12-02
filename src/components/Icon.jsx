@@ -26,7 +26,11 @@ const PATHS = {
   estrella: <path d="M12 3l2.7 5.6 6.1.8-4.4 4.3 1 6.1L12 17l-5.4 2.8 1-6.1-4.4-4.3 6.1-.8z" />,
   plato: <><circle cx="12" cy="12" r="8" /><circle cx="12" cy="12" r="4" /></>,
   luna: <path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" />,
-  info: <><circle cx="12" cy="12" r="9" /><path d="M12 11v6M12 7.5v.5" /></>
+  info: <><circle cx="12" cy="12" r="9" /><path d="M12 11v6M12 7.5v.5" /></>,
+  papelera: <path d="M4 7h16M10 7V4h4v3M6 7l1 13h10l1-13M10 11v6M14 11v6" />,
+  bici: <><circle cx="6" cy="16" r="3.5" /><circle cx="18" cy="16" r="3.5" /><path d="M6 16l4-8h5l3 8M10 8l3 8M9 5h3" /></>,
+  casco: <path d="M5 13c0-5 3-9 7-9s7 4 7 9v5h-4v-4h-2v6H9v-4H5zM12 4v6" />,
+  laurel: <path d="M12 21c-5-3-8-8-7-14M12 21c5-3 8-8 7-14M7 9c-2 0-3-1-3-3M6 13c-2 0-3.5-1-4-3M17 9c2 0 3-1 3-3M18 13c2 0 3.5-1 4-3" />
 };
 
 export default function Icon({ name, size = 20 }) {

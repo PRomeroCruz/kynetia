@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import Workout from './Workout.jsx';
+import HistoryList from '../../components/HistoryList.jsx';
 import { useStore } from '../../store/StoreContext.jsx';
-import { useLocalState } from '../../hooks/useLocalState.js';
+import { useWorkout } from '../../store/WorkoutContext.jsx';
 import { dayPlan, planRoutines, routine } from '../../lib/plan.js';
 import { DAY_NAMES, addDays, dowOf, formatShort, today, weekOf, weekStart } from '../../lib/dates.js';
 import { DELOAD } from '../../data/plan.js';
@@ -11,7 +12,7 @@ import { habitOf } from '../../lib/mission.js';
 
 export default function GymTab() {
   const { state, removeItem } = useStore();
-  const [draft, setDraft] = useLocalState('kynetia-draft', null);
+  const { draft, setDraft } = useWorkout();
   const [confirmSwitch, setConfirmSwitch] = useState(null);
   const plan = dayPlan(weekOf(today()), dowOf(today()));
 
@@ -27,7 +28,7 @@ export default function GymTab() {
   return (
     <>
       {draft ? (
-        <Workout draft={draft} setDraft={setDraft} />
+        <Workout />
       ) : (
         <>
         <TodayCard state={state} plan={plan} onStart={start} />
@@ -70,50 +71,43 @@ export default function GymTab() {
 
 function History({ workouts, customRoutines, onDelete }) {
   const [open, setOpen] = useState(null);
-  const [confirm, setConfirm] = useState(null);
-  const list = [...workouts].sort((a, b) => (a.d < b.d ? 1 : a.d > b.d ? -1 : (b.ts || 0) - (a.ts || 0))).slice(0, 30);
+  const list = [...workouts].sort((a, b) => (a.d < b.d ? 1 : a.d > b.d ? -1 : (b.ts || 0) - (a.ts || 0)));
 
   return (
     <section className="card">
       <h2>Historial</h2>
-      {!list.length && <p className="mute">Aún no hay sesiones. Elige una rutina para empezar.</p>}
-      <ul className="history">
-        {list.map((w) => (
-          <li key={w.id}>
-            <div className="row between">
-              <button type="button" className="link" onClick={() => setOpen(open === w.id ? null : w.id)} aria-expanded={open === w.id}>
-                <b>
-                  {formatShort(w.d)} · {routine(w.rut) ? `${w.rut} ` : ''}{w.rn || routineOf(w.rut, customRoutines).n}
-                </b>
-                <small className="mute">
-                  {sessionSets(w)} {sessionSets(w) === 1 ? "serie" : "series"} · {Math.round(sessionVolume(w)).toLocaleString('es-ES')} kg
-                  {w.dur ? ` · ${Math.round(w.dur / 60)} min` : ''}
-                </small>
+      <HistoryList
+        empty="Aún no hay sesiones. Elige una rutina para empezar."
+        onRemove={onDelete}
+        items={list.map((w) => ({
+          id: w.id,
+          d: w.d,
+          title: `${routine(w.rut) ? `${w.rut} · ` : ''}${w.rn || routineOf(w.rut, customRoutines).n}`,
+          stats: [
+            `${sessionSets(w)} ${sessionSets(w) === 1 ? 'serie' : 'series'}`,
+            `${Math.round(sessionVolume(w)).toLocaleString('es-ES')} kg`,
+            w.dur && `${Math.round(w.dur / 60)} min`
+          ],
+          note: w.nota,
+          extra: (
+            <>
+              <button type="button" className="chip-btn hist-toggle" aria-expanded={open === w.id} onClick={() => setOpen(open === w.id ? null : w.id)}>
+                {open === w.id ? 'Ocultar series' : 'Ver series'}
               </button>
-              <button
-                type="button"
-                className={`btn small-btn ${confirm === w.id ? 'danger' : 'ghost'}`}
-                onClick={() => (confirm === w.id ? onDelete(w.id) : setConfirm(w.id))}
-              >
-                {confirm === w.id ? '¿Borrar?' : 'Borrar'}
-              </button>
-            </div>
-            {open === w.id && (
-              <div className="detail">
-                {w.ex.map((x) => (
-                  <div key={x.n}>
-                    <b>{x.n}</b>{' '}
-                    <span className="mute">
-                      {x.sets.map((s) => (exInfo(x.n).unit === 'kg' ? `${nf(s.kg)}×${s.r}` : s.r)).join(' · ')}
-                    </span>
-                  </div>
-                ))}
-                {w.nota && <p className="mute small">{w.nota}</p>}
-              </div>
-            )}
-          </li>
-        ))}
-      </ul>
+              {open === w.id && (
+                <div className="detail">
+                  {w.ex.map((x) => (
+                    <div key={x.n}>
+                      <b>{x.n}</b>{' '}
+                      <span className="mute">{x.sets.map((q) => (exInfo(x.n).unit === 'kg' ? `${nf(q.kg)}×${q.r}` : q.r)).join(' · ')}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </>
+          )
+        }))}
+      />
     </section>
   );
 }

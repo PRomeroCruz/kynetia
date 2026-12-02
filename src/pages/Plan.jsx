@@ -65,10 +65,10 @@ export default function Plan() {
         <div className="row between">
           <div>
             <p className="eyebrow">Tu plan</p>
-            <h2 className="no-margin">{cfg ? `${SPLITS[cfg.split].label} · ${cfg.days} días` : 'Torso / Pierna · 6 días (por defecto)'}</h2>
+            <h2 className="no-margin">{cfg ? (cfg.gym === false ? `Plan de ${[cfg.run && 'carrera', cfg.bike && 'ciclismo', cfg.swim && 'natación'].filter(Boolean).join(', ') || 'entreno'}` : `${SPLITS[cfg.split].label} · ${cfg.days} días`) : 'Torso / Pierna · 6 días (por defecto)'}</h2>
             <p className="mute small no-margin">
               {cfg
-                ? [cfg.prio.length ? `Prioridad: ${cfg.prio.map((p) => PRIORITIES[p].toLowerCase()).join(', ')}` : 'Sin prioridad', cfg.run && 'correr', cfg.hyrox && 'Hyrox', cfg.swim && 'natación'].filter(Boolean).join(' · ')
+                ? [cfg.gym !== false && cfg.prio.length ? `Prioridad: ${cfg.prio.map((p) => PRIORITIES[p].toLowerCase()).join(', ')}` : 'Sin prioridad', cfg.gym === false && 'sin gimnasio', cfg.run && 'correr', cfg.bike && 'ciclismo', cfg.hyrox && 'Hyrox', cfg.swim && 'natación'].filter(Boolean).join(' · ')
                 : 'Prioridad: pecho, hombros, brazos y pierna · correr · Hyrox · natación'}
             </p>
           </div>
@@ -92,12 +92,13 @@ export default function Plan() {
         </div>
         <div className="wiz-week compact-week">
           {template.map((t, i) => (
-            <div key={DAY_NAMES[i]} className={t.gym || t.run || t.swim ? '' : 'day-off'}>
+            <div key={DAY_NAMES[i]} className={t.gym || t.run || t.swim || t.bike ? '' : 'day-off'}>
               <b>{DAY_NAMES[i]}</b>
               {t.gym && <span className="wiz-gym">{routines[t.gym]?.n}</span>}
-              {t.run && <span className="wiz-run">{t.run === 'sat' ? 'Larga / rondas' : 'Carrera'}</span>}
+              {t.run && <span className="wiz-run">{t.run === 'sat' ? (cfg && !cfg.hyrox ? 'Tirada larga' : 'Larga / rondas') : 'Carrera'}</span>}
+              {t.bike && <span className="wiz-bike">{t.bike === 'long' ? 'Bici larga' : 'Bici'}</span>}
               {t.swim && <span className="wiz-swim">Natación</span>}
-              {!t.gym && !t.run && !t.swim && <span className="mute">Descanso</span>}
+              {!t.gym && !t.run && !t.swim && !t.bike && <span className="mute">Descanso</span>}
             </div>
           ))}
         </div>
@@ -164,6 +165,7 @@ export default function Plan() {
                     </b>
                     {p.gym && <span>{`${p.gym} · ${routineName(p.gym)}`}</span>}
                     {p.run && <span className="run">{p.run}</span>}
+                    {p.bike && <span className="bike">{p.bike}</span>}
                     {p.swim && <span className="swim">{p.swim}</span>}
                     {p.note && <small className="mute">{p.note}</small>}
                   </div>

@@ -35,6 +35,7 @@ export function dayItems(state, d) {
     const done = h.runDone || state.runs.some((x) => x.d === d);
     items.push({ key: 'run', label: 'Carrera', detail: plan.run, done });
   }
+  if (plan.bike) items.push({ key: 'bike', label: 'Bici', detail: plan.bike, done: !!h.bikeDone || (state.rides || []).some((x) => x.d === d) });
   if (plan.swim) items.push({ key: 'swim', label: 'Natación', detail: plan.swim.replace('Natación ', ''), done: !!h.swimDone || (state.swims || []).some((x) => x.d === d) });
   items.push({
     key: 'pasos',
@@ -54,7 +55,7 @@ export function dayItems(state, d) {
     detail: `${h.sueno != null ? fmt(h.sueno) : '—'} / ${fmt(s.suenoObj)} h`,
     done: (h.sueno ?? 0) >= s.suenoObj
   });
-  items.push({ key: 'crea', label: 'Creatina', detail: '3-5 g', done: !!h.crea });
+  if (s.creatina !== false) items.push({ key: 'crea', label: 'Creatina', detail: '3-5 g', done: !!h.crea });
   const t = targets(state);
   if (t) {
     const tot = dayTotal(state, d);

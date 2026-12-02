@@ -62,6 +62,18 @@ export function exportSheets(state) {
       rows: [...(state.swims || [])].sort(byDate).map((s) => [s.d, s.t || '', s.m ?? '', r1(s.min)])
     },
     {
+      name: 'Ciclismo',
+      columns: [
+        { h: 'Fecha', type: 'date', w: 12 },
+        { h: 'Tipo', w: 14 },
+        { h: 'Km', type: 'num', w: 8 },
+        { h: 'Minutos', type: 'num', w: 9 },
+        { h: 'Desnivel (m)', type: 'num', w: 12 },
+        { h: 'Nota', w: 30 }
+      ],
+      rows: [...(state.rides || [])].sort(byDate).map((r) => [r.d, r.t || '', r1(r.km), r1(r.min), r.desnivel ?? '', r.nota || ''])
+    },
+    {
       name: 'Peso',
       columns: [
         { h: 'Fecha', type: 'date', w: 12 },

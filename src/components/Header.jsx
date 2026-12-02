@@ -63,7 +63,7 @@ export default function Header({ route, onSearch }) {
   return (
     <header className={`top ${open ? 'is-open' : ''} ${level >= 1 ? 'compact' : ''} ${level === 2 ? 'tight' : ''} ${collapsed ? 'collapsed' : ''}`}>
       <div className="bar" ref={barRef}>
-        <a className="brand" href="#inicio" aria-label="Kynetia, inicio">
+        <a className="brand" href="#hoy" aria-label="Kynetia, hoy">
           <Logo />
           <span className="wordmark">Kynetia</span>
         </a>
