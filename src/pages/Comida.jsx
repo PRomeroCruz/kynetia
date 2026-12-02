@@ -30,7 +30,12 @@ export default function Comida() {
   const { state, setState, addFood, removeFood, setWeight, notify } = useStore();
   const [peso, setPeso] = useState('');
   const panel = useRef(null);
-  const [d, setD] = useState(today());
+  const [d, setD] = useState(() => {
+    // Desde Hoy se puede abrir un día pasado para completarlo
+    const s = sessionStorage.getItem('kynetia-food-day');
+    sessionStorage.removeItem('kynetia-food-day');
+    return s && /^\d{4}-\d{2}-\d{2}$/.test(s) && s <= today() ? s : today();
+  });
   const [tool, setTool] = useState('mine');
   const [meal, setMeal] = useState(currentMeal());
   const [view, setView] = useState(() => sessionStorage.getItem('kynetia-food-view') || 'diario');

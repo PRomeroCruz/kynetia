@@ -228,13 +228,7 @@ export default function Perfil() {
       {/* Tarjeta de perfil */}
       <aside className="card profile-card">
         <div className="cover" aria-hidden="true" />
-        <div className="profile-avatar">
-          <Avatar size={112} className="avatar-lg" />
-          <button type="button" className="photo-btn" aria-label="Cambiar foto" onClick={() => fileRef.current?.click()}>
-            <Icon name="camara" size={18} />
-          </button>
-          <input ref={fileRef} type="file" accept="image/*" hidden onChange={onPhoto} />
-        </div>
+        <PhotoMenu fileRef={fileRef} onPhoto={onPhoto} hasPhoto={!!settings.avatar} onRemove={() => { updateSettings({ avatar: null }); notify('Foto eliminada'); }} />
         <h1 className="profile-name">{settings.nombre || 'Tu perfil'}</h1>
         <p className="mute profile-bio">{settings.bio || 'Entrena. Registra. Evoluciona.'}</p>
         <div className="chips-row">
@@ -271,16 +265,6 @@ export default function Perfil() {
           <span className="small mute">{Math.round(progress * 100)} % del plan completado</span>
         </div>
 
-        <div className="row profile-actions">
-          <button type="button" className="btn" onClick={() => changeTab('ajustes')}>
-            Editar perfil
-          </button>
-          {settings.avatar && (
-            <button type="button" className="btn ghost" onClick={() => updateSettings({ avatar: null })}>
-              Quitar foto
-            </button>
-          )}
-        </div>
       </aside>
 
       <div className="profile-main">
@@ -448,7 +432,7 @@ export default function Perfil() {
                     <small>Para tu gasto diario. El peso se apunta en Hoy o en Progreso.</small>
                   </div>
                 </div>
-                <div className="settings-fields four">
+                <div className="settings-fields body-fields">
                   <label>
                     Altura
                     <span className="unit-field">
@@ -464,19 +448,25 @@ export default function Perfil() {
                     </span>
                   </label>
                   <label>
-                    Sexo
-                    <select value={body.sexo} onChange={(e) => setBody({ ...body, sexo: e.target.value })}>
-                      <option value="h">Hombre</option>
-                      <option value="m">Mujer</option>
-                    </select>
-                  </label>
-                  <label>
                     Grasa
                     <span className="unit-field">
                       <input inputMode="decimal" placeholder="—" value={body.grasa} onChange={(e) => setBody({ ...body, grasa: e.target.value })} />
                       <i>%</i>
                     </span>
                   </label>
+                  <div className="field-label sex-field">
+                    <span>Sexo</span>
+                    <div className="sex-pick" role="radiogroup" aria-label="Sexo">
+                      {[
+                        ['h', 'Hombre'],
+                        ['m', 'Mujer']
+                      ].map(([id, label]) => (
+                        <button key={id} type="button" role="radio" aria-checked={body.sexo === id} className={body.sexo === id ? 'on' : ''} onClick={() => setBody({ ...body, sexo: id })}>
+                          {label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
                 </div>
               </div>
 
@@ -701,6 +691,58 @@ export default function Perfil() {
           </div>
         )}
       </div>
+    </div>
+  );
+}
+
+/* Foto de perfil: al tocar el círculo, elegir una nueva o eliminar la actual */
+function PhotoMenu({ fileRef, onPhoto, hasPhoto, onRemove }) {
+  const [open, setOpen] = useState(false);
+  const box = useRef(null);
+  useEffect(() => {
+    if (!open) return undefined;
+    const close = (e) => {
+      if (e.type === 'keydown' ? e.key === 'Escape' : !box.current?.contains(e.target)) setOpen(false);
+    };
+    document.addEventListener('pointerdown', close);
+    document.addEventListener('keydown', close);
+    return () => {
+      document.removeEventListener('pointerdown', close);
+      document.removeEventListener('keydown', close);
+    };
+  }, [open]);
+  const pick = () => {
+    setOpen(false);
+    fileRef.current?.click();
+  };
+  const toggle = () => (hasPhoto ? setOpen((o) => !o) : pick());
+  return (
+    <div className="profile-avatar" ref={box}>
+      <button type="button" className="avatar-btn" aria-label={hasPhoto ? 'Opciones de la foto' : 'Añadir foto'} aria-haspopup={hasPhoto ? 'menu' : undefined} aria-expanded={hasPhoto ? open : undefined} onClick={toggle}>
+        <Avatar size={112} className="avatar-lg" />
+        <span className="photo-btn" aria-hidden="true">
+          <Icon name="camara" size={18} />
+        </span>
+      </button>
+      <input ref={fileRef} type="file" accept="image/*" hidden onChange={onPhoto} />
+      {open && (
+        <div className="photo-menu" role="menu">
+          <button type="button" role="menuitem" onClick={pick}>
+            <Icon name="camara" size={16} /> Cambiar foto
+          </button>
+          <button
+            type="button"
+            role="menuitem"
+            className="danger"
+            onClick={() => {
+              setOpen(false);
+              onRemove();
+            }}
+          >
+            <Icon name="papelera" size={16} /> Eliminar foto
+          </button>
+        </div>
+      )}
     </div>
   );
 }

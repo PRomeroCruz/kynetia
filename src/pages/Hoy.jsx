@@ -34,33 +34,39 @@ const fmt = (n) => Number(n).toLocaleString('es-ES');
 export default function Hoy() {
   const { state, setHabit, setWeight, addFood, notify } = useStore();
   const d = today();
+  // Día que se está viendo/editando: hoy por defecto, o uno anterior para completar lo olvidado
+  const [day, setDay] = useState(d);
+  const isToday = day === d;
+  const minDay = addDays(d, -30);
   const w = weekOf(d);
   const wk = Math.min(20, Math.max(1, w));
   const phase = phaseOf(w);
-  const plan = dayPlan(w, dowOf(d));
-  const h = habitOf(state, d);
-  const items = dayItems(state, d);
+  const plan = dayPlan(weekOf(day), dowOf(day));
+  const h = habitOf(state, day);
+  const items = dayItems(state, day);
+  const todayItems = isToday ? items : dayItems(state, d);
   const done = items.filter((i) => i.done).length;
   const score = items.length ? done / items.length : 0;
   const streak = streaks(state);
   const daysLeft = Math.max(0, diffDays(d, HYROX_DATE));
   const advice = moodAdvice(h);
   const pending = reminders(state);
+  const dayLabel = isToday ? 'Hoy' : day === addDays(d, -1) ? 'Ayer' : formatLong(day);
 
-  // Celebración al llegar al 80 % de la misión (solo cuando se cruza, no al abrir)
+  // Celebración al llegar al 80 % de la misión (solo cuando se cruza, no al abrir ni al cambiar de día)
   const [party, setParty] = useState(0);
-  const prev = useRef(score);
+  const prev = useRef({ day, score });
   useEffect(() => {
-    if (prev.current < 0.8 && score >= 0.8) {
+    if (prev.current.day === day && prev.current.score < 0.8 && score >= 0.8) {
       setParty((n) => n + 1);
-      notify('¡Misión cumplida! Un día más para tu racha');
+      notify(isToday ? '¡Misión cumplida! Un día más para tu racha' : `Día completado: ${dayLabel.toLowerCase()} ya cuenta para tu racha`);
     }
-    prev.current = score;
-  }, [score, notify]);
+    prev.current = { day, score };
+  }, [day, score, isToday, dayLabel, notify]);
 
   const shake = templatesOf(state)[0];
   const addShake = () => {
-    addFood(d, { n: shake.n, g: null, src: 'tpl', m: currentMeal(), ...templateMacros(state, shake) });
+    addFood(day, { n: shake.n, g: null, src: 'tpl', m: currentMeal(), ...templateMacros(state, shake) });
     notify(`Añadido a ${currentMeal()}: ${shake.n}`);
   };
 
@@ -68,7 +74,7 @@ export default function Hoy() {
     <div className="page">
       {party > 0 && <Confetti key={party} />}
 
-      <NextStep items={items} />
+      <NextStep items={todayItems} />
 
       {/* Avisos según la hora */}
       {pending.length > 0 && (
@@ -125,7 +131,25 @@ export default function Hoy() {
 
       <div className="grid-2">
         {/* Misión del día */}
-        <section className="card">
+        <section className={`card ${isToday ? '' : 'past-day'}`}>
+          <div className="day-nav mission-nav">
+            <button type="button" className="icon-btn" aria-label="Día anterior" disabled={day <= minDay} onClick={() => setDay(addDays(day, -1))}>
+              ‹
+            </button>
+            <div className="day-title">
+              <b className="cap">{dayLabel}</b>
+              {isToday ? (
+                <small className="mute">¿Olvidaste algo? Ve a ayer</small>
+              ) : (
+                <button type="button" className="link-btn" onClick={() => setDay(d)}>
+                  Volver a hoy
+                </button>
+              )}
+            </div>
+            <button type="button" className="icon-btn" aria-label="Día siguiente" disabled={isToday} onClick={() => setDay(addDays(day, 1))}>
+              ›
+            </button>
+          </div>
           <div className="mission-head">
             <Ring value={score} size={116}>
               <b className="ring-num">{Math.round(score * 100)}%</b>
@@ -134,10 +158,12 @@ export default function Hoy() {
               </small>
             </Ring>
             <div>
-              <h2>Misión de hoy</h2>
-              <p className="mute small cap">{formatLong(d)}</p>
+              <h2>{isToday ? 'Misión de hoy' : 'Misión de ese día'}</h2>
+              <p className="mute small cap">{formatLong(day)}</p>
               <p className="small">
-                {score >= 1
+                {!isToday
+                  ? 'Estás editando un día pasado: apunta lo que se te olvidó y se recalcula la racha.'
+                  : score >= 1
                   ? 'Misión cumplida. Hoy has hecho todo lo que tocaba.'
                   : score >= 0.8
                     ? 'Día ganado: cuenta para la racha. A por el 100 %.'
@@ -154,7 +180,7 @@ export default function Hoy() {
                   <b>{it.label}</b>
                   <small>{it.detail}</small>
                 </div>
-                <MissionAction item={it} d={d} h={h} setHabit={setHabit} setWeight={setWeight} notify={notify} onShake={shake ? addShake : null} shakeName={shake?.n} />
+                <MissionAction item={it} d={day} isToday={isToday} h={h} setHabit={setHabit} setWeight={setWeight} notify={notify} onShake={shake ? addShake : null} shakeName={shake?.n} />
               </li>
             ))}
           </ul>
@@ -163,9 +189,9 @@ export default function Hoy() {
         <div className="stack">
           {/* Cómo estás */}
           <section className="card">
-            <h2>¿Cómo estás hoy?</h2>
-            <Scale label="Energía" value={h.energia} onChange={(v) => setHabit(d, { energia: v })} />
-            <Scale label="Agujetas" value={h.agujetas} onChange={(v) => setHabit(d, { agujetas: v })} />
+            <h2>{isToday ? '¿Cómo estás hoy?' : `¿Cómo estabas? · ${dayLabel}`}</h2>
+            <Scale label="Energía" value={h.energia} onChange={(v) => setHabit(day, { energia: v })} />
+            <Scale label="Agujetas" value={h.agujetas} onChange={(v) => setHabit(day, { agujetas: v })} />
             {advice ? (
               <p className="note">{advice}</p>
             ) : (
@@ -175,7 +201,7 @@ export default function Hoy() {
 
           {/* Agua */}
           <section className="card">
-            <h2>Agua y sueño</h2>
+            <h2>Agua y sueño{isToday ? '' : ` · ${dayLabel}`}</h2>
             <div className="glasses" style={{ '--n': state.settings.aguaObj }} aria-label={`${h.agua || 0} de ${state.settings.aguaObj} vasos`}>
               {Array.from({ length: state.settings.aguaObj }, (_, i) => (
                 <i key={i} className={i < (h.agua || 0) ? 'on' : ''} />
@@ -206,13 +232,20 @@ export default function Hoy() {
                 const s = dd <= d && hasData(state, dd) ? dayScore(state, dd) : null;
                 const label = [p.gym, p.run && p.run !== 'Descanso' ? 'Correr' : null, p.bike ? 'Bici' : null, p.swim ? 'Nadar' : null].filter(Boolean).join(' + ') || 'Descanso';
                 return (
-                  <div key={name} className={`day ${dd === d ? 'today' : ''}`}>
+                  <button
+                    key={name}
+                    type="button"
+                    className={`day ${dd === d ? 'today' : ''} ${dd === day && !isToday ? 'sel' : ''}`}
+                    disabled={dd > d || dd < minDay}
+                    title={dd <= d ? 'Ver y editar este día' : undefined}
+                    onClick={() => setDay(dd)}
+                  >
                     <b>{name}</b>
                     <small>{label}</small>
                     <span className="day-score" style={{ '--p': s == null ? 0 : Math.round(s * 100) }}>
                       {s == null ? '' : `${Math.round(s * 100)}%`}
                     </span>
-                  </div>
+                  </button>
                 );
               })}
             </div>
@@ -344,19 +377,19 @@ function Lesson() {
   const god = GODS[i % GODS.length];
   return (
     <section className="card lesson" aria-label="Lección de los antiguos">
-      <div className="lesson-hero">
+      <div className="lesson-hero" aria-hidden="true">
         <div className="lesson-coin" key={i}>
-          <GodCoin god={god} size={230} />
-        </div>
-        <div className="lesson-god">
-          <span className="lesson-greek">{god.greek}</span>
-          <b>{god.name}</b>
-          <small>{god.role}</small>
+          <GodCoin god={god} size="100%" />
         </div>
       </div>
       <div className="lesson-body">
         <div className="lesson-top">
-          <p className="eyebrow">Lección de los antiguos</p>
+          <p className="eyebrow">
+            Lección de los antiguos
+            <span className="lesson-god-tag" title={god.role}>
+              <i>{god.greek}</i> {god.name}
+            </span>
+          </p>
           <span className="lesson-num">
             {ROMAN[i + 1] || i + 1} <i>/</i> {ROMAN[LESSONS.length] || LESSONS.length}
           </span>
@@ -395,7 +428,7 @@ function Lesson() {
 }
 
 /* Acción de cada tarea de la misión */
-function MissionAction({ item, d, h, setHabit, setWeight, notify, onShake, shakeName }) {
+function MissionAction({ item, d, isToday, h, setHabit, setWeight, notify, onShake, shakeName }) {
   const [value, setValue] = useState('');
 
   switch (item.key) {
@@ -463,7 +496,7 @@ function MissionAction({ item, d, h, setHabit, setWeight, notify, onShake, shake
       );
     case 'prot':
       return (
-        <a className="btn small-btn" href="#comida">
+        <a className="btn small-btn" href="#comida" onClick={() => !isToday && sessionStorage.setItem('kynetia-food-day', d)}>
           Comida
         </a>
       );
@@ -475,7 +508,7 @@ function MissionAction({ item, d, h, setHabit, setWeight, notify, onShake, shake
               + {shakeName.split(' ')[0]}
             </button>
           )}
-          <a className="btn small-btn" href="#comida">
+          <a className="btn small-btn" href="#comida" onClick={() => !isToday && sessionStorage.setItem('kynetia-food-day', d)}>
             Comida
           </a>
         </div>
@@ -509,7 +542,7 @@ function MissionAction({ item, d, h, setHabit, setWeight, notify, onShake, shake
           <input
             inputMode={isSteps ? 'numeric' : 'decimal'}
             placeholder={isSteps ? 'Pasos' : 'kg'}
-            aria-label={isSteps ? 'Pasos de hoy' : 'Peso de hoy'}
+            aria-label={isSteps ? 'Pasos del día' : 'Peso del día'}
             value={value}
             onChange={(e) => setValue(e.target.value)}
           />
