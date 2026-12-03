@@ -4,7 +4,8 @@ import { HttpError, handle } from '../http.js';
 import { requireUser } from '../auth.js';
 import { pushConfigured, sendPush } from '../push.js';
 import { reminders } from '../../src/lib/reminders.js';
-import { setActivePlan } from '../../src/lib/plan.js';
+import { dayPlan, routineName, setActivePlan } from '../../src/lib/plan.js';
+import { dowOf, today, weekOf } from '../../src/lib/dates.js';
 
 const router = express.Router();
 const B64U = /^[A-Za-z0-9_-]+$/;
@@ -72,23 +73,75 @@ router.post(
   })
 );
 
-/**
- * Tarea programada (Vercel Cron, una vez al día por la tarde):
- * mira qué le falta a cada usuario y le manda un resumen.
- */
-export const cron = handle(async (req, res) => {
-  const secret = process.env.CRON_SECRET;
-  if (!secret || req.headers.authorization !== `Bearer ${secret}`) throw new HttpError(401, 'No autorizado.');
-  if (!pushConfigured()) return res.json({ users: 0, sent: 0, note: 'push sin configurar' });
-  process.env.TZ = 'Europe/Madrid'; // las horas de los avisos son las de España
+/* Lo que toca hoy en el plan, en una línea: «Gimnasio T1 · Torso · Carrera 35' suave» */
+export function todayLine(state, d = today()) {
+  setActivePlan(state);
+  const p = dayPlan(weekOf(d), dowOf(d));
+  const parts = [];
+  if (p.gym) parts.push(`Gimnasio ${p.gym} · ${routineName(p.gym)}`);
+  if (p.run && p.run !== 'Descanso' && p.run !== '—') parts.push(`Carrera: ${p.run}`);
+  if (p.bike) parts.push(`Bici: ${p.bike}`);
+  if (p.swim) parts.push(p.swim);
+  return parts;
+}
+
+const freshState = (data) => ({ workouts: [], runs: [], rides: [], swims: [], body: [], food: {}, habits: {}, hyroxTests: [], hyroxSims: [], customExercises: [], customRoutines: [], settings: {}, ...data });
+
+async function subscribers() {
   const { rows } = await query(
     `SELECT d.user_id, d.data FROM user_data d
       WHERE EXISTS (SELECT 1 FROM push_subscriptions p WHERE p.user_id = d.user_id)
         AND coalesce((d.data -> 'settings' ->> 'avisos')::boolean, false)`
   );
+  return rows;
+}
+
+function checkCron(req) {
+  const secret = process.env.CRON_SECRET;
+  if (!secret || req.headers.authorization !== `Bearer ${secret}`) throw new HttpError(401, 'No autorizado.');
+  process.env.TZ = 'Europe/Madrid'; // las horas de los avisos son las de España
+}
+
+/**
+ * Por la mañana (Vercel Cron): «Hoy toca…» a todos los que tienen entreno en el plan,
+ * aunque no hayan abierto la app. Los días de descanso no se manda nada.
+ */
+export const cronMorning = handle(async (req, res) => {
+  checkCron(req);
+  if (!pushConfigured()) return res.json({ users: 0, sent: 0, note: 'push sin configurar' });
+  const rows = await subscribers();
   let sent = 0;
   for (const { user_id: userId, data } of rows) {
-    const state = { workouts: [], runs: [], body: [], food: {}, habits: {}, hyroxTests: [], hyroxSims: [], customExercises: [], customRoutines: [], ...data };
+    const state = freshState(data);
+    if (state.settings.avisoManana === false) continue;
+    let parts = [];
+    try {
+      parts = todayLine(state);
+    } catch {
+      parts = [];
+    }
+    if (!parts.length) continue;
+    const first = String(state.settings.nombre || '').trim().split(/\s+/)[0];
+    sent += await sendToUser(userId, {
+      title: `${first ? `${first}, hoy` : 'Hoy'} toca entrenar`,
+      body: parts.join(' · '),
+      tag: 'kynetia-morning',
+      url: '/#hoy'
+    });
+  }
+  res.json({ users: rows.length, sent });
+});
+
+/**
+ * Por la tarde (Vercel Cron): mira qué le falta a cada usuario y le manda un resumen.
+ */
+export const cron = handle(async (req, res) => {
+  checkCron(req);
+  if (!pushConfigured()) return res.json({ users: 0, sent: 0, note: 'push sin configurar' });
+  const rows = await subscribers();
+  let sent = 0;
+  for (const { user_id: userId, data } of rows) {
+    const state = freshState(data);
     let pending = [];
     try {
       setActivePlan(state); // el plan de cada usuario

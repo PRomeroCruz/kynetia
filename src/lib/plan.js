@@ -77,7 +77,7 @@ let active = { routines: ROUTINES, template: DEFAULT_TEMPLATE, hyrox: true, swap
 
 export function setActivePlan(state) {
   const p = state?.plan;
-  setEvent(state?.settings?.evento);
+  setEvent(state?.settings?.evento, state?.plan?.created?.slice(0, 10));
   const tipo = state?.settings?.evento?.tipo || 'hyrox';
   active = {
     routines: p?.routines || ROUTINES,

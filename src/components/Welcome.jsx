@@ -46,7 +46,7 @@ export default function Welcome({ route }) {
         form.evento.tipo === 'ninguna'
           ? { tipo: 'ninguna', inicio: today() }
           : form.evento.fecha
-            ? { ...form.evento, nombre: form.evento.nombre.trim() || 'Mi prueba' }
+            ? { ...form.evento, nombre: form.evento.nombre.trim() || 'Mi prueba', inicio: today() }
             : { tipo: 'ninguna', inicio: today() },
       ...(altura >= 120 && altura <= 230 ? { altura } : {}),
       ...(edad >= 14 && edad <= 99 ? { edad: Math.round(edad) } : {})

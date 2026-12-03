@@ -2,8 +2,13 @@ import { routine } from './plan.js';
 import { bestExercise, e1rm, exInfo, lastExercise, repRange, suggest } from './training.js';
 import { today } from './dates.js';
 
+/* Descanso de un ejercicio en segundos: el de la rutina, si no el que guardaste para ese
+   ejercicio (restPrefs) y si no el recomendado */
+export const restOf = (x, restPrefs = {}) => Number(x?.rest) || Number(restPrefs?.[x?.n]) || exInfo(x?.n).rest;
+export const fmtRest = (secs) => `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`;
+
 /* Prepara un ejercicio para la sesión en curso, con el peso sugerido ya puesto */
-export function makeExercise(n, reps, sets, workouts) {
+export function makeExercise(n, reps, sets, workouts, rest = null) {
   const info = exInfo(n);
   const sg = suggest(workouts, n, reps);
   const last = lastExercise(workouts, n);
@@ -12,6 +17,7 @@ export function makeExercise(n, reps, sets, workouts) {
     n,
     reps: reps || '',
     target: reps ? `${sets} × ${reps}` : '',
+    rest: Number(rest) || null,
     sg,
     sets: Array.from({ length: sets || 3 }, () => ({ kg: info.unit === 'kg' ? kg : null, r: null, ok: false }))
   };
@@ -32,12 +38,12 @@ export const needsLighter = (habit = {}) => (habit.energia != null && habit.ener
 
 /* Crea la sesión en curso a partir de una rutina.
    Si hoy vas cansado, quita una serie a cada ejercicio (mínimo 2). */
-export function newDraft(code, workouts, customRoutines = [], habit = {}) {
+export function newDraft(code, workouts, customRoutines = [], habit = {}, restPrefs = {}) {
   const lighter = needsLighter(habit);
   const r = routineOf(code, customRoutines);
-  const ex = r.ex.map(([n, sets, reps]) => {
+  const ex = r.ex.map(([n, sets, reps, rest]) => {
     const s = Number(sets) || 3;
-    return makeExercise(n, reps, lighter ? Math.max(2, s - 1) : s, workouts);
+    return makeExercise(n, reps, lighter ? Math.max(2, s - 1) : s, workouts, rest || restPrefs?.[n]);
   });
   return { d: today(), rut: code, rn: r.n, start: Date.now(), ex, nota: '', lighter };
 }
@@ -85,7 +91,7 @@ export function toggleSetIn(draft, i, j, now = Date.now()) {
     if (range) s.r = range[1];
   }
   if (s.ok) {
-    const secs = exInfo(x.n).rest;
+    const secs = restOf(x);
     d.rest = { end: now + secs * 1000, total: secs, name: x.n, token: `${now.toString(36)}${Math.random().toString(36).slice(2, 6)}` };
   }
   return d;

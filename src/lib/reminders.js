@@ -17,7 +17,7 @@ export function reminders(state, now = new Date()) {
   const plan = dayPlan(weekOf(d), dowOf(d));
   const out = [];
 
-  if (WEIGH_DAYS.includes(dowOf(d)) && hour >= 7 && hour < 13 && !state.body.some((b) => b.d === d && b.peso != null))
+  if (s.peso !== false && WEIGH_DAYS.includes(dowOf(d)) && hour >= 7 && hour < 13 && !state.body.some((b) => b.d === d && b.peso != null))
     out.push({ key: 'peso', icon: 'balanza', title: 'Toca pesarte', text: 'En ayunas y después del baño. Tarda 10 segundos.', href: '#hoy' });
 
   if (plan.gym && hour >= 17 && !h.gymDone && !state.workouts.some((w) => w.d === d))
@@ -30,7 +30,7 @@ export function reminders(state, now = new Date()) {
 
   // Agua: lo que deberías llevar a esta hora, repartido de 8 a 22 h
   const expected = Math.floor(Math.max(0, Math.min(1, (hour - 8) / 14)) * s.aguaObj);
-  if (expected - (h.agua || 0) >= 3)
+  if (s.agua !== false && expected - (h.agua || 0) >= 3)
     out.push({ key: 'agua', icon: 'gota', title: 'Bebe agua', text: `Llevas ${h.agua || 0} vasos y a esta hora deberías ir por ${expected}.`, href: '#hoy' });
 
   const t = targets(state);

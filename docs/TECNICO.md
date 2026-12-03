@@ -32,7 +32,7 @@ Los datos se guardan primero en el dispositivo (funciona sin conexión) y se sub
 | PWA | Manifest y service worker propio (red primero para páginas, caché para recursos) |
 | Backend | Node.js 20+ y Express 4 |
 | Base de datos | PostgreSQL 16 en Neon (Frankfurt) |
-| Despliegue | Vercel: web estática, API como función y cron diario |
+| Despliegue | Vercel: web estática, API como función y dos crons diarios |
 | Correo | API de Resend (sin SDK) |
 | Pruebas | node:test (lógica y API), Playwright (interfaz en Chromium) y GitHub Actions |
 
@@ -72,7 +72,7 @@ El primer usuario que se registra (o el indicado en `ADMIN_EMAIL`) es el adminis
 | `APP_URL` | No | Dirección pública (enlaces de los correos) |
 | `RESEND_API_KEY`, `MAIL_FROM` | No | Correos de recuperación de contraseña |
 | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | No | Avisos push |
-| `CRON_SECRET` | No | Protege el cron diario de avisos |
+| `CRON_SECRET` | No | Protege los dos crons diarios de avisos (mañana y tarde) |
 | `RATE_LIMIT` | No | `off` desactiva los límites (solo para pruebas) |
 
 `.env` está en `.gitignore` y nunca se sube al repositorio.
@@ -112,7 +112,9 @@ Todas las rutas empiezan por `/api` y responden JSON.
 | GET | `/admin/stats` · `/admin/users` | Estadísticas y usuarios (solo admin) |
 | PATCH · DELETE | `/admin/users/:id` | Rol, bloqueo, contraseña temporal o borrado (solo admin) |
 | GET · POST | `/push/key` · `/push/subscribe` · `/push/unsubscribe` · `/push/test` | Avisos push |
-| GET | `/cron/reminders` | Avisos diarios (lo invoca Vercel) |
+| GET · POST | `/friends` | Tu código, tus amigos con su resumen e invitaciones; invitar con código o correo |
+| POST · DELETE | `/friends/:id/accept` · `/friends/:id` | Aceptar una invitación; quitar amigo, rechazar o cancelar |
+| GET | `/cron/morning` · `/cron/reminders` | Avisos push diarios: por la mañana el entreno del día y por la tarde lo que falta (los invoca Vercel) |
 
 ## Base de datos
 

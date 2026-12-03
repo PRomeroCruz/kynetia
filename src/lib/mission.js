@@ -37,19 +37,20 @@ export function dayItems(state, d) {
   }
   if (plan.bike) items.push({ key: 'bike', label: 'Bici', detail: plan.bike, done: !!h.bikeDone || (state.rides || []).some((x) => x.d === d) });
   if (plan.swim) items.push({ key: 'swim', label: 'Natación', detail: plan.swim.replace('Natación ', ''), done: !!h.swimDone || (state.swims || []).some((x) => x.d === d) });
-  items.push({
+  // Lo que no quieras contar (pasos, agua, sueño, peso, creatina) se quita en Perfil → Preferencias
+  if (s.pasos !== false) items.push({
     key: 'pasos',
     label: 'Pasos',
     detail: `${fmt(h.pasos || 0)} / ${fmt(s.pasosObj)}`,
     done: (h.pasos || 0) >= s.pasosObj
   });
-  items.push({
+  if (s.agua !== false) items.push({
     key: 'agua',
     label: 'Agua',
     detail: `${h.agua || 0} / ${s.aguaObj} vasos`,
     done: (h.agua || 0) >= s.aguaObj
   });
-  items.push({
+  if (s.sueno !== false) items.push({
     key: 'sueno',
     label: 'Sueño',
     detail: `${h.sueno != null ? fmt(h.sueno) : '—'} / ${fmt(s.suenoObj)} h`,
@@ -62,7 +63,7 @@ export function dayItems(state, d) {
     items.push({ key: 'prot', label: 'Proteína', detail: `${Math.round(tot.p)} / ${t.p} g`, done: tot.p >= t.p * 0.9 });
     items.push({ key: 'kcal', label: 'Calorías', detail: `${fmt(Math.round(tot.k))} / ${fmt(t.k)} kcal`, done: tot.k >= t.k * 0.9 && tot.k <= t.k * 1.15 });
   }
-  if (WEIGH_DAYS.includes(dw)) {
+  if (s.peso !== false && WEIGH_DAYS.includes(dw)) {
     const done = state.body.some((b) => b.d === d && b.peso != null);
     items.push({ key: 'peso', label: 'Pesarte', detail: 'Lunes, miércoles y viernes', done });
   }

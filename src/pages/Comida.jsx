@@ -38,11 +38,13 @@ export default function Comida() {
   });
   const [tool, setTool] = useState('mine');
   const [meal, setMeal] = useState(currentMeal());
-  const [view, setView] = useState(() => sessionStorage.getItem('kynetia-food-view') || 'diario');
-  const changeView = (v) => {
-    setView(v);
-    sessionStorage.setItem('kynetia-food-view', v);
-  };
+  // Siempre se abre en tu diario; solo el botón «Ver guía» de Hoy la abre directamente en la guía (una vez)
+  const [view, setView] = useState(() => {
+    const v = sessionStorage.getItem('kynetia-food-open');
+    sessionStorage.removeItem('kynetia-food-open');
+    return v === 'guia' ? 'guia' : 'diario';
+  });
+  const changeView = setView;
 
   const t = targets(state);
   const total = dayTotal(state, d);

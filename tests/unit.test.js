@@ -344,3 +344,46 @@ test('frases de Hoy: según tus deportes y sin repetir la anterior', async () =>
     prev = q;
   }
 });
+
+test('plan corto: si la prueba está cerca, empiezas en la semana 1 de las que quedan', async () => {
+  const d = await import('../src/lib/dates.js');
+  d.setEvent({ tipo: '10k', nombre: '10K', fecha: '2027-02-14' }, '2026-12-03');
+  assert.equal(d.TOTAL, 11);
+  assert.equal(d.weekLabel(d.weekOf('2026-12-03')), 'Semana 1 de 11');
+  assert.equal(d.weekLabel(d.weekOf('2027-02-14')), 'Semana 11 de 11');
+  assert.equal(d.PLAN_START, '2026-11-30');
+  d.setEvent({ tipo: 'hyrox', nombre: 'HYROX', fecha: '2027-04-14' }, '2026-12-01');
+  assert.equal(d.TOTAL, 20, 'con 20 semanas o más, el plan es de 20');
+  d.setEvent({ tipo: '10k', nombre: '10K', fecha: '2027-02-14' });
+  assert.equal(d.TOTAL, 20, 'sin fecha de inicio se mantiene el plan de 20');
+  d.setEvent(null);
+});
+
+test('amigos: resumen sin datos privados y comparación', async () => {
+  const { friendStats, winner, sharedLifts, fmtMinutes } = await import('../src/lib/friends.js');
+  const st = base({
+    workouts: [{ id: 'w', d: '2026-12-01', rut: 'L', ex: [{ n: 'Press banca con barra', sets: [{ kg: 80, r: 5, ok: true }] }] }],
+    runs: [{ id: 'r', d: '2026-12-02', km: 10, min: 50 }],
+    body: [{ d: '2026-12-01', peso: 80 }]
+  });
+  const s = friendStats(st, '2026-12-03');
+  assert.equal(s.km30, 10);
+  assert.equal(s.best10k, 50);
+  assert.equal(s.best5k, 25);
+  assert.ok(s.lifts['Press banca con barra'] > 80);
+  assert.equal(JSON.stringify(s).includes('peso'), false, 'nunca va el peso corporal');
+  assert.equal(winner(25, 27, false), 1);
+  assert.equal(winner(10, 12, true), -1);
+  assert.deepEqual(sharedLifts({ A: 100, B: 50 }, { A: 90 }).map((x) => x.n), ['A']);
+  assert.equal(fmtMinutes(62.5), '1:02:30');
+});
+
+test('descanso: el de la rutina manda, luego el guardado y luego el recomendado', async () => {
+  const { restOf, newDraft, toggleSetIn } = await import('../src/lib/workout.js');
+  assert.equal(restOf({ n: 'Plancha', rest: 30 }), 30);
+  assert.equal(restOf({ n: 'Plancha' }, { Plancha: 75 }), 75);
+  assert.equal(restOf({ n: 'Plancha' }), 45);
+  const d = newDraft('L', []);
+  d.ex.push({ n: 'Plancha', reps: '', rest: 20, sets: [{ kg: null, r: null, ok: false }] });
+  assert.equal(toggleSetIn(d, 0, 0, 1000).rest.total, 20);
+});

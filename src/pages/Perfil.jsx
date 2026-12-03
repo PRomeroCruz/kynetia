@@ -5,7 +5,7 @@ import Logo from '../components/Logo.jsx';
 import { GOALS } from '../lib/metabolism.js';
 import { currentWeight } from '../lib/nutrition.js';
 import { streaks } from '../lib/mission.js';
-import { EVENT, HYROX_DATE, diffDays, formatShort, weekOf } from '../lib/dates.js';
+import { EVENT, HYROX_DATE, diffDays, formatShort, weekLabel, weekOf } from '../lib/dates.js';
 import { sportsOf } from '../lib/plan.js';
 import { planProgress, recentActivity, runRecords, storageSize, topLifts, totalTonnes } from '../lib/profile.js';
 import { nf, pace } from '../lib/training.js';
@@ -226,7 +226,7 @@ export default function Perfil() {
         <div className="chips-row">
           <span className="chip gold">{GOALS[settings.objetivo]?.label || 'Volumen limpio'}</span>
           {EVENT.real && <span className="chip">{EVENT.nombre}</span>}
-          {week >= 1 && week <= 20 && <span className="chip">Semana {week} de 20</span>}
+          {weekLabel(week) && <span className="chip">{weekLabel(week)}</span>}
         </div>
 
         <dl className="body-row">
@@ -523,24 +523,37 @@ export default function Perfil() {
 
             <section className="card settings-card">
               <h2>Preferencias</h2>
-              <div className="pref-row">
+              <div className="pref-row pref-habits">
                 <span className="settings-ico">
                   <Icon name="escudo" size={18} />
                 </span>
                 <div className="grow">
-                  <b>Creatina en la misión</b>
-                  <small>Si no tomas creatina, desactívalo y desaparece de la misión y de los avisos.</small>
+                  <b>Qué cuenta en tu día</b>
+                  <small>Quita lo que no quieras apuntar: desaparece de la misión de Hoy y de los avisos.</small>
+                  <div className="habit-switches">
+                    {[
+                      ['agua', 'Agua'],
+                      ['sueno', 'Sueño'],
+                      ['pasos', 'Pasos'],
+                      ['peso', 'Pesarte'],
+                      ['creatina', 'Creatina']
+                    ].map(([k, label]) => (
+                      <label key={k} className="habit-switch">
+                        <span>{label}</span>
+                        <button
+                          type="button"
+                          role="switch"
+                          aria-checked={settings[k] !== false}
+                          className={`switch ${settings[k] !== false ? 'on' : ''}`}
+                          onClick={() => updateSettings({ [k]: settings[k] === false })}
+                          aria-label={`${label} en la misión del día`}
+                        >
+                          <i />
+                        </button>
+                      </label>
+                    ))}
+                  </div>
                 </div>
-                <button
-                  type="button"
-                  role="switch"
-                  aria-checked={settings.creatina !== false}
-                  className={`switch ${settings.creatina !== false ? 'on' : ''}`}
-                  onClick={() => updateSettings({ creatina: settings.creatina === false })}
-                  aria-label="Creatina en la misión del día"
-                >
-                  <i />
-                </button>
               </div>
               <div className="pref-row">
                 <span className="settings-ico">
@@ -548,7 +561,7 @@ export default function Perfil() {
                 </span>
                 <div className="grow">
                   <b>Guía de la app</b>
-                  <small>Vuelve a ver, en 4 pasos, dónde está cada cosa en Hoy.</small>
+                  <small>Vuelve a ver el recorrido por la app, paso a paso.</small>
                 </div>
                 <button
                   type="button"
@@ -570,7 +583,22 @@ export default function Perfil() {
                     Avisos
                     {settings.avisos && pushState === 'ok' && <span className="status-chip ok">Activos</span>}
                   </b>
-                  <small>Te aviso si te falta pesarte, el entreno, la creatina, el agua o la proteína según la hora, y cada tarde un resumen con la app cerrada.</small>
+                  <small>Llegan aunque no abras la app: por la mañana (8:00) lo que te toca entrenar ese día y por la tarde (19:00) lo que te falte. Mientras la usas, también según la hora.</small>
+                  {settings.avisos && (
+                    <label className="habit-switch avisos-morning">
+                      <span>Aviso de la mañana con el entreno del día</span>
+                      <button
+                        type="button"
+                        role="switch"
+                        aria-checked={settings.avisoManana !== false}
+                        className={`switch ${settings.avisoManana !== false ? 'on' : ''}`}
+                        onClick={() => updateSettings({ avisoManana: settings.avisoManana === false })}
+                        aria-label="Aviso de la mañana"
+                      >
+                        <i />
+                      </button>
+                    </label>
+                  )}
                   {!notifSupported && <p className="note">Este navegador no permite notificaciones. En iPhone, instala la app primero.</p>}
                   {settings.avisos && pushState && pushState !== 'ok' && (
                     <p className="note small">

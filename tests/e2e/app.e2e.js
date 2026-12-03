@@ -72,10 +72,16 @@ test('un usuario nuevo usa la app de principio a fin', { timeout: 120000 }, asyn
   // 2. Bienvenida: se salta
   await page.getByRole('button', { name: 'Saltar' }).click();
 
-  // 3. Guía del primer uso: aparece y se recorre entera
+  // 3. Guía del primer uso: aparece y se recorre entera (va pasando por todas las secciones)
   await page.locator('.tour-card').waitFor();
-  for (let i = 0; i < 4; i++) await page.locator('.tour-card .btn.primary').click();
+  const steps = await page.locator('.tour-steps i').count();
+  assert.ok(steps >= 10, `la guía tiene ${steps} pasos`);
+  for (let i = 0; i < steps; i++) {
+    await page.locator('.tour-card .btn.primary').click();
+    await page.waitForTimeout(250);
+  }
   await page.locator('.tour').waitFor({ state: 'detached' });
+  await page.waitForURL(/#hoy$/);
 
   // 4. Hoy: preparación y agua
   const before = Number(await page.locator('.ready-num b').innerText());
@@ -88,7 +94,9 @@ test('un usuario nuevo usa la app de principio a fin', { timeout: 120000 }, asyn
 
   // 5. Entreno: empezar, marcar una serie y descartar (con confirmación)
   await page.goto(`${URL}#entreno`);
-  await page.locator('.routine-pick .pick').first().click();
+  const card = page.locator('.routine-card').first();
+  if ((await card.getAttribute('open')) === null) await card.locator('summary').click();
+  await card.getByRole('button', { name: 'Empezar' }).click();
   await page.locator('.workout-bar').waitFor();
   await page.getByRole('button', { name: /Marcar serie 1 como hecha/ }).first().click();
   await page.getByRole('button', { name: 'Descartar' }).first().click();

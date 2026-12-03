@@ -48,11 +48,12 @@ Kynetia está pensada para quien prepara una prueba, como un HYROX, una media ma
 |---|---|
 | **Hoy** | La misión del día (entreno, pasos, agua, sueño, creatina y comida), lo siguiente que toca y la racha. Se pueden completar días anteriores. |
 | **Preparación** | Nota de 0 a 100 según el sueño, la energía, las agujetas y la carga reciente, con la marca a batir en el ejercicio principal del día. |
-| **Planificación** | Plan de 20 semanas hacia la prueba elegida, para cualquier combinación de gimnasio, carrera, natación, ciclismo y HYROX, con fases y descargas. |
-| **Entrenamiento** | Registro de series con propuesta de pesos, temporizador de descanso con aviso, récords al momento y rutinas y sesiones editables. |
-| **Nutrición** | Diario de comidas con más de 370 alimentos, objetivos de calorías y macros según el objetivo, y guía de comidas. |
+| **Planificación** | Plan hasta la prueba elegida (hasta 20 semanas, más corto si la fecha está cerca), para cualquier combinación de gimnasio, carrera, natación, ciclismo y HYROX, de 1 a 6 días cada uno, con fases y descargas. |
+| **Entrenamiento** | Registro de series con propuesta de pesos, descanso editable con aviso, récords al momento, 85 ejercicios con técnica animada, rutinas desplegables y editables y natación por series con enfoques. |
+| **Nutrición** | Diario de comidas con más de 370 alimentos, 63 platos de casa y 26 recetas, objetivos de calorías y macros según el objetivo, y guía de comidas. |
 | **Progreso** | Resumen semanal, gráficas, objetivos con fecha límite, medidas y metabolismo calculado a partir de la evolución del peso. |
-| **Multiplataforma** | Instalable como app, uso sin conexión, sincronización entre dispositivos en segundos y avisos push con la app cerrada. |
+| **Amigos** | Invitaciones con código y comparación de sesiones, kilómetros, tiempos de 5 y 10 km y marcas de fuerza (sin peso corporal ni comida). |
+| **Multiplataforma** | Instalable como app, uso sin conexión, sincronización entre dispositivos en segundos y avisos push con la app cerrada: por la mañana lo que toca entrenar y por la tarde lo que falta. |
 
 <table>
   <tr>

@@ -9,18 +9,21 @@ import {
   DAY_NAMES,
   HYROX_DATE,
   EVENT,
-  START,
+  PLAN_START,
+  TOTAL,
   addDays,
   diffDays,
   dowOf,
   formatLong,
   today,
+  formatShort,
+  weekLabel,
   weekOf,
   weekStart
 } from '../lib/dates.js';
+import { planProgress } from '../lib/profile.js';
 
 import Icon from '../components/Icon.jsx';
-import { reminders } from '../lib/reminders.js';
 import Confetti from '../components/Confetti.jsx';
 import { goalFormat, goalProgress } from '../lib/progress.js';
 import Emblem from '../components/Emblem.jsx';
@@ -42,7 +45,6 @@ export default function Hoy() {
   const isToday = day === d;
   const minDay = addDays(d, -30);
   const w = weekOf(d);
-  const wk = Math.min(20, Math.max(1, w));
   const phase = phaseOf(w);
   const plan = dayPlan(weekOf(day), dowOf(day));
   const h = habitOf(state, day);
@@ -52,7 +54,6 @@ export default function Hoy() {
   const score = items.length ? done / items.length : 0;
   const streak = streaks(state);
   const daysLeft = Math.max(0, diffDays(d, HYROX_DATE));
-  const pending = reminders(state);
   const weekly = weeklySummary(state, d);
   // Meta principal: la que pusiste al empezar o, si no, el objetivo sin cumplir que vence antes
   const meta = (() => {
@@ -91,78 +92,83 @@ export default function Hoy() {
 
       <NextStep items={todayItems} />
 
-      {/* Avisos según la hora */}
-      {pending.length > 0 && (
-        <section className="reminders" aria-label="Avisos">
-          {pending.map((r) => (
-            <a key={r.key} className="reminder" href={r.href}>
-              <span className="rem-icon">
-                <Icon name={r.icon} size={18} />
-              </span>
-              <span className="grow">
-                <b>{r.title}</b>
-                <small className="mute block">{r.text}</small>
-              </span>
-            </a>
-          ))}
-        </section>
-      )}
-
-      {/* Cabecera: semana, cuenta atrás y racha */}
-      <section className="card hero">
-        <div className="row between">
-          <span className="pill">
-            {w >= 1 && w <= 20 ? `Semana ${w} de 20 · ${phase?.n}` : w < 1 ? `Empieza el ${formatLong(START)}` : 'Plan completado'}
-          </span>
-          {DELOAD.includes(w) && <span className="pill alt">Semana de descarga</span>}
-        </div>
-        <div className="hero-row">
-          <div className="countdown">
-            <span className="big-num">
+      {/* Cabecera: tu prueba, cuántos días quedan y cómo vas en el plan. Solo lo importante. */}
+      <section className="card hero hero-lite">
+        <div className="hero-lite-top">
+          <div className="hero-lite-text">
+            <p className="eyebrow">
+              {weekLabel(w) || (w <= 0 || w <= 20 - TOTAL ? `Empieza el ${formatLong(PLAN_START)}` : 'Plan completado')}
+              {weekLabel(w) && phase ? ` · ${phase.n}` : ''}
+              {weekLabel(w) && DELOAD.includes(w) ? ' · descarga' : ''}
+            </p>
+            <h2>{EVENT.real ? EVENT.nombre : 'Tu ciclo de entreno'}</h2>
+            <p className="mute small cap">{EVENT.real ? formatLong(HYROX_DATE) : `Acaba el ${formatLong(HYROX_DATE)}`}</p>
+          </div>
+          <div className="hero-days">
+            <b>
               <CountUp value={daysLeft} />
-            </span>
-            <span>
-              <b>días</b>
-              <br />
-              {EVENT.real ? `para ${EVENT.nombre}` : 'para terminar el ciclo'}
-            </span>
+            </b>
+            <small>{daysLeft === 1 ? 'día' : 'días'}</small>
           </div>
-          <div className="hero-streak">
-            <span className="stat-num">
-              {streak.current} <small>{streak.current === 1 ? 'día' : 'días'}</small>
-            </span>
-            <small>racha actual · mejor {streak.best}</small>
-          </div>
+        </div>
+        <div className="hero-track" role="img" aria-label={`Llevas el ${Math.round(planProgress(d) * 100)} % del plan`}>
+          <i style={{ width: `${Math.max(2, Math.round(planProgress(d) * 100))}%` }} />
+        </div>
+        <div className="hero-track-labels">
+          <span>{formatShort(PLAN_START)}</span>
+          <span>{streak.current > 0 ? `Racha de ${streak.current} ${streak.current === 1 ? 'día' : 'días'}` : 'Empieza tu racha hoy'}</span>
+          <span>{EVENT.real ? 'Prueba' : 'Fin'}</span>
         </div>
         {meta && (
-          <a className="hero-goal" href="#progreso" title="Ver tus objetivos">
-            <span className="hero-goal-top">
-              <small>Tu meta</small>
-              <b>{meta.n}</b>
-              <span className="hero-goal-now">
-                {meta.p.now != null ? `ahora ${goalFormat(meta, meta.p.now)}` : 'aún sin marca'} · {Math.round(meta.p.pct * 100)} %
-              </span>
-            </span>
-            <span className="hero-goal-bar" aria-hidden="true">
-              <i style={{ width: `${Math.max(3, Math.round(meta.p.pct * 100))}%` }} />
-            </span>
+          <a className="hero-goal-line" href="#progreso" title="Ver tus objetivos">
+            <small>Tu meta</small>
+            <b>{meta.n}</b>
+            <span>{meta.p.now != null ? `ahora ${goalFormat(meta, meta.p.now)}` : 'aún sin marca'}</span>
           </a>
         )}
-        <div className="lanes" role="img" aria-label={`Semana ${wk} de 20`}>
-          {Array.from({ length: 20 }, (_, i) => (
-            <i key={i} className={i + 1 < w ? 'done' : i + 1 === w ? 'now' : ''} title={`Semana ${i + 1}`} />
-          ))}
-        </div>
-        {phase && <p className="tip">{phase.tip}</p>}
       </section>
 
       {weekly && <WeeklyCard data={weekly} />}
 
       {layout === 'stack' && ready}
 
-      <div className="grid-2">
+        {/* Semana */}
+        <section className="card">
+          <div className="row between">
+            <h2>{weekLabel(w) || 'Esta semana'}</h2>
+            <a className="btn ghost small-btn" href="#plan">
+              Ver plan
+            </a>
+          </div>
+          <div className="week">
+            {DAY_NAMES.map((name, i) => {
+              const dd = addDays(weekStart(w), i);
+              const p = dayPlan(w, i);
+              const s = dd <= d && hasData(state, dd) ? dayScore(state, dd) : null;
+              const label = [p.gym, p.run && p.run !== 'Descanso' ? 'Correr' : null, p.bike ? 'Bici' : null, p.swim ? 'Nadar' : null].filter(Boolean).join(' + ') || 'Descanso';
+              return (
+                <button
+                  key={name}
+                  type="button"
+                  className={`day ${dd === d ? 'today' : ''} ${dd === day && !isToday ? 'sel' : ''}`}
+                  disabled={dd > d || dd < minDay}
+                  title={dd <= d ? 'Ver y editar este día' : undefined}
+                  onClick={() => setDay(dd)}
+                >
+                  <b>{name}</b>
+                  <small>{label}</small>
+                  <span className="day-score" style={{ '--p': s == null ? 0 : Math.round(s * 100) }}>
+                    {s == null ? '' : s >= 1 ? '✓' : `${Math.round(s * 100)}%`}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+
+      <div className="hoy-mission">
         {/* Misión del día */}
-        <section className={`card ${isToday ? '' : 'past-day'}`}>
+        <section className={`card mission-card ${isToday ? '' : 'past-day'}`}>
           <div className="day-nav mission-nav">
             <button type="button" className="icon-btn" aria-label="Día anterior" disabled={day <= minDay} onClick={() => setDay(addDays(day, -1))}>
               ‹
@@ -217,61 +223,7 @@ export default function Hoy() {
           </ul>
         </section>
 
-        <div className="stack">
-          {/* Agua */}
-          <section className="card">
-            <h2>Agua y sueño{isToday ? '' : ` · ${dayLabel}`}</h2>
-            <div className="glasses" role="img" style={{ '--n': state.settings.aguaObj }} aria-label={`${h.agua || 0} de ${state.settings.aguaObj} vasos`}>
-              {Array.from({ length: state.settings.aguaObj }, (_, i) => (
-                <i key={i} className={i < (h.agua || 0) ? 'on' : ''} />
-              ))}
-            </div>
-            <div className="row between small">
-              <span>
-                {h.agua || 0} de {state.settings.aguaObj} vasos · {fmt(((h.agua || 0) * 0.25).toFixed(2) * 1)} L
-              </span>
-              <span>
-                Sueño: <b>{h.sueno != null ? `${fmt(h.sueno)} h` : '—'}</b>
-              </span>
-            </div>
-          </section>
 
-          {/* Semana */}
-          <section className="card">
-            <div className="row between">
-              <h2>Semana {wk}</h2>
-              <a className="btn ghost small-btn" href="#plan">
-                Ver plan
-              </a>
-            </div>
-            <div className="week">
-              {DAY_NAMES.map((name, i) => {
-                const dd = addDays(weekStart(wk), i);
-                const p = dayPlan(wk, i);
-                const s = dd <= d && hasData(state, dd) ? dayScore(state, dd) : null;
-                const label = [p.gym, p.run && p.run !== 'Descanso' ? 'Correr' : null, p.bike ? 'Bici' : null, p.swim ? 'Nadar' : null].filter(Boolean).join(' + ') || 'Descanso';
-                return (
-                  <button
-                    key={name}
-                    type="button"
-                    className={`day ${dd === d ? 'today' : ''} ${dd === day && !isToday ? 'sel' : ''}`}
-                    disabled={dd > d || dd < minDay}
-                    title={dd <= d ? 'Ver y editar este día' : undefined}
-                    onClick={() => setDay(dd)}
-                  >
-                    <b>{name}</b>
-                    <small>{label}</small>
-                    <span className="day-score" style={{ '--p': s == null ? 0 : Math.round(s * 100) }}>
-                      {s == null ? '' : `${Math.round(s * 100)}%`}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </section>
-
-          <GoalsMini state={state} />
-        </div>
       </div>
     </div>
   );
@@ -292,49 +244,6 @@ export default function Hoy() {
       </div>
     );
   return page;
-}
-
-/* Tus objetivos más cercanos (o un acceso rápido para crearlos) */
-function GoalsMini({ state }) {
-  const open = () => sessionStorage.setItem('kynetia-goals', 'suggest');
-  const list = (state.goals || [])
-    .map((g) => ({ g, p: goalProgress(state, g) }))
-    .filter((x) => !x.p.done)
-    .sort((a, b) => (a.g.due || '9999') < (b.g.due || '9999') ? -1 : 1)
-    .slice(0, 3);
-  return (
-    <section className="card">
-      <div className="row between">
-        <h2 className="no-margin">Objetivos</h2>
-        <a className="btn ghost small-btn" href="#progreso" onClick={open}>
-          {list.length ? 'Ver todos' : 'Añadir'}
-        </a>
-      </div>
-      {list.length ? (
-        <ul className="goals goals-mini">
-          {list.map(({ g, p }) => (
-            <li key={g.id}>
-              <div className="row between">
-                <b>{g.n}</b>
-                <small className="mute">{Math.round(p.pct * 100)} %</small>
-              </div>
-              <div className="meter-track">
-                <i style={{ width: `${Math.max(2, p.pct * 100)}%` }} />
-              </div>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p className="mute small">
-          Aún no tienes objetivos.{' '}
-          <a href="#progreso" onClick={open}>
-            Elige unos sugeridos con un toque
-          </a>
-          .
-        </p>
-      )}
-    </section>
-  );
 }
 
 /* «Lo siguiente»: una sola cosa que hacer ahora, con su botón */
@@ -389,7 +298,7 @@ function NextStep({ items }) {
       href={pick.href || undefined}
       onClick={() => {
         if (pick.tab) sessionStorage.setItem('kynetia-tab', pick.tab);
-        if (pick.href === '#comida') sessionStorage.setItem('kynetia-food-view', 'guia');
+        if (pick.href === '#comida') sessionStorage.setItem('kynetia-food-open', 'guia');
       }}
     >
       <span className="next-ico">

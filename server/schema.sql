@@ -14,8 +14,10 @@ CREATE TABLE IF NOT EXISTS users (
   failed_logins  integer NOT NULL DEFAULT 0,
   locked_until   timestamptz,
   created_at     timestamptz NOT NULL DEFAULT now(),
-  last_login_at  timestamptz
+  last_login_at  timestamptz,
+  last_seen_at   timestamptz
 );
+ALTER TABLE users ADD COLUMN IF NOT EXISTS last_seen_at timestamptz;
 
 -- Sesiones: se guarda solo el hash del token de la cookie
 CREATE TABLE IF NOT EXISTS sessions (
@@ -114,3 +116,15 @@ CREATE TABLE IF NOT EXISTS live_sessions (
   rest_end    timestamptz,
   updated_at  timestamptz NOT NULL DEFAULT now()
 );
+
+-- Amigos: código para invitar y la relación entre dos usuarios
+ALTER TABLE users ADD COLUMN IF NOT EXISTS friend_code text UNIQUE;
+CREATE TABLE IF NOT EXISTS friendships (
+  user_id    uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  friend_id  uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  status     text NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'accepted')),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (user_id, friend_id),
+  CHECK (user_id <> friend_id)
+);
+CREATE INDEX IF NOT EXISTS friendships_friend_idx ON friendships(friend_id);

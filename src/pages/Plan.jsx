@@ -4,13 +4,11 @@ import PlanWizard from './plan/PlanWizard.jsx';
 import EventPicker from '../components/EventPicker.jsx';
 import { useStore } from '../store/StoreContext.jsx';
 import { SPLITS, PRIORITIES } from '../lib/generator.js';
-import { useGuide } from '../components/Guide.jsx';
 import { DEFAULT_TEMPLATE, dayPlan, phaseOf, planRoutines, routineName } from '../lib/plan.js';
-import { DAY_NAMES, DEFAULT_EVENT, EVENT, HYROX_DATE, START, addDays, formatLong, formatShort, today, weekOf, weekStart } from '../lib/dates.js';
+import { DAY_NAMES, DEFAULT_EVENT, EVENT, HYROX_DATE, OFFSET, PLAN_START, TOTAL, addDays, formatLong, formatShort, today, weekOf, weekStart } from '../lib/dates.js';
 
 export default function Plan() {
   const current = weekOf(today());
-  const { open } = useGuide();
   const { state, setState, notify } = useStore();
   const [wizard, setWizard] = useState(false);
   const [editEvent, setEditEvent] = useState(null);
@@ -18,7 +16,7 @@ export default function Plan() {
   function saveEvent() {
     const e = editEvent;
     if (e.tipo !== 'ninguna' && !e.fecha) return notify('Elige la fecha de la prueba');
-    const evento = e.tipo === 'ninguna' ? { tipo: 'ninguna', inicio: today() } : { tipo: e.tipo, nombre: (e.nombre || '').trim() || 'Mi prueba', fecha: e.fecha };
+    const evento = e.tipo === 'ninguna' ? { tipo: 'ninguna', inicio: today() } : { tipo: e.tipo, nombre: (e.nombre || '').trim() || 'Mi prueba', fecha: e.fecha, inicio: today() };
     setState((s) => ({ ...s, settings: { ...s.settings, evento }, daySwaps: {} }));
     setEditEvent(null);
     notify('Plan recalculado para tu prueba');
@@ -26,6 +24,10 @@ export default function Plan() {
   const cfg = state.plan?.config;
   const template = state.plan?.template || DEFAULT_TEMPLATE;
   const routines = planRoutines();
+  // Tus semanas: si la prueba está cerca, el plan es más corto (semana 1 = esta semana)
+  const weeks = Array.from({ length: TOTAL }, (_, i) => OFFSET + i + 1);
+  const uw = (w) => w - OFFSET;
+  const phases = PHASES.map((p, i) => ({ ...p, i, a2: Math.max(p.a, OFFSET + 1) - OFFSET, b2: p.b - OFFSET })).filter((p) => p.b2 >= 1);
 
   return (
     <div className="page">
@@ -37,7 +39,7 @@ export default function Plan() {
             <p className="eyebrow">Tu prueba</p>
             <h2 className="no-margin">{EVENT.real ? EVENT.nombre : 'Sin prueba · ciclos de 20 semanas'}</h2>
             <p className="mute small no-margin">
-              {EVENT.real ? `${formatLong(HYROX_DATE)} · ` : ''}el plan va del {formatShort(START)} al {formatShort(addDays(START, 139))}
+              {EVENT.real ? `${formatLong(HYROX_DATE)} · ` : ''}tu plan de {TOTAL} semanas va del {formatShort(PLAN_START)} al {formatShort(addDays(PLAN_START, TOTAL * 7 - 1))}
             </p>
           </div>
           {!editEvent && (
@@ -102,18 +104,25 @@ export default function Plan() {
             </div>
           ))}
         </div>
+        <p className="mute small plan-routines-link">
+          Las rutinas de gimnasio, con sus ejercicios, se ven y se editan en{' '}
+          <a href="#entreno" onClick={() => sessionStorage.setItem('kynetia-tab', 'gym')}>
+            Entreno → Gimnasio
+          </a>
+          .
+        </p>
       </section>
 
       <section className="card">
-        <h2>Las 20 semanas</h2>
-        <div className="plan-track" role="group" aria-label={`Semana ${current} de 20`}>
-          {Array.from({ length: 20 }, (_, i) => i + 1).map((w) => {
+        <h2>Tus {TOTAL} semanas</h2>
+        <div className="plan-track" role="group" aria-label={`Semana ${uw(current)} de ${TOTAL}`} style={{ gridTemplateColumns: `repeat(${TOTAL}, 1fr)` }}>
+          {weeks.map((w) => {
             const pi = PHASES.findIndex((p) => w >= p.a && w <= p.b);
             return (
               <span
                 key={w}
                 className={`ph${pi} ${w < current ? 'past' : ''} ${w === current ? 'now' : ''} ${DELOAD.includes(w) ? 'deload' : ''}`}
-                title={`Semana ${w} · ${PHASES[pi].n}${DELOAD.includes(w) ? ' · descarga' : ''}`}
+                title={`Semana ${uw(w)} · ${PHASES[pi].n}${DELOAD.includes(w) ? ' · descarga' : ''}`}
               >
                 {w === current && <i className="you">Estás aquí</i>}
               </span>
@@ -121,15 +130,15 @@ export default function Plan() {
           })}
         </div>
         <div className="phase-list">
-          {PHASES.map((p, i) => {
+          {phases.map((p) => {
             const on = current >= p.a && current <= p.b;
             return (
               <div key={p.n} className={on ? 'on' : ''}>
-                <span className={`dot ph${i}`} />
+                <span className={`dot ph${p.i}`} />
                 <span className="grow">
                   <b>{p.n}</b>
                   <small className="mute block">
-                    Semana{p.b > p.a ? `s ${p.a}-${p.b}` : ` ${p.a}`}
+                    Semana{p.b2 > p.a2 ? `s ${p.a2}-${p.b2}` : ` ${p.a2}`}
                   </small>
                 </span>
               </div>
@@ -142,13 +151,13 @@ export default function Plan() {
           </p>
         )}
 
-        {Array.from({ length: 20 }, (_, i) => i + 1).map((w) => (
+        {weeks.map((w) => (
           <details key={w} className={`week-row ${w === current ? 'is-now' : ''} ${w < current ? 'is-past' : ''}`} open={w === current}>
             <summary>
-              <span className="wk-num">{w}</span>
+              <span className="wk-num">{uw(w)}</span>
               <span className="wk-main">
                 <b>
-                  Semana {w}
+                  Semana {uw(w)}
                   {w === current && <em>Ahora</em>}
                 </b>
                 <small>
@@ -179,33 +188,6 @@ export default function Plan() {
         ))}
       </section>
 
-      <section className="card">
-        <h2>Rutinas</h2>
-        <div className="routines">
-          {Object.entries(routines).map(([code, r]) => (
-            <div key={code} className="routine">
-              <h3>
-                <span className="code">{code}</span> {r.n}
-              </h3>
-              <ul>
-                {r.ex.map(([name, sets, reps]) => (
-                  <li key={name}>
-                    <button type="button" className="link-text" onClick={() => open(name)}>
-                      {name}
-                    </button>
-                    <span className="num">
-                      {sets} × {reps}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
-        <p className="mute small">
-          Deja 1-2 repeticiones en recámara. Cuando llegues al tope del rango en todas las series, sube el peso.
-        </p>
-      </section>
     </div>
   );
 }

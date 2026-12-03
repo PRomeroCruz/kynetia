@@ -46,7 +46,8 @@ function ensureTable() {
   ready ??= query(`CREATE TABLE IF NOT EXISTS live_sessions (
       user_id uuid PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
       data jsonb, rest_token text, rest_end timestamptz,
-      updated_at timestamptz NOT NULL DEFAULT now())`).catch((e) => {
+      updated_at timestamptz NOT NULL DEFAULT now());
+    ALTER TABLE users ADD COLUMN IF NOT EXISTS last_seen_at timestamptz`).catch((e) => {
     ready = null;
     throw e;
   });
@@ -68,6 +69,8 @@ router.get(
            ON l.user_id = $1 AND l.data IS NOT NULL AND l.updated_at > now() - interval '${STALE_HOURS} hours'`,
       [req.user.id]
     );
+    // Presencia: «en línea» / «visto hace…» en el panel de administración (como mucho una escritura cada 30 s)
+    query(`UPDATE users SET last_seen_at = now() WHERE id = $1 AND (last_seen_at IS NULL OR last_seen_at < now() - interval '30 seconds')`, [req.user.id]).catch(() => {});
     res.json({ live: rows[0]?.data || null, updatedAt: rows[0]?.updated_at || null, version: rows[0]?.version || 0 });
   })
 );

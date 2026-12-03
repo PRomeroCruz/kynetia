@@ -8,6 +8,14 @@ const PATHS = {
   progreso: <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />,
   metabolismo: <path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1-5 1-8.5z" />,
   plan: <><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /></>,
+  amigos: (
+    <>
+      <circle cx="9" cy="8" r="3.2" />
+      <path d="M3 19c.6-3.4 3-5.4 6-5.4s5.4 2 6 5.4" />
+      <circle cx="17" cy="9" r="2.6" />
+      <path d="M16 13.8c2.5.1 4.3 1.8 4.9 4.6" />
+    </>
+  ),
   perfil: <><circle cx="12" cy="8" r="4" /><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" /></>,
   abajo: <path d="M6 9l6 6 6-6" />,
   menu: <path d="M4 7h16M4 12h16M4 17h16" />,

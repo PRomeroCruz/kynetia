@@ -11,14 +11,16 @@ import { ROUTINES } from '../../data/plan.js';
 import { useStore } from '../../store/StoreContext.jsx';
 import { useWorkout } from '../../store/WorkoutContext.jsx';
 import { dayPlan, planRoutines, routine } from '../../lib/plan.js';
-import { DAY_NAMES, addDays, dowOf, formatShort, today, weekOf, weekStart } from '../../lib/dates.js';
+import { DAY_NAMES, addDays, dowOf, formatShort, today, weekLabel, weekOf, weekStart } from '../../lib/dates.js';
 import { DELOAD } from '../../data/plan.js';
 import { exInfo, nf, sessionSets, sessionVolume } from '../../lib/training.js';
-import { needsLighter, newDraft, routineOf } from '../../lib/workout.js';
+import { fmtRest, needsLighter, newDraft, restOf, routineOf } from '../../lib/workout.js';
+import { useGuide } from '../../components/Guide.jsx';
 import { habitOf } from '../../lib/mission.js';
 
 export default function GymTab() {
-  const { state, setState, removeItem, updateItem, notify } = useStore();
+  const { state, setState, removeItem, updateItem, addItem, notify } = useStore();
+  const { open: openGuide } = useGuide();
   const [editing, setEditing] = useState(null); // código de la rutina que se edita
   const { draft, setDraft } = useWorkout();
   const ask = useConfirm();
@@ -29,11 +31,16 @@ export default function GymTab() {
       const ok = await ask({ title: '¿Cambiar de entreno?', text: `Tienes ${draft.rn} a medias. Si empiezas otra rutina, se pierde lo que llevas.`, ok: 'Empezar la otra', danger: true });
       if (!ok) return;
     }
-    if (!draft || draft.rut !== code) setDraft(newDraft(code, state.workouts, state.customRoutines, habitOf(state, today())));
+    if (!draft || draft.rut !== code) setDraft(newDraft(code, state.workouts, state.customRoutines, habitOf(state, today()), state.settings?.restPrefs));
   }
 
   /* Guarda los cambios de una rutina: del plan (se copia al plan propio) o propia */
   function saveRoutine(code, r) {
+    if (code === 'new') {
+      addItem('customRoutines', { n: r.n, ex: r.ex });
+      setEditing(null);
+      return notify(`Rutina «${r.n}» creada: ya la tienes en la lista`);
+    }
     const own = state.customRoutines.find((x) => x.id === code);
     if (own) updateItem('customRoutines', code, { n: r.n, ex: r.ex });
     else
@@ -45,12 +52,29 @@ export default function GymTab() {
     notify('Rutina guardada: las próximas sesiones ya salen así');
   }
 
+  async function removeRoutine(code) {
+    const r = routineOf(code, state.customRoutines);
+    const ok = await ask({ title: `¿Borrar «${r.n}»?`, text: 'Las sesiones que ya hiciste con ella no se borran.', ok: 'Borrar rutina', danger: true });
+    if (ok) {
+      removeItem('customRoutines', code);
+      notify('Rutina borrada');
+    }
+  }
+
+  if (editing === 'new' && !draft)
+    return (
+      <>
+        <p className="note">Crea tu propia rutina: elige los ejercicios, las series, las repeticiones y el descanso de cada uno.</p>
+        <RoutineEditor value={{ n: '', ex: [] }} onCancel={() => setEditing(null)} onSave={(x) => saveRoutine('new', x)} notify={notify} />
+      </>
+    );
+
   if (editing && !draft) {
     const r = routineOf(editing, state.customRoutines);
     return (
       <>
         <p className="note">
-          Editando <b>{r.n}</b>. Cambia ejercicios, series o repeticiones; las sesiones que ya hiciste no cambian.
+          Editando <b>{r.n}</b>. Cambia ejercicios, series, repeticiones o descansos; las sesiones que ya hiciste no cambian.
         </p>
         <RoutineEditor value={{ id: editing, n: r.n, ex: r.ex.map((e) => [...e]) }} onCancel={() => setEditing(null)} onSave={(x) => saveRoutine(editing, x)} notify={notify} />
       </>
@@ -64,39 +88,67 @@ export default function GymTab() {
       ) : (
         <>
         <TodayCard state={state} plan={plan} onStart={start} />
-        <h3 className="section-label">Todas las rutinas</h3>
-        <div className="routine-pick">
-          {[...Object.keys(planRoutines()), ...state.customRoutines.map((r) => r.id), 'L'].map((code) => {
+        <div className="row between routines-head">
+          <h3 className="section-label no-margin">Tus rutinas</h3>
+          <div className="row nowrap">
+            <button type="button" className="btn small-btn" onClick={() => start('L')}>
+              Sesión libre
+            </button>
+            <button type="button" className="btn small-btn primary" onClick={() => setEditing('new')}>
+              + Crear rutina
+            </button>
+          </div>
+        </div>
+        <div className="routine-list">
+          {[...Object.keys(planRoutines()), ...state.customRoutines.map((r) => r.id)].map((code) => {
+            const r = routineOf(code, state.customRoutines);
             const isToday = plan.gym === code;
+            const own = !routine(code);
             return (
-              <div key={code} className="pick-wrap">
-              <button type="button" className={`pick ${isToday ? 'today' : ''}`} onClick={() => start(code)}>
-                <span className="code">{code === 'L' ? '+' : routine(code) ? code : '★'}</span>
-                <span className="grow">
-                  <b>{routineOf(code, state.customRoutines).n}</b>
-                  <small>
-                    {code === 'L'
-                      ? 'Elige tú los ejercicios'
-                      : `${routineOf(code, state.customRoutines).ex.length} ejercicios${routine(code) ? '' : ' · propia'}`}
-                    {isToday ? ' · toca hoy' : ''}
-                  </small>
-                </span>
-              </button>
-              {code !== 'L' && (
-                <button type="button" className="pick-edit" aria-label={`Editar ${routineOf(code, state.customRoutines).n}`} title="Editar rutina" onClick={() => setEditing(code)}>
-                  <Icon name="lapiz" size={16} />
-                </button>
-              )}
-              </div>
+              <details key={code} className={`routine-card ${isToday ? 'today' : ''}`} open={isToday}>
+                <summary>
+                  <span className="code">{own ? '★' : code}</span>
+                  <span className="grow">
+                    <b>{r.n}</b>
+                    <small>
+                      {r.ex.length} ejercicios · {r.ex.reduce((a, e) => a + (Number(e[1]) || 0), 0)} series{own ? ' · tuya' : ''}
+                      {isToday ? ' · toca hoy' : ''}
+                    </small>
+                  </span>
+                  <span className="routine-chev" aria-hidden="true">
+                    <Icon name="abajo" size={16} />
+                  </span>
+                </summary>
+                <ol className="routine-ex">
+                  {r.ex.map(([name, sets, reps, rest], i) => (
+                    <li key={`${name}${i}`}>
+                      <button type="button" className="link-text" onClick={() => openGuide(name)}>
+                        {name}
+                      </button>
+                      <span className="num">
+                        {sets} × {reps}
+                      </span>
+                      <small className="mute">{fmtRest(restOf({ n: name, rest }, state.settings?.restPrefs))}</small>
+                    </li>
+                  ))}
+                  {!r.ex.length && <li className="mute">Sin ejercicios todavía.</li>}
+                </ol>
+                <div className="routine-actions">
+                  <button type="button" className="btn small-btn primary" onClick={() => start(code)}>
+                    Empezar
+                  </button>
+                  <button type="button" className="btn small-btn" onClick={() => setEditing(code)}>
+                    <Icon name="lapiz" size={14} /> Editar
+                  </button>
+                  {own && (
+                    <button type="button" className="btn small-btn ghost" onClick={() => removeRoutine(code)}>
+                      <Icon name="papelera" size={14} /> Borrar
+                    </button>
+                  )}
+                </div>
+              </details>
             );
           })}
-          <a className="pick new-routine" href="#ejercicios" onClick={() => sessionStorage.setItem('kynetia-ex-tab', 'routines')}>
-            <span className="code">+</span>
-            <span className="grow">
-              <b>Crear una rutina</b>
-              <small>En Ejercicios → Mis rutinas</small>
-            </span>
-          </a>
         </div>
         </>
       )}
@@ -250,7 +302,7 @@ function TodayCard({ state, plan, onStart }) {
       <div className="today-main">{body}</div>
       <div className="week-strip" role="img" aria-label={`Esta semana: ${doneWeek} de ${planned} sesiones`}>
         <div className="row between">
-          <b>Semana {week >= 1 && week <= 20 ? week : ''}</b>
+          <b>{weekLabel(week) || 'Esta semana'}</b>
           <span className="mute small">
             {doneWeek} de {planned} sesiones
           </span>

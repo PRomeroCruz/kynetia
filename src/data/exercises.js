@@ -4,6 +4,8 @@
               incremento de peso (kg), unidad, pasos, claves, errores]
    ========================================================= */
 
+import { EXTRA_EXERCISES } from './exercises-extra.js';
+
 /* Grupos musculares: [nombre, series mínimas y máximas por semana] */
 export const MUSCLES = {pecho:['Pecho',12,20],hombro:['Hombro',10,16],biceps:['Bíceps',8,14],triceps:['Tríceps',8,14],cuad:['Cuádriceps',9,15],isq:['Glúteo/isquio',6,10],gem:['Gemelo',4,8],espalda:['Espalda',5,10],core:['Core',4,10]};
 
@@ -44,3 +46,6 @@ export const EXERCISES = {
 'Trineo empuje + arrastre':['sled',null,['cuad','isq'],150,0,'m',['Empuje: manos en los postes, brazos estirados y cuerpo inclinado a unos 45°.','Da pasos cortos y potentes empujando el suelo hacia atrás.','Arrastre: agarra la cuerda y camina hacia atrás tirando mano sobre mano.','Mantén la espalda recta en las dos fases.'],['Empuje: piensa en correr con pasos cortos.','Arrastre: usa piernas y cadera, no solo brazos.'],['Levantarte demasiado y perder el ángulo.','Pasos largos que te frenan.']],
 'Farmer carry':['farmer','db',['core'],90,2,'m',['Coge dos mancuernas o kettlebells pesadas desde el suelo como un peso muerto.','De pie, hombros atrás y abdomen firme.','Camina con pasos cortos y rápidos.','Deja los pesos en el suelo de forma controlada.'],['Mira al frente y no dejes que los pesos se balanceen.','El agarre es lo primero que falla: entrénalo.'],['Encorvarte hacia delante.','Pasos largos y lentos.']],
 'Burpees con salto':['burpee',null,['core','cuad'],90,0,'reps',['Desde de pie, agáchate y apoya las manos en el suelo.','Lleva los pies atrás y baja el pecho al suelo.','Recoge los pies hacia las manos.','Salta hacia delante con los dos pies a la vez.'],['En Hyrox el pecho toca el suelo en cada repetición.','Ritmo constante: mejor lento sin parar que rápido y parando.'],['Saltos demasiado largos que te agotan.','Aterrizar con las rodillas hacia dentro.']]};
+
+/* Biblioteca ampliada (sin pisar los de arriba) */
+for (const [k, v] of Object.entries(EXTRA_EXERCISES)) if (!EXERCISES[k]) EXERCISES[k] = v;

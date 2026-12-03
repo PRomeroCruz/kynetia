@@ -8,7 +8,7 @@ import PushHint from './PushHint.jsx';
 import { useConfirm } from '../../components/Confirm.jsx';
 import ExercisePicker from '../../components/ExercisePicker.jsx';
 import Elapsed from '../../components/Elapsed.jsx';
-import { isRecordSet, makeExercise, nextPending, routineOf, setRecord, toggleSetIn } from '../../lib/workout.js';
+import { fmtRest, isRecordSet, makeExercise, nextPending, restOf, routineOf, setRecord, toggleSetIn } from '../../lib/workout.js';
 import Icon from '../../components/Icon.jsx';
 import ExerciseFigure from '../../components/ExerciseFigure.jsx';
 import { useGuide } from '../../components/Guide.jsx';
@@ -46,7 +46,7 @@ function finishedNotice(draft, ex, records) {
 
 export default function Workout() {
   const { draft, setDraft, counts } = useWorkout();
-  const { state, addItem, notify } = useStore();
+  const { state, addItem, notify, updateSettings } = useStore();
   const { open } = useGuide();
   const ask = useConfirm();
   const [picker, setPicker] = useState(false);
@@ -137,7 +137,7 @@ export default function Workout() {
   }
 
   function addExercise(n) {
-    edit((d) => d.ex.push(makeExercise(n, '', 3, state.workouts)));
+    edit((d) => d.ex.push(makeExercise(n, '', 3, state.workouts, state.settings?.restPrefs?.[n])));
     setPicker(false);
     notify(`Añadido: ${n}`);
   }
@@ -197,10 +197,16 @@ export default function Workout() {
               </button>
               <div className="grow">
                 <h3>{x.n}</h3>
-                <small className="mute">
-                  {x.target && `${x.target} · `}descanso {Math.floor(info.rest / 60)}:{String(info.rest % 60).padStart(2, '0')}
-                </small>
+                {x.target && <small className="mute">{x.target}</small>}
               </div>
+              <RestControl
+                secs={restOf(x)}
+                onChange={(secs) => {
+                  edit((d) => (d.ex[i].rest = secs));
+                  // Se recuerda para la próxima vez que hagas este ejercicio
+                  updateSettings({ restPrefs: { ...(state.settings?.restPrefs || {}), [x.n]: secs } });
+                }}
+              />
             </div>
             <div className="ex-chips">
               <button type="button" className="chip-btn" onClick={() => open(x.n)}>
@@ -320,5 +326,26 @@ export default function Workout() {
       </section>
 
     </>
+  );
+}
+
+/* Descanso de un ejercicio: se cambia en pasos de 15 s (10 s – 10 min) */
+const REST_STEPS = [15, 30, 45, 60, 75, 90, 105, 120, 150, 180, 210, 240, 300, 360, 420, 480, 600];
+function RestControl({ secs, onChange }) {
+  const down = [...REST_STEPS].reverse().find((x) => x < secs) ?? secs;
+  const up = REST_STEPS.find((x) => x > secs) ?? secs;
+  return (
+    <div className="rest-ctl" role="group" aria-label={`Descanso: ${fmtRest(secs)}`}>
+      <button type="button" aria-label="Menos descanso" disabled={down === secs} onClick={() => onChange(down)}>
+        −
+      </button>
+      <span>
+        <small>Descanso</small>
+        <b>{fmtRest(secs)}</b>
+      </span>
+      <button type="button" aria-label="Más descanso" disabled={up === secs} onClick={() => onChange(up)}>
+        +
+      </button>
+    </div>
   );
 }

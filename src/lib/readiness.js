@@ -25,8 +25,9 @@ export function readiness(state, d, h = {}) {
     { key: 'energia', label: 'Energía', value: h.energia != null ? (h.energia - 1) / 4 : null, text: h.energia != null ? `${h.energia} / 5` : 'sin apuntar' },
     { key: 'agujetas', label: 'Agujetas', value: h.agujetas != null ? (5 - h.agujetas) / 4 : null, text: h.agujetas != null ? `${h.agujetas} / 5` : 'sin apuntar' },
     { key: 'carga', label: 'Carga (3 días)', value: clamp(1 - Math.max(0, sessions - 1) * 0.22), text: `${sessions} ${sessions === 1 ? 'sesión' : 'sesiones'}` }
-  ];
-  const score = Math.round(factors.reduce((a, f) => a + W[f.key] * (f.value ?? 0.6), 0) * 100);
+  ].filter((f) => f.key !== 'sueno' || state.settings?.sueno !== false); // si no apuntas el sueño, no cuenta
+  const wsum = factors.reduce((a, f) => a + W[f.key], 0);
+  const score = Math.round((factors.reduce((a, f) => a + W[f.key] * (f.value ?? 0.6), 0) / wsum) * 100);
   const missing = factors.filter((f) => f.value == null).length;
 
   const level =

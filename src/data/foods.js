@@ -1,3 +1,4 @@
+import { MORE_PLATES, MORE_RECIPES } from './foods-more.js';
 /* =========================================================
    Comida: alimentos, platos de casa, cenas y comidas guardadas
    Valores por 100 g (o 100 ml): kcal, proteína, hidratos, grasa
@@ -38,3 +39,7 @@ export const RECIPES = [
 
 /* Comidas guardadas por defecto: el batido de calorías */
 export const DEFAULT_TEMPLATES = [{id:'batido',n:'Batido de calorías',items:[['Leche entera (ml)',600],['Crema de avena',100],['Crema de cacahuete',10],['Plátano',120]]}];
+
+/* Más platos y recetas (foods-more.js) */
+PLATES.push(...MORE_PLATES.filter(([n]) => !PLATES.some((x) => x[0] === n)));
+RECIPES.push(...MORE_RECIPES.filter((r) => !RECIPES.some((x) => x.n === r.n)));

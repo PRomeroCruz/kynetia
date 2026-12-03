@@ -1,5 +1,18 @@
 # Cambios
 
+## 1.13.0 · 3 dic 2026
+- **Plan con la duración real**: si tu prueba está a menos de 20 semanas, el plan empieza en la semana 1 la semana en que lo creas (por ejemplo, «Semana 1 de 11» para un 10K el 14 de febrero), no en la 10 de 20.
+- **Descansos editables**: en cada ejercicio de la sesión (− / +, de 15 s a 10 min), que se recuerdan para la próxima vez, y en el editor de rutinas.
+- **Rutinas en Entreno**: lista desplegable con todos los ejercicios, series, repeticiones y descanso; empezar, editar, crear una rutina propia o hacer una sesión libre. Ya no están al final de Plan.
+- **Avisos aunque no abras la app**: cada mañana (8:00) «Hoy toca entrenar» con lo del día, y por la tarde (19:00) lo que te falte. El de la mañana se puede quitar.
+- **Hoy más limpio**: cabecera con tu semana, la prueba, los días que faltan, la racha y tu meta en una línea; sin la tarjeta de agua y sueño (ya están en la misión), sin objetivos repetidos y sin la lista de avisos. La semana y la misión ocupan todo el ancho.
+- **Qué cuenta en tu día**: en Perfil se pueden quitar agua, sueño, pasos, pesarte y creatina de la misión y de los avisos.
+- **Comida** se abre siempre en tu diario (solo «Ver guía» abre la guía).
+- **Guía de 12 pasos** que recorre Hoy, Entreno, Comida, Progreso, Plan y Perfil.
+- **Amigos**: añade amigos con tu código (KYN-…) o su correo y compárate en sesiones, racha, toneladas, kilómetros, mejores 5 y 10 km, bici, natación y marcas de fuerza.
+- **Admin**: quién está en línea ahora y cuándo se vio por última vez a cada usuario (no solo el último inicio de sesión).
+- **Más contenido**: 85 ejercicios (49 nuevos), 63 platos de casa (con buscador) y 26 recetas.
+
 ## 1.12.0 · 3 dic 2026
 - **Hasta 6 días de cada deporte**: carrera, bici, natación y estaciones HYROX van ahora de 1 a 6 (el gimnasio, de 2 a 6). Si no caben en días distintos, el plan junta dos deportes el mismo día (nunca dos sesiones del mismo).
 - **Natación por series**: apunta tu sesión serie a serie (veces × metros, estilo, descanso, tiempo y nota), por ejemplo 1.000 m crol + 500 m mariposa. Se puede empezar vacía, desde la sesión del plan, desde un enfoque o desde tus plantillas, reordenar y quitar series, y guardarla como plantilla. En el historial se ven las series y se puede repetir.

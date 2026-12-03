@@ -2,7 +2,7 @@ import { useState } from 'react';
 import ExerciseFigure from '../../components/ExerciseFigure.jsx';
 import { useStore } from '../../store/StoreContext.jsx';
 import { planRoutines } from '../../lib/plan.js';
-import { allExerciseNames } from '../../lib/training.js';
+import { allExerciseNames, exInfo } from '../../lib/training.js';
 import { newDraft } from '../../lib/workout.js';
 import ExercisePicker from '../../components/ExercisePicker.jsx';
 import { useWorkout } from '../../store/WorkoutContext.jsx';
@@ -14,7 +14,7 @@ export default function MyRoutines() {
   const { setDraft } = useWorkout();
 
   function startWorkout(id) {
-    setDraft(newDraft(id, state.workouts, state.customRoutines));
+    setDraft(newDraft(id, state.workouts, state.customRoutines, {}, state.settings?.restPrefs));
     sessionStorage.setItem('kynetia-tab', 'gym');
     window.location.hash = '#entreno';
   }
@@ -112,7 +112,7 @@ export function RoutineEditor({ value, onSave, onCancel, notify }) {
     const n = r.n.trim();
     if (!n) return notify('Ponle un nombre a la rutina');
     if (!r.ex.length) return notify('Añade al menos un ejercicio');
-    onSave({ ...r, n, ex: r.ex.map(([name, sets, reps]) => [name, Math.max(1, parseInt(sets, 10) || 1), String(reps || '10')]) });
+    onSave({ ...r, n, ex: r.ex.map(([name, sets, reps, rest]) => { const row = [name, Math.max(1, parseInt(sets, 10) || 1), String(reps || '10')]; const secs = Math.round(Number(String(rest || '').replace(',', '.')) || 0); return secs >= 10 && secs <= 900 ? [...row, secs] : row; }) });
   }
 
   return (
@@ -125,7 +125,7 @@ export function RoutineEditor({ value, onSave, onCancel, notify }) {
 
       <div className="editor">
         {!r.ex.length && <p className="mute">Añade ejercicios abajo.</p>}
-        {r.ex.map(([name, sets, reps], i) => (
+        {r.ex.map(([name, sets, reps, rest], i) => (
           <div key={`${name}-${i}`} className="editor-row">
             <ExerciseFigure name={name} />
             <b className="grow">{name}</b>
@@ -136,6 +136,10 @@ export function RoutineEditor({ value, onSave, onCancel, notify }) {
             <label className="mini-field">
               Reps
               <input value={reps} onChange={(e) => setEx(i, 2, e.target.value)} />
+            </label>
+            <label className="mini-field mini-rest">
+              Descanso (s)
+              <input inputMode="numeric" value={rest ?? ''} placeholder={String(exInfo(name).rest)} onChange={(e) => setEx(i, 3, e.target.value)} />
             </label>
             <div className="row nowrap">
               <button type="button" className="btn small-btn ghost" aria-label="Subir" disabled={i === 0} onClick={() => move(i, -1)}>

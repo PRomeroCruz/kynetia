@@ -8,13 +8,18 @@ import { useStore } from '../store/StoreContext.jsx';
 import { formatShort } from '../lib/dates.js';
 
 const nf = (n) => Number(n || 0).toLocaleString('es-ES', { maximumFractionDigits: 1 });
-const ago = (d) => {
-  if (!d) return 'Nunca';
-  const min = Math.round((Date.now() - new Date(d)) / 60000);
-  if (min < 2) return 'Ahora';
-  if (min < 60) return `Hace ${min} min`;
-  if (min < 1440) return `Hace ${Math.round(min / 60)} h`;
-  return `Hace ${Math.round(min / 1440)} d`;
+
+/* Presencia: en línea (pulso en los últimos 2 min) o cuándo se le vio por última vez */
+const ONLINE_MS = 2 * 60000;
+const seen = (d) => {
+  if (!d) return { on: false, text: 'Nunca' };
+  const ms = Date.now() - new Date(d);
+  if (ms < ONLINE_MS) return { on: true, text: 'En línea' };
+  const min = Math.round(ms / 60000);
+  if (min < 60) return { on: false, text: `Hace ${min} min` };
+  if (min < 1440) return { on: false, text: `Hace ${Math.round(min / 60)} h` };
+  const days = Math.round(min / 1440);
+  return { on: false, text: days === 1 ? 'Ayer' : `Hace ${days} días` };
 };
 
 export default function Admin() {
@@ -96,6 +101,7 @@ export default function Admin() {
   const kpis = t
     ? [
         ['perfil', 'Usuarios', t.users, `${t.new_users} nuevos esta semana`],
+        ['cronometro', 'En línea ahora', t.online_users ?? 0, 'con la app abierta'],
         ['fuego', 'Activos (7 días)', t.active_users, t.users ? `${Math.round((t.active_users / t.users) * 100)} % del total` : ''],
         ['pesa', 'Sesiones registradas', t.workouts, `${nf(t.tonnes)} t levantadas`],
         ['ruta', 'Km corridos', nf(t.km), `${t.food_days} días de comida apuntados`]
@@ -189,7 +195,7 @@ export default function Admin() {
                 <th className="num">Sesiones</th>
                 <th className="num">Km</th>
                 <th>Alta</th>
-                <th>Último acceso</th>
+                <th>Última vez</th>
                 <th aria-label="Acciones" />
               </tr>
             </thead>
@@ -214,7 +220,12 @@ export default function Admin() {
                       {nf(u.km)}
                     </td>
                     <td data-label="Alta">{formatShort(String(u.created_at).slice(0, 10))}</td>
-                    <td data-label="Último acceso">{ago(u.last_login_at)}</td>
+                    <td data-label="Última vez">
+                      <span className={`presence ${seen(u.last_seen_at).on ? 'on' : ''}`} title={u.last_seen_at ? new Date(u.last_seen_at).toLocaleString('es-ES') : 'Nunca ha entrado'}>
+                        <i aria-hidden="true" />
+                        {seen(u.last_seen_at).text}
+                      </span>
+                    </td>
                     <td className="actions">
                       {!me && (
                         <>

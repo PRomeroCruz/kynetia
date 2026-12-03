@@ -1,4 +1,4 @@
-import { HYROX_DATE, START, diffDays, today } from './dates.js';
+import { HYROX_DATE, PLAN_START, diffDays, today } from './dates.js';
 import { routineOf } from './workout.js';
 import { e1rm, exInfo, nf, pace, sessionVolume } from './training.js';
 import { STATIONS } from '../data/hyrox.js';
@@ -7,10 +7,10 @@ import { STATIONS } from '../data/hyrox.js';
    Resumen del perfil: estadísticas, marcas y actividad
    ========================================================= */
 
-/* Progreso del plan de 20 semanas (0-1) */
+/* Progreso de tu plan (0-1): desde tu semana 1 hasta la prueba */
 export function planProgress(d = today()) {
-  const total = diffDays(START, HYROX_DATE);
-  return Math.max(0, Math.min(1, diffDays(START, d) / total));
+  const total = diffDays(PLAN_START, HYROX_DATE);
+  return Math.max(0, Math.min(1, diffDays(PLAN_START, d) / total));
 }
 
 /* Toneladas levantadas en total */

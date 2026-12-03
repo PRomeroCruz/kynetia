@@ -33,6 +33,7 @@ const LOADERS = {
   ejercicios: () => import('./pages/Ejercicios.jsx'),
   comida: () => import('./pages/Comida.jsx'),
   progreso: () => import('./pages/Progreso.jsx'),
+  amigos: () => import('./pages/Amigos.jsx'),
   metabolismo: () => import('./pages/Metabolismo.jsx'),
   plan: () => import('./pages/Plan.jsx'),
   perfil: () => import('./pages/Perfil.jsx')
@@ -154,7 +155,7 @@ export default function App() {
       <Suspense fallback={null}>
         {!state.settings.onboarded && route !== 'acceso' && !hasAnyData(state) && <Welcome route={route} />}
         {palette && <CommandPalette open onClose={() => setPalette(false)} />}
-        {route === 'hoy' && state.settings.onboarded && !state.settings.tourDone && <Tour route={route} />}
+        {state.settings.onboarded && !state.settings.tourDone && <Tour route={route} />}
       </Suspense>
       {!online && (
         <div className="offline-pill" role="status">
