@@ -235,29 +235,6 @@ button {
   padding: 16px max(4vw, 14px) 60px;
 }
 
-/* ---------- Inicio: la frase del día ---------- */
-.intro {
-  min-height: calc(100svh - 120px);
-  display: grid;
-  place-items: center;
-  text-align: center;
-  position: relative;
-  padding: 20px 0 70px;
-}
-
-.intro::before {
-  content: '';
-  position: absolute;
-  inset: 10%;
-  background: radial-gradient(closest-side, var(--glow), transparent);
-  pointer-events: none;
-}
-
-.intro-in {
-  position: relative;
-  max-width: 980px;
-}
-
 .hello {
   color: var(--mute);
   font-size: clamp(16px, 2.2vw, 20px);
@@ -286,24 +263,6 @@ button {
 
 .sub b {
   color: var(--ink);
-}
-
-.ghost-pill {
-  margin-top: 22px;
-  min-height: 40px;
-  padding: 0 18px;
-  border-radius: 99px;
-  border: 1px solid var(--line);
-  background: transparent;
-  color: var(--mute);
-  font-size: 14px;
-  font-weight: 600;
-  animation: rise 0.7s 0.3s ease both;
-}
-
-.ghost-pill:hover {
-  color: var(--ink);
-  border-color: var(--mute);
 }
 
 .down {
@@ -396,10 +355,9 @@ button {
 
 @media (prefers-reduced-motion: reduce) {
   .hello,
-  .phrase,
-  .sub,
-  .ghost-pill,
-  .down {
+.phrase,
+.sub,
+.down {
     animation: none;
   }
 }
@@ -512,19 +470,6 @@ hr {
   color: var(--danger-ink);
 }
 
-.file-btn {
-  position: relative;
-  overflow: hidden;
-  cursor: pointer;
-}
-
-.file-btn input {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  cursor: pointer;
-}
-
 /* Formularios */
 .form {
   display: grid;
@@ -589,19 +534,9 @@ input:focus {
   background: radial-gradient(120% 160% at 0% 0%, var(--glow), transparent 60%), var(--card);
 }
 
-.profile-head {
-  display: flex;
-  gap: 20px;
-  align-items: center;
-}
-
 .profile-name {
   font-size: clamp(26px, 4vw, 36px);
   margin: 2px 0;
-}
-
-.profile-head .mute {
-  margin: 0 0 12px;
 }
 
 .stats {
@@ -623,10 +558,7 @@ input:focus {
 }
 
 @media (max-width: 600px) {
-  .profile-head {
-    flex-direction: column;
-    align-items: flex-start;
-  }
+
   .stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -1136,12 +1068,6 @@ input:focus {
   white-space: nowrap;
 }
 
-.form-3 {
-  display: grid;
-  gap: 10px;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
 @media (max-width: 600px) {
   .hero-row {
     flex-wrap: wrap;
@@ -1247,16 +1173,6 @@ input:focus {
 
 .pick small {
   color: var(--mute);
-}
-
-.workout-head {
-  position: sticky;
-  top: 62px;
-  z-index: 5;
-}
-
-.workout-head h2 {
-  margin: 0;
 }
 
 .workout-stat {
@@ -1599,9 +1515,7 @@ a.btn {
     grid-template-columns: 30px minmax(0, 1fr) minmax(0, 1fr) 44px;
     gap: 6px;
   }
-  .workout-head {
-    top: 66px;
-  }
+
 }
 
 /* =========================================================
@@ -2641,23 +2555,6 @@ a.btn {
   pointer-events: none;
 }
 
-.tips {
-  margin: 0;
-  padding-left: 22px;
-  display: grid;
-  gap: 10px;
-}
-
-.tips li::marker {
-  color: var(--accent);
-  font-weight: 800;
-}
-
-.tips li span {
-  display: block;
-  font-size: 14px;
-}
-
 /* =========================================================
    Arreglo: casilla de fecha
    ========================================================= */
@@ -2916,11 +2813,6 @@ textarea:focus {
   color: var(--accent);
 }
 
-.intro::before {
-  background: radial-gradient(closest-side, rgb(var(--accent-rgb) / 0.12), transparent);
-  animation: breathe 8s ease-in-out infinite;
-}
-
 @keyframes shimmer {
   to {
     background-position: 100% 0;
@@ -3138,11 +3030,6 @@ textarea:focus {
   gap: 6px;
   margin: 18px 20px 0;
   text-align: left;
-}
-
-.profile-actions {
-  justify-content: center;
-  margin-top: 16px;
 }
 
 .kpi-grid {
@@ -4595,53 +4482,6 @@ html.theme-anim *::before {
   color: var(--on-accent);
 }
 
-.theme-pick {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-  margin-bottom: 10px;
-}
-
-.theme-pick button {
-  display: grid;
-  justify-items: center;
-  gap: 6px;
-  padding: 12px 6px;
-  border-radius: 14px;
-  border: 1px solid var(--line);
-  background: var(--card-2);
-  color: var(--mute);
-  font-size: 13px;
-  font-weight: 700;
-}
-
-.theme-pick button.on {
-  color: var(--accent-ink);
-  border-color: var(--accent-line);
-  background: var(--accent-soft);
-}
-
-.theme-pick button svg {
-  display: none;
-}
-
-.theme-swatch {
-  width: 100%;
-  max-width: 92px;
-  height: 46px;
-  border-radius: 10px;
-  border: 1px solid var(--line-2);
-  background: linear-gradient(135deg, #060a14 0 55%, #e2bf7a 55% 70%, #0c1220 70%);
-}
-
-.theme-swatch.claro {
-  background: linear-gradient(135deg, #f5f2ea 0 55%, #b8862f 55% 70%, #ffffff 70%);
-}
-
-.theme-swatch.auto {
-  background: linear-gradient(135deg, #060a14 0 50%, #f5f2ea 50%);
-}
-
 .switch {
   position: relative;
   width: 52px;
@@ -4719,19 +4559,6 @@ html.theme-anim *::before {
 /* =========================================================
    Fase 10: cuenta, acceso y administración
    ========================================================= */
-.enter-btn {
-  display: inline-flex;
-  align-items: center;
-  height: 38px;
-  padding: 0 14px;
-  border-radius: 12px;
-  background: var(--grad);
-  color: var(--on-accent);
-  font-weight: 700;
-  font-size: 14px;
-  text-decoration: none;
-  flex: none;
-}
 
 .avatar {
   position: relative;
@@ -4769,14 +4596,6 @@ html.theme-anim *::before {
   }
 }
 
-.auth-side .brand {
-  margin-bottom: 18px;
-}
-
-.auth-side .wordmark {
-  font-size: 30px;
-}
-
 .auth-title {
   font: 600 clamp(36px, 5.4vw, 64px) / 1.05 var(--font-display);
   letter-spacing: -0.03em;
@@ -4787,28 +4606,11 @@ html.theme-anim *::before {
   margin: 0 0 22px;
 }
 
-.perks {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: grid;
-  gap: 12px;
-}
-
-.perks li {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  color: var(--mute);
-}
-
 @media (max-width: 899px) {
   .auth-title {
     font-size: 34px;
   }
-  .perks {
-    display: none;
-  }
+
 }
 
 .auth-card {
@@ -4933,10 +4735,6 @@ html.theme-anim *::before {
 .sync-line.busy > i { background: var(--accent); }
 .sync-line.warn > i { background: #fbbf24; }
 .sync-line.bad > i { background: var(--danger); }
-
-.danger-text {
-  color: var(--danger) !important;
-}
 
 /* Panel de administración */
 .admin-search {
@@ -5100,12 +4898,6 @@ html.theme-anim *::before {
   }
 }
 
-@media (max-width: 979px) {
-  .enter-btn {
-    margin-left: 0;
-  }
-}
-
 .nav a {
   flex: none;
 }
@@ -5116,14 +4908,6 @@ html.theme-anim *::before {
 
 .top.is-open .nav {
   overflow: visible;
-}
-
-/* Historial de un ejercicio dentro del entreno */
-.ex-actions {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  flex: none;
 }
 
 .btn.on-soft {
@@ -5408,27 +5192,6 @@ html.theme-anim *::before {
   display: none;
 }
 
-/* Aviso de «sin cuenta» */
-.local-banner {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-  padding: 14px 16px;
-  border-radius: 18px;
-  border: 1px dashed var(--accent-line);
-  background: linear-gradient(100deg, rgb(var(--blue-rgb) / 0.1), rgb(var(--accent-rgb) / 0.06));
-}
-
-.local-banner .grow {
-  min-width: min(100%, 260px);
-  flex: 1;
-}
-
-.local-banner small {
-  font-size: 13px;
-}
-
 /* Avisos con «Deshacer» */
 .toast.has-action {
   display: flex;
@@ -5556,12 +5319,6 @@ html.theme-anim *::before {
 
 :root[data-theme='light'] .meter.tone-f .meter-track i:not(.over) {
   background: #9fb1e6;
-}
-
-/* Medidas corporales: en fila */
-.compact-date {
-  width: auto;
-  min-height: 40px;
 }
 
 .measure-form {
@@ -6177,17 +5934,6 @@ html.theme-anim *::before {
   }
 }
 
-/* Frase del día en Hoy */
-.daily-quote {
-  margin: -6px 0 4px;
-  padding: 14px 18px;
-  border-left: 3px solid var(--accent);
-  border-radius: 0 14px 14px 0;
-  background: linear-gradient(90deg, rgb(var(--accent-rgb) / 0.08), transparent);
-  font: 500 italic clamp(17px, 2.2vw, 21px) / 1.35 var(--font-display);
-  color: var(--ink);
-}
-
 .check-row {
   display: flex !important;
   align-items: flex-start;
@@ -6308,7 +6054,6 @@ html.theme-anim *::before {
     scroll-snap-align: start;
   }
 }
-
 
 /* Objetivos y sugeridos: nunca se queda una tarjeta sola a medio ancho.
    Rejilla de 6 columnas: 3 por fila (2 de ancho cada una); la fila
@@ -6599,9 +6344,7 @@ html.theme-anim *::before {
   border: 1px solid var(--line);
   background: var(--card-2);
 }
-.hist > li.confirming {
-  border-color: rgb(255 107 107 / 0.5);
-}
+
 .hist-date {
   display: grid;
   justify-items: center;
@@ -6794,17 +6537,6 @@ html.theme-anim *::before {
 .emblem .em-strong {
   stroke-width: 7;
 }
-.daily-quote {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-.daily-quote span {
-  flex: 1;
-}
-.quote-emblem {
-  opacity: 0.85;
-}
 
 /* Lo siguiente */
 .next-step {
@@ -6866,28 +6598,14 @@ a.next-step:hover {
   justify-content: center;
   text-align: center;
 }
-.auth-emblem {
-  position: absolute;
-  right: 0;
-  top: -10px;
-  opacity: 0.18;
-  pointer-events: none;
-}
-.auth-side {
-  position: relative;
-}
+
 @media (max-width: 899px) {
   .auth {
     min-height: auto;
     gap: 14px;
     padding: 4px 0 24px;
   }
-  .auth-side .brand {
-    margin-bottom: 8px;
-  }
-  .auth-side .wordmark {
-    font-size: 24px;
-  }
+
   .auth-title {
     font-size: 30px;
     margin-bottom: 0;
@@ -6905,11 +6623,7 @@ a.next-step:hover {
   .auth-form {
     margin-top: 14px;
   }
-  .auth-emblem {
-    width: 96px;
-    height: 96px;
-    top: 0;
-  }
+
 }
 
 /* Carrera, natación y bici: formulario a la izquierda; semana e historial a la derecha */
@@ -7124,208 +6838,11 @@ a.next-step:hover {
 /* =========================================================
    Lección de los antiguos (medallón + cita)
    ========================================================= */
-.lesson {
-  position: relative;
-  display: grid;
-  grid-template-columns: 240px minmax(0, 1fr);
-  gap: 32px;
-  align-items: center;
-  padding: 28px 32px 34px;
-  overflow: hidden;
-  border-color: rgb(var(--accent-rgb) / 0.22);
-  background:
-    radial-gradient(60% 120% at 0% 50%, rgb(var(--accent-rgb) / 0.13), transparent 60%),
-    radial-gradient(80% 90% at 100% 0%, rgb(255 255 255 / 0.035), transparent 60%),
-    linear-gradient(135deg, var(--card) 0%, color-mix(in srgb, var(--card) 80%, #000) 100%);
-}
-/* Greca al pie */
-.lesson-frieze {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 12px;
-  opacity: 0.55;
-  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='12'><path d='M0 11h22V1H6v8h12V5H10v2' fill='none' stroke='%23e2bf7a' stroke-opacity='.55' stroke-width='1.2'/></svg>") repeat-x left bottom;
-  mask-image: linear-gradient(90deg, transparent, #000 15%, #000 85%, transparent);
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 15%, #000 85%, transparent);
-}
-.lesson-art {
-  position: relative;
-  display: grid;
-  place-items: center;
-  aspect-ratio: 1;
-}
-.lesson-art::before {
-  content: '';
-  position: absolute;
-  inset: 8%;
-  border-radius: 50%;
-  background: radial-gradient(circle at 40% 35%, rgb(var(--accent-rgb) / 0.12), rgb(0 0 0 / 0.25) 70%);
-  box-shadow: inset 0 0 0 1px rgb(var(--accent-rgb) / 0.18), 0 20px 50px -20px rgb(0 0 0 / 0.8);
-}
-.lesson-body {
-  position: relative;
-  min-width: 0;
-}
-.lesson-top {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-}
-.lesson-top .eyebrow {
-  margin: 0;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  font-size: 11.5px;
-}
-.lesson-num {
-  font: 600 13px/1 var(--font-display);
-  letter-spacing: 0.12em;
-  color: var(--mute);
-}
-.lesson-num i {
-  font-style: normal;
-  opacity: 0.5;
-  margin: 0 2px;
-}
-.lesson-fig {
-  margin: 14px 0 0;
-  position: relative;
-  animation: lesson-in 0.7s var(--ease) both;
-}
-.lesson-fig::before {
-  content: '“';
-  position: absolute;
-  left: -14px;
-  top: -34px;
-  font: 700 110px/1 var(--font-display);
-  color: rgb(var(--accent-rgb) / 0.14);
-  pointer-events: none;
-}
-.lesson-fig blockquote {
-  position: relative;
-  margin: 0;
-  font: 500 clamp(22px, 2.5vw, 31px) / 1.28 var(--font-display);
-  letter-spacing: -0.01em;
-  color: var(--ink);
-  text-wrap: balance;
-}
-.lesson-fig figcaption {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-top: 12px;
-  color: var(--accent);
-  font-size: 12.5px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
-.lesson-rule {
-  width: 28px;
-  height: 1px;
-  background: var(--accent);
-}
-.lesson-apply {
-  display: flex;
-  gap: 12px;
-  align-items: flex-start;
-  margin-top: 18px;
-  padding: 12px 14px;
-  border-radius: 14px;
-  background: rgb(var(--accent-rgb) / 0.07);
-  border: 1px solid rgb(var(--accent-rgb) / 0.18);
-  max-width: 62ch;
-  animation: lesson-in 0.7s var(--ease) 0.12s both;
-}
-.lesson-apply-ico {
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
-  background: var(--accent);
-  color: #15110a;
-  flex: none;
-}
-.lesson-apply small {
-  display: block;
-  color: var(--accent);
-  font-size: 10.5px;
-  font-weight: 800;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-.lesson-apply p {
-  margin: 2px 0 0;
-  font-size: 14.5px;
-  line-height: 1.45;
-}
-.lesson-nav {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-top: 18px;
-  max-width: 62ch;
-}
-.lesson-nav button {
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  border: 1px solid var(--accent-line);
-  background: transparent;
-  color: var(--accent);
-  font-size: 20px;
-  line-height: 1;
-  cursor: pointer;
-  transition: background 0.2s, transform 0.2s var(--ease);
-}
-.lesson-nav button:hover {
-  background: var(--accent-soft);
-  transform: scale(1.06);
-}
-.lesson-track {
-  flex: 1;
-  height: 2px;
-  border-radius: 2px;
-  background: rgb(var(--accent-rgb) / 0.15);
-  overflow: hidden;
-}
-.lesson-track i {
-  display: block;
-  height: 100%;
-  background: var(--accent);
-  transition: width 0.5s var(--ease);
-}
+
 @keyframes lesson-in {
   from {
     opacity: 0;
     transform: translateY(8px);
-  }
-}
-@media (max-width: 760px) {
-  .lesson {
-    grid-template-columns: 1fr;
-    justify-items: center;
-    gap: 6px;
-    padding: 20px 18px 28px;
-  }
-  .lesson-art {
-    width: 170px;
-  }
-  .lesson-art svg {
-    width: 170px;
-    height: 170px;
-  }
-  .lesson-body {
-    width: 100%;
-  }
-  .lesson-fig::before {
-    left: -6px;
-    top: -26px;
-    font-size: 80px;
   }
 }
 
@@ -7410,9 +6927,7 @@ a.next-step:hover {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .greek-art *,
-  .lesson-fig,
-  .lesson-apply {
+  .greek-art * {
     animation: none !important;
   }
   .greek-art .ga-draw {
@@ -7577,9 +7092,7 @@ a.next-step:hover {
 .settings-fields.three {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
-.settings-fields.four {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-}
+
 .settings-fields label {
   display: grid;
   gap: 6px;
@@ -7652,9 +7165,7 @@ a.next-step:hover {
     display: block;
     margin: 16px;
   }
-  .settings-fields.four {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+
   .settings-fields.two,
   .goal-pick {
     grid-template-columns: 1fr;
@@ -7719,33 +7230,6 @@ a.next-step:hover {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .tip-tile:last-child {
-    grid-column: 1 / -1;
-  }
-}
-
-/* Metabolismo: tus datos en una sola línea */
-.body-form {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
-  gap: 12px;
-  align-items: end;
-  margin-top: 14px;
-}
-.body-form label {
-  display: grid;
-  gap: 6px;
-  font-size: 12.5px;
-  font-weight: 600;
-  color: var(--mute);
-}
-.body-form .btn {
-  height: 44px;
-}
-@media (max-width: 760px) {
-  .body-form {
-    grid-template-columns: 1fr 1fr;
-  }
-  .body-form .btn {
     grid-column: 1 / -1;
   }
 }
@@ -7889,164 +7373,6 @@ html {
   scrollbar-gutter: stable;
 }
 
-/* Lección: panel izquierdo a todo el alto con la moneda del dios */
-.lesson {
-  grid-template-columns: 320px minmax(0, 1fr);
-  padding: 0;
-  gap: 0;
-  align-items: stretch;
-}
-.lesson-hero {
-  position: relative;
-  display: grid;
-  place-items: center;
-  align-content: center;
-  gap: 14px;
-  padding: 28px 20px;
-  background:
-    radial-gradient(70% 60% at 50% 42%, rgb(var(--accent-rgb) / 0.22), transparent 70%),
-    linear-gradient(160deg, #1a1408 0%, #0b0a07 100%);
-  border-right: 1px solid rgb(var(--accent-rgb) / 0.2);
-  overflow: hidden;
-}
-.lesson-hero::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: repeating-linear-gradient(90deg, transparent 0 18px, rgb(var(--accent-rgb) / 0.05) 18px 19px);
-  mask-image: linear-gradient(180deg, transparent, #000 30%, #000 70%, transparent);
-  -webkit-mask-image: linear-gradient(180deg, transparent, #000 30%, #000 70%, transparent);
-}
-.lesson-coin {
-  position: relative;
-  animation: coin-in 0.9s var(--ease) both;
-}
-.lesson-coin::after {
-  content: '';
-  position: absolute;
-  inset: 12% 10% -6%;
-  z-index: -1;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, rgb(0 0 0 / 0.6), transparent);
-  filter: blur(8px);
-  transform: translateY(18px);
-}
-.lesson-god {
-  position: relative;
-  text-align: center;
-}
-.lesson-god b {
-  display: block;
-  font: 600 20px/1.1 var(--font-display);
-  letter-spacing: 0.04em;
-  color: var(--accent);
-}
-.lesson-god small {
-  display: block;
-  margin-top: 4px;
-  color: var(--mute);
-  font-size: 12px;
-}
-.lesson-body {
-  padding: 30px 34px 40px;
-  align-self: center;
-}
-@keyframes coin-in {
-  from {
-    opacity: 0;
-    transform: rotateY(70deg) scale(0.9);
-  }
-}
-@media (max-width: 760px) {
-  .lesson {
-    grid-template-columns: 1fr;
-  }
-  .lesson-hero {
-    border-right: 0;
-    border-bottom: 1px solid rgb(var(--accent-rgb) / 0.2);
-    padding: 22px 16px 18px;
-  }
-  .lesson-coin svg {
-    width: 180px;
-    height: 180px;
-  }
-  .lesson-body {
-    padding: 20px 18px 30px;
-  }
-}
-
-/* La moneda */
-.god-coin {
-  overflow: visible;
-}
-.god-coin .gc-edge {
-  fill: #5b4318;
-  filter: drop-shadow(0 14px 30px rgb(0 0 0 / 0.55));
-}
-.god-coin .gc-ring {
-  fill: none;
-  stroke: rgb(70 48 14 / 0.55);
-  stroke-width: 1.4;
-}
-.god-coin .gc-beads circle {
-  fill: rgb(90 62 20 / 0.75);
-}
-.god-coin .gc-line {
-  fill: none;
-  stroke: #4a3410;
-  stroke-width: 2.2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.god-coin .gc-strong {
-  stroke-width: 3;
-}
-.god-coin .gc-leaf path {
-  fill: rgb(74 52 16 / 0.85);
-}
-.god-coin .gc-leaf {
-  opacity: 0;
-  animation: ga-fade 0.5s ease forwards;
-}
-.god-coin .gc-draw {
-  stroke-dasharray: 500;
-  stroke-dashoffset: 500;
-  animation: ga-draw 2s cubic-bezier(0.6, 0, 0.2, 1) 0.2s forwards;
-}
-.god-coin .gc-text {
-  font: 700 15px var(--font-display);
-  letter-spacing: 0.34em;
-  fill: #4a3410;
-}
-.god-coin .gc-shine {
-  animation: gc-shine 6s ease-in-out 1.5s infinite;
-}
-@keyframes gc-shine {
-  0% {
-    transform: translateX(0);
-  }
-  45%,
-  100% {
-    transform: translateX(440px);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .god-coin *,
-  .lesson-coin {
-    animation: none !important;
-  }
-  .god-coin .gc-draw {
-    stroke-dashoffset: 0;
-  }
-  .god-coin .gc-leaf {
-    opacity: 1;
-  }
-}
-
-/* Ajustes: sexo que se lea entero y objetivo compacto */
-.settings-fields.four {
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1fr);
-}
 .settings-fields select {
   padding-right: 28px;
 }
@@ -8396,110 +7722,21 @@ body.no-scroll {
 a.foot-brand {
   text-decoration: none;
 }
-.lesson-greek {
-  display: block;
-  margin-bottom: 4px;
-  font: 600 11px/1 var(--font-display);
-  letter-spacing: 0.42em;
-  color: rgb(var(--accent-rgb) / 0.6);
-}
-.god-coin .gc-relief {
-  fill: rgb(120 84 28 / 0.22);
-  filter: drop-shadow(-1.5px -1.5px 0 rgb(255 240 200 / 0.35)) drop-shadow(1.5px 2px 0 rgb(60 40 10 / 0.35));
-  opacity: 0;
-  animation: ga-fade 0.8s ease 1.4s forwards;
-}
+
 @media (max-width: 860px) {
-  .settings-fields.four {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+
   .goal-pick button {
     white-space: normal;
     line-height: 1.2;
     font-size: 12.5px;
   }
 }
-@media (max-width: 760px) {
-  .lesson {
-    justify-items: stretch;
-    text-align: left;
-  }
-  .lesson-hero {
-    justify-self: stretch;
-  }
-}
+
 .foot-brand {
   color: var(--ink);
 }
 
 /* ============ v1.9.5 ============ */
-
-/* Lección: la moneda del dios a la izquierda, a todo el alto de la tarjeta */
-@media (min-width: 761px) {
-  .lesson {
-    grid-template-columns: 300px minmax(0, 1fr);
-    min-height: 300px;
-  }
-}
-.lesson-hero {
-  display: block;
-  padding: 0;
-  min-height: 100%;
-}
-.lesson-coin {
-  position: absolute;
-  top: 12px;
-  bottom: 12px;
-  right: 14px;
-  aspect-ratio: 1;
-}
-.lesson-coin svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-.lesson-god-tag {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 6px;
-  margin-left: 12px;
-  padding-left: 12px;
-  border-left: 1px solid rgb(var(--accent-rgb) / 0.3);
-  color: var(--text);
-  letter-spacing: 0.08em;
-}
-.lesson-god-tag i {
-  font-style: normal;
-  color: var(--accent);
-  letter-spacing: 0.24em;
-}
-@media (max-width: 760px) {
-  .lesson {
-    grid-template-columns: 1fr;
-    min-height: 0;
-  }
-  .lesson-hero {
-    height: 250px;
-    min-height: 0;
-  }
-  .lesson-coin {
-    top: 14px;
-    bottom: 14px;
-    right: auto;
-    left: 50%;
-    translate: -50% 0;
-  }
-  .lesson-coin svg {
-    width: 100%;
-    height: 100%;
-  }
-  .lesson-god-tag {
-    display: flex;
-    margin: 6px 0 0;
-    padding: 0;
-    border: 0;
-  }
-}
 
 /* Ajustes · Cuerpo: sexo como selector, que siempre se lea entero */
 .settings-fields.body-fields {
@@ -8635,14 +7872,7 @@ button.day.sel {
 .mission-nav {
   width: 100%;
 }
-@media (min-width: 761px) {
-  .lesson {
-    grid-template-columns: 330px minmax(0, 1fr);
-  }
-  .lesson-coin {
-    right: 12px;
-  }
-}
+
 .mission-nav .day-title {
   flex: 1;
   min-width: 0;
@@ -8656,450 +7886,12 @@ button.day.sel {
   gap: 14px;
   align-items: start;
 }
-.lesson.lesson-side {
-  display: flex;
-  flex-direction: column;
-  grid-template-columns: none;
-  min-height: 0;
-  position: sticky;
-  top: 76px;
-  height: calc(100vh - 92px);
-  height: calc(100dvh - 92px);
-  overflow: hidden auto;
-  scrollbar-width: none;
-  animation: enter 0.6s var(--ease) backwards;
-}
-.lesson.lesson-side.lesson-fixed {
-  --g: calc((100vw - 1240px) / 2 + 4vw);
-  --w: min(360px, calc(var(--g) - 48px));
-  position: fixed;
-  z-index: 5;
-  top: 76px;
-  bottom: 16px;
-  height: auto;
-  width: var(--w);
-  left: calc(var(--g) - 24px - var(--w));
-}
-.lesson-side .lesson-hero {
-  position: relative;
-  display: grid;
-  justify-items: center;
-  gap: 12px;
-  height: auto;
-  min-height: 0;
-  padding: 26px 22px 20px;
-  border-right: 0;
-  border-bottom: 1px solid rgb(var(--accent-rgb) / 0.2);
-  flex: none;
-}
-.lesson-side .lesson-coin {
-  position: relative;
-  inset: auto;
-  translate: none;
-  width: min(100%, 260px);
-  aspect-ratio: 1;
-}
-.lesson-side .lesson-god {
-  display: grid;
-  justify-items: center;
-  text-align: center;
-  gap: 2px;
-  animation: lesson-in 0.7s var(--ease) both;
-}
-.lesson-side .lesson-greek {
-  font: 600 12px/1 var(--font-display);
-  letter-spacing: 0.42em;
-  color: rgb(var(--accent-rgb) / 0.7);
-}
-.lesson-side .lesson-god-tag {
-  display: none;
-}
-.lesson-side .lesson-body {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  padding: 22px 22px 38px;
-  align-self: stretch;
-}
-.lesson-side .lesson-fig blockquote {
-  font-size: 22px;
-  line-height: 1.3;
-}
-.lesson-side .lesson-nav {
-  margin-top: auto;
-}
-.lesson-side .lesson-frieze {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-}
 
-/* v1.9.5b · La lección se mueve con la página, como el resto de tarjetas (nada flotante) */
-.lesson.lesson-side {
-  position: relative;
-  top: auto;
-  height: auto;
-  align-self: stretch;
-  overflow: hidden;
-}
 .hoy-split {
   align-items: stretch;
 }
 .hoy-gutter {
   position: relative;
-}
-.lesson.lesson-side.lesson-fixed {
-  --g: calc((100vw - 1240px) / 2 + 4vw);
-  --w: min(360px, calc(var(--g) - 48px));
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: auto;
-  right: calc(100% + 24px);
-  width: var(--w);
-  height: auto;
-}
-
-/* Moneda nueva: busto dorado sobre bronce oscuro */
-.god-coin .gc-beads circle {
-  fill: #e2bf7a;
-  opacity: 0.55;
-}
-.god-coin .gc-bust path {
-  fill: url(#gc-gold);
-}
-.god-coin .gc-cut path {
-  fill: none;
-  stroke: #3a2a10;
-  stroke-opacity: 0.75;
-  stroke-width: 2;
-  stroke-linecap: round;
-}
-.god-coin .gc-laurel path {
-  fill: #3a2a10;
-  fill-opacity: 0.7;
-}
-.god-coin .gc-laurel .gc-band {
-  fill: none;
-  stroke: #3a2a10;
-  stroke-opacity: 0.6;
-  stroke-width: 2;
-}
-.god-coin .gc-attr {
-  fill: url(#gc-gold);
-  opacity: 0.3;
-}
-.god-coin .gc-attr.is-line {
-  fill: none;
-  stroke: url(#gc-gold);
-  stroke-width: 4;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.god-coin .gc-figure {
-  animation: gc-rise 1s var(--ease) both;
-}
-@keyframes gc-rise {
-  from {
-    opacity: 0;
-    transform: translate(6px, 18px);
-  }
-  to {
-    opacity: 1;
-    transform: translate(6px, 6px);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .god-coin .gc-figure {
-    animation: none;
-  }
-}
-.god-coin .gc-edge {
-  fill: url(#gc-rim);
-}
-
-/* Estatua del dios (columna de la lección) */
-.god-statue .st-disc {
-  fill:#e2bf7a;
-  opacity:.05;
-}
-.god-statue .st-ring {
-  fill:none;
-  stroke:#e2bf7a;
-  stroke-opacity:.4;
-  stroke-width:1.2;
-}
-.god-statue .st-ring2 {
-  fill:none;
-  stroke:#e2bf7a;
-  stroke-opacity:.14;
-  stroke-width:.8;
-}
-.god-statue .st-halo rect {
-  fill:#e2bf7a;
-  opacity:.13;
-}
-.god-statue .st-g path,.god-statue .st-g circle,.god-statue .st-g rect {
-  fill:url(#st-gold);
-}
-.god-statue .st-o path,.god-statue .st-o circle,.god-statue .st-o rect {
-  fill:#14100a;
-}
-.god-statue .st-s path {
-  fill:#3a2a10;
-  opacity:.3;
-}
-.god-statue .st-h {
-  fill:none;
-  stroke:#fff6dc;
-  stroke-opacity:.45;
-  stroke-width:1.3;
-  stroke-linecap:round;
-}
-.god-statue .st-st {
-  fill:none;
-  stroke:url(#st-gold);
-  stroke-width:4;
-  stroke-linecap:round;
-}
-.god-statue .st-st.st-t {
-  stroke-width:3.5;
-  stroke-linejoin:round;
-}
-.god-statue .st-bs {
-  fill:none;
-  stroke:#e2bf7a;
-  stroke-opacity:.6;
-  stroke-width:1;
-}
-.god-statue .st-sn {
-  fill:none;
-  stroke:#14100a;
-  stroke-width:1.6;
-  stroke-opacity:.8;
-}
-.god-statue .st-a {
-  fill:url(#st-gold);
-  stroke:#14100a;
-  stroke-width:1.4;
-  stroke-linejoin:round;
-}
-.god-statue .st-k circle {
-  fill:#14100a;
-  opacity:.45;
-}
-.god-statue .st-laurel path {
-  fill:url(#st-gold);
-  stroke:#14100a;
-  stroke-width:.9;
-  stroke-opacity:.8;
-}
-.god-statue .st-pelt {
-  fill:#b48a44;
-}
-.god-statue .st-o2 {
-  fill:none;
-  stroke:#14100a;
-  stroke-width:1;
-}
-.god-statue .st-fo {
-  fill:#14100a;
-  stroke:#14100a;
-  stroke-width:3;
-  stroke-linejoin:round;
-}
-.god-statue .st-c {
-  fill:none;
-  stroke:#14100a;
-  stroke-opacity:.5;
-  stroke-width:1.5;
-  stroke-linecap:round;
-  stroke-linejoin:round;
-}
-.god-statue {
-  display: block;
-  overflow: visible;
-}
-.god-statue .st-wrap {
-  animation: st-rise 1s var(--ease) both;
-}
-.god-statue .st-halo {
-  animation: ga-fade 1.2s ease 0.2s both;
-}
-@keyframes st-rise {
-  from {
-    opacity: 0;
-    transform: translateY(14px);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .god-statue .st-wrap,
-  .god-statue .st-halo {
-    animation: none;
-  }
-}
-
-/* La estatua en el panel: a todo el alto del panel */
-.lesson-coin {
-  aspect-ratio: 200 / 290;
-}
-.lesson-side .lesson-coin {
-  width: auto;
-  height: 330px;
-  aspect-ratio: 200 / 290;
-}
-@media (min-width: 761px) {
-  .lesson:not(.lesson-side) .lesson-coin {
-    right: 50%;
-    translate: 50% 0;
-  }
-}
-
-/* La frase: centrada, con comilla grande, cursiva y autor entre filetes */
-.lesson .lesson-fig {
-  text-align: center;
-  margin-top: 6px;
-}
-.lesson .lesson-fig::before {
-  content: none;
-}
-.lesson-mark {
-  display: block;
-  height: 38px;
-  font: 600 72px/1 var(--font-display);
-  color: var(--accent);
-  opacity: 0.85;
-}
-.lesson .lesson-fig blockquote {
-  font: italic 400 clamp(21px, 2.1vw, 28px) / 1.38 var(--font-display);
-  letter-spacing: 0;
-  color: var(--ink);
-  text-wrap: balance;
-}
-.lesson-side .lesson-fig blockquote {
-  font-size: 22px;
-}
-.lesson .lesson-fig figcaption {
-  justify-content: center;
-  gap: 12px;
-  margin-top: 16px;
-  font-size: 11.5px;
-  letter-spacing: 0.24em;
-}
-.lesson .lesson-rule {
-  width: 34px;
-  background: linear-gradient(90deg, transparent, var(--accent));
-}
-.lesson .lesson-fig figcaption .lesson-rule:last-child {
-  background: linear-gradient(90deg, var(--accent), transparent);
-}
-.lesson .lesson-top {
-  justify-content: center;
-  gap: 14px;
-}
-.lesson-side .lesson-top {
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-}
-.lesson .lesson-apply,
-.lesson .lesson-nav {
-  margin-left: auto;
-  margin-right: auto;
-}
-.lesson .lesson-nav,
-.lesson .lesson-apply {
-  width: 100%;
-}
-.lesson .lesson-top {
-  flex-wrap: wrap;
-}
-@media (max-width: 760px) {
-  .lesson .lesson-god-tag {
-    width: 100%;
-    justify-content: center;
-  }
-}
-
-/* «Para hoy»: tablilla con filo dorado, icono y etiqueta en una línea y el texto a todo el ancho */
-.lesson .lesson-apply {
-  position: relative;
-  display: block;
-  padding: 16px 18px 18px;
-  border-radius: 16px;
-  border: 1px solid rgb(var(--accent-rgb) / 0.22);
-  background:
-    radial-gradient(120% 80% at 0% 0%, rgb(var(--accent-rgb) / 0.12), transparent 60%),
-    linear-gradient(180deg, rgb(255 255 255 / 0.03), rgb(0 0 0 / 0.12));
-  box-shadow: inset 0 1px 0 rgb(var(--accent-rgb) / 0.18), 0 10px 24px -16px rgb(0 0 0 / 0.8);
-  overflow: hidden;
-}
-.lesson .lesson-apply::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 14px;
-  bottom: 14px;
-  width: 3px;
-  border-radius: 0 3px 3px 0;
-  background: linear-gradient(180deg, #f3dca4, var(--accent) 50%, rgb(var(--accent-rgb) / 0.2));
-}
-.lesson-apply-head {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 8px;
-}
-.lesson .lesson-apply-ico {
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  background: rgb(var(--accent-rgb) / 0.14);
-  color: var(--accent);
-  box-shadow: inset 0 0 0 1px rgb(var(--accent-rgb) / 0.35);
-}
-.lesson .lesson-apply small {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex: 1;
-  font-size: 10.5px;
-  font-weight: 800;
-  letter-spacing: 0.22em;
-}
-.lesson .lesson-apply small::after {
-  content: '';
-  flex: 1;
-  height: 1px;
-  background: linear-gradient(90deg, rgb(var(--accent-rgb) / 0.4), transparent);
-}
-.lesson .lesson-apply p {
-  margin: 0;
-  font-size: 15.5px;
-  font-weight: 500;
-  line-height: 1.5;
-  color: var(--ink);
-  text-wrap: pretty;
-}
-.lesson .lesson-apply,
-.lesson .lesson-nav {
-  box-sizing: border-box;
-  max-width: 100%;
-}
-.lesson-author {
-  display: grid;
-  justify-items: center;
-  gap: 3px;
-}
-.lesson-author small {
-  font-size: 10.5px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: none;
-  font-style: italic;
-  color: var(--mute);
 }
 
 /* Resumen semanal («Tu semana») */
@@ -9444,75 +8236,6 @@ button.day.sel {
   color: var(--mute);
 }
 
-/* Medallas de los dioses */
-.god-medal .m-ring {
-  fill:none;
-  stroke:url(#mg);
-  stroke-width:1.5;
-}
-.god-medal .m-ring2 {
-  fill:none;
-  stroke:url(#mg);
-  stroke-width:1.2;
-}
-.god-medal .m-ring3 {
-  fill:none;
-  stroke:#e2bf7a;
-  stroke-opacity:.18;
-  stroke-width:1;
-}
-.god-medal .m-disc {
-  fill:url(#md);
-}
-.god-medal .m-ticks path {
-  stroke:#e2bf7a;
-  stroke-opacity:.45;
-  stroke-width:1.2;
-}
-.god-medal .m-sym .l {
-  fill:none;
-  stroke:url(#mg);
-  stroke-width:4;
-  stroke-linecap:round;
-  stroke-linejoin:round;
-}
-.god-medal .m-sym .l.t {
-  stroke-width:2.4;
-}
-.god-medal .m-sym .f {
-  fill:url(#mg);
-}
-.god-medal {
-  display: block;
-  overflow: visible;
-  filter: drop-shadow(0 16px 36px rgb(0 0 0 / 0.55)) drop-shadow(0 0 28px rgb(var(--accent-rgb) / 0.12));
-}
-.god-medal .m-ticks {
-  transform-origin: 100px 100px;
-  animation: m-spin 90s linear infinite;
-}
-.god-medal .m-sym {
-  animation: m-sym-in 0.8s var(--ease) both;
-  transform-origin: 100px 100px;
-}
-@keyframes m-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-@keyframes m-sym-in {
-  from {
-    opacity: 0;
-    transform: scale(0.86);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .god-medal .m-ticks,
-  .god-medal .m-sym {
-    animation: none;
-  }
-}
-
 /* =========================================================
    Acceso (v1.9.9): una sola columna centrada, sin dibujos.
    Logo pequeño, lema, tarjeta del formulario y tres ventajas.
@@ -9565,11 +8288,7 @@ button.day.sel {
   background-clip: text;
   color: transparent;
 }
-.auth-sub {
-  margin: 0;
-  color: var(--mute);
-  font-size: 15px;
-}
+
 .auth .auth-card {
   padding: 26px;
   border-radius: 22px;
@@ -9944,4 +8663,24 @@ button.day.sel {
 }
 .tour-actions .row {
   gap: 8px;
+}
+
+/* Accesibilidad: zona táctil mínima de 24 px en enlaces y botones de texto (WCAG 2.5.8) */
+.link-btn,
+.link-text,
+.foot a {
+  min-height: 24px;
+  padding-block: 3px;
+}
+.link-text {
+  display: inline-flex;
+  align-items: center;
+}
+.pw-field .link-btn {
+  min-width: 44px;
+  min-height: 32px;
+}
+.foot a {
+  display: inline-block;
+  padding-block: 4px;
 }

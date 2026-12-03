@@ -1,5 +1,10 @@
 # Cambios
 
+## 1.10.1 · 3 dic 2026
+- Limpieza: 216 reglas de CSS sin uso fuera (monedas, estatuas, lección antigua, águila, temas…): 9.947 → 8.666 líneas y 177 → 152 KB, sin cambios visibles (comprobado con capturas antes y después de 21 pantallas en ordenador y móvil). Fuera tres archivos que ya no usaba nadie.
+- Accesibilidad: zona táctil mínima de 24 px en enlaces y botones de texto (WCAG 2.5.8), el botón «Ver» de la contraseña más grande y los números decorativos ocultos a lectores de pantalla. Revisión de las 21 pantallas: todos los botones, campos e imágenes tienen nombre o etiqueta, sin identificadores duplicados.
+- Al compartir el enlace (WhatsApp, LinkedIn…) sale una vista previa nueva con dos capturas de la app; descripción, `canonical`, etiquetas Open Graph y de X, `robots.txt` y `sitemap.xml`.
+
 ## 1.10.0 · 3 dic 2026
 - Hoy: la columna de la lección pasa a ser «Preparación de hoy»: nota de 0 a 100 (sueño, energía, agujetas y carga de los últimos 3 días), qué hacer según la nota, la marca a batir en el ejercicio principal del día y una frase corta. La tarjeta «¿Cómo estás hoy?» se integra en ella (no se repite). Fuera las medallas de los dioses.
 - Guía del primer uso: 4 pasos que señalan Preparación, Lo siguiente, la Misión y el menú. Sale una vez tras la bienvenida y se puede volver a ver desde Perfil → Ajustes.

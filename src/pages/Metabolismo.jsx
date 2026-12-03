@@ -255,7 +255,7 @@ export default function Metabolismo() {
         <div className="tip-tiles">
           {(TIPS[s.objetivo] || TIPS.volumen).map(([icon, h, p], i) => (
             <div key={h} className="tip-tile">
-              <span className="tip-num">{String(i + 1).padStart(2, '0')}</span>
+              <span className="tip-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
               <span className="tip-ico">
                 <Icon name={icon} size={18} />
               </span>

@@ -128,6 +128,13 @@ El esquema completo está en [`server/schema.sql`](../server/schema.sql).
 - Cada usuario solo accede a sus datos; el rol de administrador se comprueba en el servidor.
 - Política de privacidad y aviso legal, con consentimiento explícito al registrarse.
 
+## Accesibilidad
+
+- Toda la interfaz en español (`lang="es"`), con un solo `h1` por pantalla y navegación con teclado (Tab, Esc en diálogos, Ctrl + K).
+- Todos los botones, interruptores y pestañas tienen nombre accesible y todos los campos tienen etiqueta; los dibujos decorativos están ocultos a los lectores de pantalla.
+- Zona táctil mínima de 24 px (WCAG 2.5.8) y respeto de «reducir movimiento» del sistema.
+- Diálogos con `role="dialog"`/`alertdialog`, y avisos con `role="status"`.
+
 ## Pruebas
 
 ```bash
