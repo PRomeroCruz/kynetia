@@ -248,7 +248,7 @@ function TodayCard({ state, plan, onStart }) {
   return (
     <section className="card today-card">
       <div className="today-main">{body}</div>
-      <div className="week-strip" aria-label={`Esta semana: ${doneWeek} de ${planned} sesiones`}>
+      <div className="week-strip" role="img" aria-label={`Esta semana: ${doneWeek} de ${planned} sesiones`}>
         <div className="row between">
           <b>Semana {week >= 1 && week <= 20 ? week : ''}</b>
           <span className="mute small">

@@ -106,7 +106,7 @@ export default function Plan() {
 
       <section className="card">
         <h2>Las 20 semanas</h2>
-        <div className="plan-track" aria-label={`Semana ${current} de 20`}>
+        <div className="plan-track" role="group" aria-label={`Semana ${current} de 20`}>
           {Array.from({ length: 20 }, (_, i) => i + 1).map((w) => {
             const pi = PHASES.findIndex((p) => w >= p.a && w <= p.b);
             return (

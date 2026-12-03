@@ -706,7 +706,7 @@ export default function Perfil() {
                   <b>Ctrl + K para buscar cualquier cosa</b>
                 </div>
               </div>
-              <div className="stack-chips" aria-label="Tecnologías">
+              <div className="stack-chips" role="group" aria-label="Tecnologías">
                 {['React 19', 'Vite', 'PWA', 'Node.js', 'Express', 'PostgreSQL', 'Neon', 'Vercel'].map((t) => (
                   <span key={t}>{t}</span>
                 ))}

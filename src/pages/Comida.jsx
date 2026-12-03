@@ -185,7 +185,7 @@ export default function Comida() {
             <Meter label="Proteína" value={total.p} target={t?.p} tone="p" />
             <Meter label="Hidratos" value={total.c} target={t?.c} tone="c" />
             <Meter label="Grasa" value={total.f} target={t?.f} tone="f" />
-            <div className="macro-split" aria-label="Reparto de calorías por macronutriente">
+            <div className="macro-split" role="img" aria-label="Reparto de calorías por macronutriente">
               <div className="split-bar">
                 {total.k ? split.map(([k, , v]) => <i key={k} className={`m-${k}`} style={{ flexGrow: v }} />) : <i className="m-empty" style={{ flexGrow: 1 }} />}
               </div>

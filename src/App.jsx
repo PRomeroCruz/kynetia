@@ -112,7 +112,7 @@ export default function App() {
   // Comprobando la sesión
   if (server === 'checking') {
     return (
-      <div className="splash" aria-label="Cargando Kynetia">
+      <div className="splash" role="status" aria-label="Cargando Kynetia">
         <Logo size={64} />
       </div>
     );
@@ -122,7 +122,7 @@ export default function App() {
   if (!user) {
     return (
       <main id="main" className="main auth-main">
-        <Suspense fallback={<div className="page-loading" aria-label="Cargando" />}>
+        <Suspense fallback={<div className="page-loading" role="status" aria-label="Cargando" />}>
           {route === 'privacidad' ? <PAGES.privacidad /> : <PAGES.acceso />}
         </Suspense>
         <ConflictDialog />
@@ -136,13 +136,13 @@ export default function App() {
       <LiveStrip route={route} />
       <main id="main" className="main" key={`${route}-${nonce}`}>
         {route === 'acceso' ? (
-          <Suspense fallback={<div className="page-loading" aria-label="Cargando" />}>
+          <Suspense fallback={<div className="page-loading" role="status" aria-label="Cargando" />}>
             <PAGES.acceso />
           </Suspense>
         ) : (
           <>
             {route !== 'privacidad' && <PageHeader section={section} />}
-            <Suspense fallback={<div className="page-loading" aria-label="Cargando" />}>
+            <Suspense fallback={<div className="page-loading" role="status" aria-label="Cargando" />}>
               <Page />
             </Suspense>
           </>

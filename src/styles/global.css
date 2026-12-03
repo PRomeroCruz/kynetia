@@ -8684,3 +8684,17 @@ button.day.sel {
   display: inline-block;
   padding-block: 4px;
 }
+
+/* Número animado: ancho fijo desde el principio (sin desplazar lo de al lado) */
+.countup {
+  display: inline-grid;
+}
+.countup > * {
+  grid-area: 1 / 1;
+}
+.countup-size {
+  visibility: hidden;
+}
+.countup-val {
+  font-variant-numeric: tabular-nums;
+}

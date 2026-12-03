@@ -128,7 +128,7 @@ export default function Hoy() {
             <small>racha actual · mejor {streak.best}</small>
           </div>
         </div>
-        <div className="lanes" aria-label={`Semana ${wk} de 20`}>
+        <div className="lanes" role="img" aria-label={`Semana ${wk} de 20`}>
           {Array.from({ length: 20 }, (_, i) => (
             <i key={i} className={i + 1 < w ? 'done' : i + 1 === w ? 'now' : ''} title={`Semana ${i + 1}`} />
           ))}
@@ -201,7 +201,7 @@ export default function Hoy() {
           {/* Agua */}
           <section className="card">
             <h2>Agua y sueño{isToday ? '' : ` · ${dayLabel}`}</h2>
-            <div className="glasses" style={{ '--n': state.settings.aguaObj }} aria-label={`${h.agua || 0} de ${state.settings.aguaObj} vasos`}>
+            <div className="glasses" role="img" style={{ '--n': state.settings.aguaObj }} aria-label={`${h.agua || 0} de ${state.settings.aguaObj} vasos`}>
               {Array.from({ length: state.settings.aguaObj }, (_, i) => (
                 <i key={i} className={i < (h.agua || 0) ? 'on' : ''} />
               ))}

@@ -1,5 +1,9 @@
 # Cambios
 
+## 1.10.2 · 3 dic 2026
+- Lighthouse (producción): Mobile 87 · 96 · 100 · 100 y Desktop 99 · 96 · 100 · 100. Arreglos para subir la accesibilidad: los elementos con `aria-label` sin rol válido (pantallas de carga, carriles de semanas, vasos de agua, reparto de macros, semana del plan…) llevan ahora `role="status"`, `"img"` o `"group"`.
+- CLS en el móvil: los números que suben animados (días para la prueba, kcal) reservan desde el principio el ancho de su valor final, así no empujan el texto de al lado.
+
 ## 1.10.1 · 3 dic 2026
 - Limpieza: 216 reglas de CSS sin uso fuera (monedas, estatuas, lección antigua, águila, temas…): 9.947 → 8.666 líneas y 177 → 152 KB, sin cambios visibles (comprobado con capturas antes y después de 21 pantallas en ordenador y móvil). Fuera tres archivos que ya no usaba nadie.
 - Accesibilidad: zona táctil mínima de 24 px en enlaces y botones de texto (WCAG 2.5.8), el botón «Ver» de la contraseña más grande y los números decorativos ocultos a lectores de pantalla. Revisión de las 21 pantallas: todos los botones, campos e imágenes tienen nombre o etiqueta, sin identificadores duplicados.

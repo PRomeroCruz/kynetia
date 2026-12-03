@@ -29,5 +29,13 @@ export default function CountUp({ value, format = (n) => Math.round(n).toLocaleS
     };
   }, [value, duration]);
 
-  return <>{format(shown)}</>;
+  // El valor final, invisible, reserva el ancho: al subir el número no se mueve lo de al lado (CLS)
+  return (
+    <span className="countup">
+      <span className="countup-size" aria-hidden="true">
+        {format(value)}
+      </span>
+      <span className="countup-val">{format(shown)}</span>
+    </span>
+  );
 }
