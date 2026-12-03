@@ -7,7 +7,7 @@
 <p>Planificación y seguimiento de entrenamiento, nutrición y progreso en una sola aplicación.</p>
 
 <p>
-  <a href="https://kynetia.vercel.app"><strong>Ver demo</strong></a>
+  <a href="https://kynetia.vercel.app"><strong>Abrir la aplicación</strong></a>
   &nbsp;·&nbsp;
   <a href="docs/TECNICO.md">Documentación técnica</a>
   &nbsp;·&nbsp;
@@ -19,16 +19,16 @@
   <img src="https://img.shields.io/badge/Node.js-Express-339933?style=flat-square&logo=nodedotjs&logoColor=white" alt="Node.js">
   <img src="https://img.shields.io/badge/PostgreSQL-16-4169E1?style=flat-square&logo=postgresql&logoColor=white" alt="PostgreSQL">
   <img src="https://img.shields.io/badge/PWA-offline-5A0FC8?style=flat-square&logo=pwa&logoColor=white" alt="PWA">
+  <a href="https://github.com/PRomeroCruz/kynetia/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/PRomeroCruz/kynetia/ci.yml?branch=main&style=flat-square&label=pruebas" alt="Pruebas"></a>
   <img src="https://img.shields.io/badge/licencia-MIT-555?style=flat-square" alt="Licencia MIT">
 </p>
 
 <br>
 
-<img src="docs/screenshots/hoy.png" width="30%" alt="Hoy">
-&nbsp;
-<img src="docs/screenshots/entreno.png" width="30%" alt="Entreno">
-&nbsp;
-<img src="docs/screenshots/progreso.png" width="30%" alt="Progreso">
+<img src="docs/screenshots/hoy.png" width="24%" alt="Hoy: lo siguiente, avisos y cuenta atrás">
+<img src="docs/screenshots/preparacion.png" width="24%" alt="Preparación del día">
+<img src="docs/screenshots/entreno.png" width="24%" alt="Entreno en curso con aviso de récord">
+<img src="docs/screenshots/progreso.png" width="24%" alt="Progreso semanal">
 
 </div>
 
@@ -36,23 +36,35 @@
 
 ## Sobre la aplicación
 
-Kynetia está pensada para quien prepara una prueba, como un HYROX, una media maratón o un 10 km, sin dejar el gimnasio ni descuidar la alimentación. El usuario indica su objetivo y su fecha, y la aplicación genera un plan de veinte semanas adaptado a su disponibilidad. Cada día muestra la sesión correspondiente, permite registrarla en segundos y refleja la evolución con datos reales.
+Kynetia está pensada para quien prepara una prueba, como un HYROX, una media maratón o un 10 km, sin dejar el gimnasio ni descuidar la alimentación, y también para quien solo hace gimnasio, carrera, natación o ciclismo. El usuario indica sus deportes, sus días disponibles, su objetivo y su fecha, y la aplicación genera un plan de veinte semanas a su medida. Cada día muestra qué toca, permite registrarlo en segundos y refleja la evolución con datos reales.
 
-> Para explorarla sin registrarse, accede a la [demo](https://kynetia.vercel.app) y selecciona **Probar con datos de ejemplo**.
+<div align="center">
+<img src="docs/screenshots/escritorio.png" width="88%" alt="Kynetia en el ordenador">
+</div>
 
 ## Funcionalidades
 
 |  |  |
 |---|---|
-| **Planificación** | Plan de 20 semanas hacia la prueba elegida, con fases, descargas y ajuste según la fatiga. |
-| **Entrenamiento** | Registro de series, carrera, natación y simulacros HYROX, con progresión de cargas y récords. |
-| **Nutrición** | Control de macronutrientes según el objetivo y cálculo del gasto energético a partir de la evolución del peso. |
-| **Progreso** | Gráficas, objetivos con fecha límite, calendario de actividad y logros. |
-| **Multiplataforma** | Instalable como app, uso sin conexión y sincronización entre dispositivos. |
+| **Hoy** | La misión del día (entreno, pasos, agua, sueño, creatina y comida), lo siguiente que toca y la racha. Se pueden completar días anteriores. |
+| **Preparación** | Nota de 0 a 100 según el sueño, la energía, las agujetas y la carga reciente, con la marca a batir en el ejercicio principal del día. |
+| **Planificación** | Plan de 20 semanas hacia la prueba elegida, para cualquier combinación de gimnasio, carrera, natación, ciclismo y HYROX, con fases y descargas. |
+| **Entrenamiento** | Registro de series con propuesta de pesos, temporizador de descanso con aviso, récords al momento y rutinas y sesiones editables. |
+| **Nutrición** | Diario de comidas con más de 370 alimentos, objetivos de calorías y macros según el objetivo, y guía de comidas. |
+| **Progreso** | Resumen semanal, gráficas, objetivos con fecha límite, medidas y metabolismo calculado a partir de la evolución del peso. |
+| **Multiplataforma** | Instalable como app, uso sin conexión, sincronización entre dispositivos en segundos y avisos push con la app cerrada. |
+
+<table>
+  <tr>
+    <td width="33%"><img src="docs/screenshots/comida.png" alt="Comida"></td>
+    <td width="33%"><img src="docs/screenshots/plan.png" alt="Plan"></td>
+    <td width="33%"><img src="docs/screenshots/acceso.png" alt="Acceso"></td>
+  </tr>
+</table>
 
 ## Tecnología
 
-Frontend en **React 19** y **Vite**, backend en **Node.js** con **Express** y base de datos **PostgreSQL**, desplegado en **Vercel**. Las gráficas, la exportación a Excel y las notificaciones push se han desarrollado sin librerías externas.
+Frontend en **React 19** y **Vite**, backend en **Node.js** con **Express** y base de datos **PostgreSQL**, desplegado en **Vercel**. Las gráficas, la exportación a Excel y las notificaciones push se han desarrollado sin librerías externas. Cada cambio se comprueba en GitHub Actions con pruebas unitarias, de la API y de la interfaz en un navegador real.
 
 La instalación, la API, el modelo de datos y las medidas de seguridad se detallan en la [documentación técnica](docs/TECNICO.md).
 
@@ -66,4 +78,4 @@ Proyecto desarrollado como Trabajo de Fin de Grado del C.F.G.S. en Desarrollo de
 
 <br>
 
-<sub>Distribuido bajo la licencia MIT.</sub>
+<sub>Distribuido bajo la licencia MIT. Las capturas usan una cuenta con datos de ejemplo.</sub>

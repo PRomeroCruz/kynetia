@@ -17,7 +17,11 @@
 
 ## Arquitectura
 
-Los datos se guardan primero en el dispositivo y se suben solos 1,5 s después de cada cambio. El servidor guarda el documento completo, con una versión para detectar conflictos, y además lo copia a tablas relacionales (entrenos, series, carreras, pesos y comida) que alimentan las estadísticas del panel de administración.
+Los datos se guardan primero en el dispositivo (funciona sin conexión) y se suben solos 0,7 s después de cada cambio. El servidor guarda el documento completo, con una versión para detectar conflictos, y además lo copia a tablas relacionales (entrenos, series, carreras, pesos y comida) que alimentan las estadísticas del panel de administración.
+
+**Sincronización entre dispositivos.** Mientras la app está a la vista, cada 4 s (15 s si la ventana está detrás de otra) hace una sola consulta, `GET /api/live`, que devuelve la sesión de entreno en curso en otro dispositivo y la versión de los datos. Si la versión es más nueva, descarga los cambios. Así, lo que se apunta en el móvil aparece en el ordenador en 1-3 s sin recargar. Si el servidor falla, espera cada vez más antes de volver a preguntar.
+
+**Robustez en el móvil.** Si ya había sesión, la app se abre al momento con ella y la comprueba por detrás. Las peticiones se cortan a los 12 s. El service worker abre la copia guardada si la red tarda más de 4 s. Con conexión, todas las secciones se descargan por detrás para poder abrirlas sin red. Si tras publicar una versión nueva falta alguna pieza de la anterior, la app recarga sola una vez, y si algo falla se muestra un aviso con «Volver a cargar» en vez de una pantalla en blanco.
 
 ## Tecnologías
 
@@ -30,7 +34,7 @@ Los datos se guardan primero en el dispositivo y se suben solos 1,5 s después d
 | Base de datos | PostgreSQL 16 en Neon (Frankfurt) |
 | Despliegue | Vercel: web estática, API como función y cron diario |
 | Correo | API de Resend (sin SDK) |
-| Pruebas | node:test + GitHub Actions |
+| Pruebas | node:test (lógica y API), Playwright (interfaz en Chromium) y GitHub Actions |
 
 No se usan librerías de interfaz, de gráficas, de Excel ni de notificaciones.
 
@@ -53,8 +57,9 @@ npm run dev            # web y API en http://localhost:5173
 | `npm run build` | Versión final en `dist/` |
 | `npm run preview` | Sirve la versión final (para probar la PWA y el modo sin conexión) |
 | `npm run db:setup` | Crea o actualiza las tablas |
-| `npm run push:keys` | Genera las claves VAPID de los avisos |
-| `npm test` | Pruebas automáticas |
+| `npm run push:keys` | Genera las claves de los avisos (VAPID y `CRON_SECRET`), las añade a `.env` y da el bloque para pegar en Vercel |
+| `npm test` | Pruebas de la lógica (y de la API si hay `TEST_DATABASE_URL`) |
+| `npm run test:e2e` | Compila y prueba la interfaz en un navegador real (necesita `DATABASE_URL` de una base de datos de pruebas) |
 
 El primer usuario que se registra (o el indicado en `ADMIN_EMAIL`) es el administrador.
 
@@ -65,7 +70,6 @@ El primer usuario que se registra (o el indicado en `ADMIN_EMAIL`) es el adminis
 | `DATABASE_URL` | Sí | Conexión a PostgreSQL |
 | `ADMIN_EMAIL` | No | Correo que será administrador |
 | `APP_URL` | No | Dirección pública (enlaces de los correos) |
-| `DEMO` | No | `off` desactiva la cuenta de demostración |
 | `RESEND_API_KEY`, `MAIL_FROM` | No | Correos de recuperación de contraseña |
 | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | No | Avisos push |
 | `CRON_SECRET` | No | Protege el cron diario de avisos |
@@ -98,12 +102,13 @@ Todas las rutas empiezan por `/api` y responden JSON.
 | GET | `/health` | Estado del servidor |
 | POST | `/auth/register` | Crear cuenta |
 | POST | `/auth/login` | Iniciar sesión |
-| POST | `/auth/demo` | Entrar en la cuenta de demostración |
 | POST | `/auth/logout` | Cerrar sesión |
 | GET · PATCH · DELETE | `/auth/me` | Usuario actual, cambiar nombre, borrar cuenta |
 | POST | `/auth/password` | Cambiar contraseña |
 | POST | `/auth/forgot` · `/auth/reset` | Recuperar contraseña |
 | GET · PUT | `/data` | Descargar o guardar los datos (control de versión, `409` si hay conflicto) |
+| GET | `/data/version` | Solo la versión de los datos |
+| GET · PUT | `/live` | Sesión de entreno en curso (y versión de los datos, para el «pulso» de sincronización); programa el aviso de fin de descanso |
 | GET | `/admin/stats` · `/admin/users` | Estadísticas y usuarios (solo admin) |
 | PATCH · DELETE | `/admin/users/:id` | Rol, bloqueo, contraseña temporal o borrado (solo admin) |
 | GET · POST | `/push/key` · `/push/subscribe` · `/push/unsubscribe` · `/push/test` | Avisos push |
@@ -126,26 +131,30 @@ El esquema completo está en [`server/schema.sql`](../server/schema.sql).
 ## Pruebas
 
 ```bash
-npm test                                      # cálculos: 1RM, metabolismo, plan, generador, objetivos, demo, Excel y cifrado
+npm test                                      # lógica: 1RM, metabolismo, plan, generador, objetivos, récords, resumen semanal, preparación, Excel y cifrado
 TEST_DATABASE_URL=postgresql://... npm test   # además, la API contra una base de datos de pruebas vacía
+DATABASE_URL=postgresql://... npm run test:e2e  # la interfaz de principio a fin en Chromium
 ```
 
-GitHub Actions ejecuta las pruebas y la compilación en cada push.
+La prueba de la interfaz (`tests/e2e/app.e2e.js`) hace lo mismo que un usuario nuevo. Crea una cuenta, pasa la bienvenida y la guía, marca su preparación, apunta agua, empieza un entreno, marca una serie y lo descarta confirmando. Después abre Comida, cierra sesión, vuelve a entrar y comprueba que sus datos siguen ahí. Falla si la página o el servidor dan algún error.
+
+GitHub Actions lo ejecuta en cada push con dos trabajos. El primero lanza las pruebas de la lógica y compila. El segundo levanta un PostgreSQL 16 temporal, crea las tablas, instala Chromium y hace la prueba de la interfaz.
 
 ## Estructura del proyecto
 
 ```
 api/index.js          La API como función de Vercel
 server/               Express: app, autenticación, correo, avisos push, límites y esquema SQL
-  routes/             auth, data, admin y push
+  routes/             auth, data, admin, push y live (entreno en directo)
 src/
   main.jsx · App.jsx  Entrada y puerta de acceso (cuenta obligatoria)
-  pages/              Inicio, Hoy, Entreno, Comida, Progreso, Plan, Perfil, Admin, Acceso, Privacidad e Informe
-  components/         Cabecera, gráficas, iconos, buscador Ctrl + K, bienvenida, diálogos…
+  pages/              Hoy, Entreno, Comida, Progreso, Plan, Perfil, Admin, Acceso, Privacidad e Informe
+  components/         Cabecera, gráficas, iconos, buscador Ctrl + K, bienvenida, guía, temporizador, diálogos…
   store/              StoreContext (datos) y AccountContext (cuenta y sincronización)
-  lib/                Fechas, plan, generador, entrenos, comida, metabolismo, progreso, Excel, PWA y push
-  data/               Plan, ejercicios, alimentos, recetas, frases, Hyrox y cuenta demo
+  lib/                Fechas, plan, generador, entrenos, preparación, resumen semanal, comida, metabolismo, progreso, Excel, PWA y push
+  data/               Plan, ejercicios, alimentos, recetas, frases y Hyrox
   styles/global.css   Tema y estilos
 tests/                Pruebas unitarias y de la API (node:test)
+  e2e/                Prueba de la interfaz en el navegador (Playwright)
 docs/screenshots/     Capturas del README
 ```

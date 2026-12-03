@@ -556,6 +556,25 @@ export default function Perfil() {
               </div>
               <div className="pref-row">
                 <span className="settings-ico">
+                  <Icon name="brujula" size={18} />
+                </span>
+                <div className="grow">
+                  <b>Guía de la app</b>
+                  <small>Vuelve a ver, en 4 pasos, dónde está cada cosa en Hoy.</small>
+                </div>
+                <button
+                  type="button"
+                  className="btn small-btn"
+                  onClick={() => {
+                    updateSettings({ tourDone: false });
+                    window.location.hash = 'hoy';
+                  }}
+                >
+                  Ver guía
+                </button>
+              </div>
+              <div className="pref-row">
+                <span className="settings-ico">
                   <Icon name="info" size={18} />
                 </span>
                 <div className="grow">

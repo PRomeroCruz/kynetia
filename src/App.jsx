@@ -19,23 +19,35 @@ const IDS = SECTIONS.map((s) => s.id);
 /* El buscador (Ctrl K) y la bienvenida de usuarios nuevos se descargan solo si hacen falta */
 const CommandPalette = lazy(() => import('./components/CommandPalette.jsx'));
 const Welcome = lazy(() => import('./components/Welcome.jsx'));
+const Tour = lazy(() => import('./components/Tour.jsx'));
 const hasAnyData = (s) => s.workouts.length + s.runs.length + s.body.length + Object.keys(s.food).length + Object.keys(s.habits).length > 0;
 
 /* Cada sección se descarga solo cuando se abre (la primera carga es más rápida) */
-const PAGES = {
-  acceso: lazy(() => import('./pages/Acceso.jsx')),
-  admin: lazy(() => import('./pages/Admin.jsx')),
-  informe: lazy(() => import('./pages/Informe.jsx')),
-  privacidad: lazy(() => import('./pages/Privacidad.jsx')),
-  hoy: lazy(() => import('./pages/Hoy.jsx')),
-  entreno: lazy(() => import('./pages/Entreno.jsx')),
-  ejercicios: lazy(() => import('./pages/Ejercicios.jsx')),
-  comida: lazy(() => import('./pages/Comida.jsx')),
-  progreso: lazy(() => import('./pages/Progreso.jsx')),
-  metabolismo: lazy(() => import('./pages/Metabolismo.jsx')),
-  plan: lazy(() => import('./pages/Plan.jsx')),
-  perfil: lazy(() => import('./pages/Perfil.jsx'))
+const LOADERS = {
+  acceso: () => import('./pages/Acceso.jsx'),
+  admin: () => import('./pages/Admin.jsx'),
+  informe: () => import('./pages/Informe.jsx'),
+  privacidad: () => import('./pages/Privacidad.jsx'),
+  hoy: () => import('./pages/Hoy.jsx'),
+  entreno: () => import('./pages/Entreno.jsx'),
+  ejercicios: () => import('./pages/Ejercicios.jsx'),
+  comida: () => import('./pages/Comida.jsx'),
+  progreso: () => import('./pages/Progreso.jsx'),
+  metabolismo: () => import('./pages/Metabolismo.jsx'),
+  plan: () => import('./pages/Plan.jsx'),
+  perfil: () => import('./pages/Perfil.jsx')
 };
+const PAGES = Object.fromEntries(Object.entries(LOADERS).map(([k, load]) => [k, lazy(load)]));
+
+/* Sin cobertura en el gimnasio: con conexión, a los pocos segundos se descargan por detrás todas
+   las secciones (y quedan guardadas por el service worker), así se pueden abrir sin red */
+let warmed = false;
+function warmUp() {
+  if (warmed || !navigator.onLine) return;
+  warmed = true;
+  const all = [...Object.values(LOADERS), () => import('./components/CommandPalette.jsx'), () => import('./components/Welcome.jsx')];
+  all.reduce((p, load) => p.then(() => load().catch(() => {})), Promise.resolve());
+}
 
 export default function App() {
   const route = useHashRoute(IDS, 'hoy');
@@ -46,6 +58,13 @@ export default function App() {
   const { state } = useStore();
   const { user, server } = useAccount();
   const online = useOnline();
+
+  // Con sesión y conexión, deja todas las secciones listas para usarlas sin red
+  useEffect(() => {
+    if (!user || !online) return undefined;
+    const id = setTimeout(warmUp, 4000);
+    return () => clearTimeout(id);
+  }, [user, online]);
   const tema = state.settings.tema;
 
   // Tema claro / oscuro / del sistema
@@ -135,6 +154,7 @@ export default function App() {
       <Suspense fallback={null}>
         {!state.settings.onboarded && route !== 'acceso' && !hasAnyData(state) && <Welcome route={route} />}
         {palette && <CommandPalette open onClose={() => setPalette(false)} />}
+        {route === 'hoy' && state.settings.onboarded && !state.settings.tourDone && <Tour route={route} />}
       </Suspense>
       {!online && (
         <div className="offline-pill" role="status">

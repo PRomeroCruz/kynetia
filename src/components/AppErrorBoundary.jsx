@@ -14,6 +14,8 @@ export const isChunkError = (err) => /Failed to fetch dynamically imported modul
 
 /* Recarga una sola vez por minuto (así nunca entra en bucle) */
 export function reloadOnce() {
+  // Sin conexión recargar no sirve de nada (y dejaría la pantalla en blanco)
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) return false;
   const last = Number(sessionStorage.getItem(KEY) || 0);
   if (Date.now() - last < 60000) return false;
   sessionStorage.setItem(KEY, String(Date.now()));
@@ -41,7 +43,11 @@ export default class AppErrorBoundary extends Component {
             K
           </span>
           <h1>Kynetia se ha quedado a medias</h1>
-          <p>Suele pasar al volver a la app justo después de una actualización. Tus datos están a salvo.</p>
+          <p>
+            {typeof navigator !== 'undefined' && navigator.onLine === false
+              ? 'Esta sección aún no estaba guardada en el móvil y ahora no hay conexión. Vuelve a Hoy o recarga cuando tengas red. Tus datos están a salvo.'
+              : 'Suele pasar al volver a la app justo después de una actualización. Tus datos están a salvo.'}
+          </p>
           <button type="button" className="btn primary" onClick={() => window.location.reload()}>
             Volver a cargar
           </button>

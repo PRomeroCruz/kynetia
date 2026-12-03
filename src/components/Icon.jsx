@@ -27,6 +27,7 @@ const PATHS = {
   plato: <><circle cx="12" cy="12" r="8" /><circle cx="12" cy="12" r="4" /></>,
   luna: <path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" />,
   info: <><circle cx="12" cy="12" r="9" /><path d="M12 11v6M12 7.5v.5" /></>,
+  brujula: <><circle cx="12" cy="12" r="9" /><path d="M15.5 8.5l-2 5-5 2 2-5z" /></>,
   lapiz: <path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4" />,
   papelera: <path d="M4 7h16M10 7V4h4v3M6 7l1 13h10l1-13M10 11v6M14 11v6" />,
   bici: <><circle cx="6" cy="16" r="3.5" /><circle cx="18" cy="16" r="3.5" /><path d="M6 16l4-8h5l3 8M10 8l3 8M9 5h3" /></>,

@@ -259,3 +259,15 @@ test('lecciones: 36 frases, cada una con su dios y sin repetir dios dos días se
   });
   assert.equal(new Set(LESSONS.map((l) => l.g)).size, 12);
 });
+
+test('preparación del día: sube con buen sueño y energía, baja con agujetas y carga', async () => {
+  const { readiness } = await import('../src/lib/readiness.js');
+  const st = base({ workouts: [], runs: [] });
+  const good = readiness(st, '2026-12-03', { sueno: 8, energia: 5, agujetas: 1 });
+  const bad = readiness(st, '2026-12-03', { sueno: 5, energia: 1, agujetas: 5 });
+  assert.ok(good.score >= 90 && good.tone === 'top');
+  assert.ok(bad.score < 40 && bad.tone === 'low');
+  const busy = base({ workouts: [{ d: '2026-12-01', ex: [] }, { d: '2026-12-02', ex: [] }], runs: [{ d: '2026-12-02', km: 8 }] });
+  assert.ok(readiness(busy, '2026-12-03', { sueno: 8, energia: 5, agujetas: 1 }).score < good.score);
+  assert.equal(readiness(st, '2026-12-03', {}).missing, 3);
+});

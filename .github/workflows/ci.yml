@@ -18,3 +18,37 @@ jobs:
       - run: npm ci || npm install
       - run: npm test
       - run: npm run build
+
+  e2e:
+    name: Prueba de la interfaz (navegador)
+    runs-on: ubuntu-latest
+    # Base de datos de pruebas vacía, solo para esta ejecución
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: kynetia
+          POSTGRES_PASSWORD: kynetia
+          POSTGRES_DB: kynetia_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U kynetia"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://kynetia:kynetia@localhost:5432/kynetia_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci || npm install
+      - name: Crear las tablas
+        run: node server/migrate.js
+      - name: Instalar Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Compilar y probar en el navegador
+        run: npm run test:e2e

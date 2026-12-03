@@ -1,5 +1,12 @@
 # Cambios
 
+## 1.10.0 · 3 dic 2026
+- Hoy: la columna de la lección pasa a ser «Preparación de hoy»: nota de 0 a 100 (sueño, energía, agujetas y carga de los últimos 3 días), qué hacer según la nota, la marca a batir en el ejercicio principal del día y una frase corta. La tarjeta «¿Cómo estás hoy?» se integra en ella (no se repite). Fuera las medallas de los dioses.
+- Guía del primer uso: 4 pasos que señalan Preparación, Lo siguiente, la Misión y el menú. Sale una vez tras la bienvenida y se puede volver a ver desde Perfil → Ajustes.
+- Sin cobertura: con conexión, todas las secciones se descargan por detrás para poder abrirlas sin red; sin red ya no intenta recargar al fallar una pieza.
+- Prueba de la interfaz en un navegador real (Playwright) en GitHub Actions, con un PostgreSQL temporal: registro, bienvenida, guía, preparación, agua, entreno, comida, cerrar sesión y volver a entrar.
+- README y documentación técnica al día, con capturas nuevas (cuenta con datos de ejemplo) e insignia del estado de las pruebas.
+
 ## 1.9.10 · 3 dic 2026
 - Acceso: sin la frase bajo el lema; el aviso legal en dos líneas limpias («Privacidad y aviso legal» ya no se parte); las ventajas, en tres tarjetas iguales con icono, título y una línea. El correo ya no se escribe con mayúscula inicial en el móvil.
 - Al cerrar sesión o entrar, las pestañas recordadas (Perfil, Entreno, Progreso…) vuelven a la primera: Perfil abre en «Resumen».

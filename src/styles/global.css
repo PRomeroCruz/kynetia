@@ -9657,3 +9657,291 @@ button.day.sel {
   font-size: 11.5px;
   line-height: 1.3;
 }
+
+/* =========================================================
+   Preparación del día (columna izquierda de Hoy)
+   ========================================================= */
+.ready {
+  --tone: var(--accent);
+  display: grid;
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+}
+.ready-top { --tone: #5fd38d; }
+.ready-ok { --tone: var(--accent); }
+.ready-mid { --tone: #f0a24a; }
+.ready-low { --tone: #f26d6d; }
+.ready > * {
+  padding: 18px 20px;
+}
+.ready > * + * {
+  border-top: 1px solid var(--line);
+}
+.ready-head {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 6px;
+  padding-top: 22px;
+  background: radial-gradient(80% 70% at 50% 0%, color-mix(in srgb, var(--tone) 14%, transparent), transparent 70%);
+}
+.ready .eyebrow {
+  margin: 0;
+}
+.ready-score {
+  position: relative;
+  width: 132px;
+  height: 132px;
+  margin: 6px 0 2px;
+}
+.ready-ring {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+.ready-track {
+  fill: none;
+  stroke: rgb(255 255 255 / 0.06);
+  stroke-width: 10;
+}
+.ready-val {
+  fill: none;
+  stroke: var(--tone);
+  stroke-width: 10;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.9s var(--ease), stroke 0.4s;
+}
+.ready-num {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  text-align: center;
+}
+.ready-num b {
+  font: 800 40px/1 var(--font-title);
+  color: var(--ink);
+}
+.ready-num small {
+  color: var(--mute);
+  font-size: 11.5px;
+}
+.ready-label {
+  margin: 0;
+  font-size: 19px;
+  color: var(--tone);
+}
+.ready-tip {
+  margin: 0;
+  color: var(--mute);
+  font-size: 13.5px;
+  max-width: 30ch;
+}
+.ready-factors {
+  display: grid;
+  gap: 12px;
+}
+.ready-factor {
+  display: grid;
+  gap: 6px;
+}
+.ready-factor-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.ready-factor-top small {
+  color: var(--mute);
+  font-weight: 600;
+}
+.ready-bar {
+  display: block;
+  height: 6px;
+  border-radius: 99px;
+  background: rgb(255 255 255 / 0.06);
+  overflow: hidden;
+}
+.ready-bar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 70%, transparent), var(--accent));
+  transition: width 0.8s var(--ease);
+}
+.ready-bar i.empty {
+  width: 100% !important;
+  background: repeating-linear-gradient(90deg, rgb(255 255 255 / 0.08) 0 6px, transparent 6px 10px);
+}
+.ready-pick {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+}
+.ready-pick button {
+  height: 32px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: rgb(255 255 255 / 0.02);
+  color: var(--mute);
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+.ready-pick button:hover {
+  border-color: var(--accent-line);
+  color: var(--ink);
+}
+.ready-pick button.on {
+  background: linear-gradient(135deg, #f7e6b6, var(--accent));
+  border-color: transparent;
+  color: #15110a;
+}
+.ready-hint {
+  margin: 0;
+  color: var(--mute);
+  font-size: 12px;
+  line-height: 1.4;
+}
+.ready-target {
+  display: grid;
+  gap: 6px;
+}
+.ready-target > b {
+  font-size: 16px;
+}
+.ready-plain {
+  font-size: 14.5px;
+  line-height: 1.4;
+}
+.ready-target-row {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgb(255 255 255 / 0.03);
+  border: 1px solid var(--line);
+  font-weight: 700;
+}
+.ready-target-row small {
+  display: block;
+  color: var(--mute);
+  font-size: 11px;
+  font-weight: 600;
+}
+.ready-target-row .goal {
+  text-align: right;
+  color: var(--accent);
+}
+.ready-target-row .arrow {
+  color: var(--mute);
+}
+.ready-quote {
+  margin: 0;
+  padding-bottom: 20px;
+}
+.ready-quote blockquote {
+  margin: 0;
+  font: italic 400 15px/1.45 var(--font-display);
+  color: var(--ink);
+}
+.ready-quote figcaption {
+  margin-top: 6px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+/* En la columna lateral se estira a todo el alto y la frase baja al final */
+.ready.ready-side {
+  display: flex;
+  flex-direction: column;
+}
+.ready.ready-side .ready-quote {
+  margin-top: auto;
+}
+.ready.ready-side {
+  align-self: stretch;
+  margin: 0;
+}
+.ready.ready-side.lesson-fixed {
+  --g: calc((100vw - 1240px) / 2 + 4vw);
+  --w: min(340px, calc(var(--g) - 48px));
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: calc(100% + 24px);
+  width: var(--w);
+}
+
+/* Guía del primer uso */
+.tour {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+}
+.tour-dim,
+.tour-hole {
+  position: fixed;
+  transition: left 0.35s var(--ease), top 0.35s var(--ease), width 0.35s var(--ease), height 0.35s var(--ease);
+}
+.tour-dim {
+  inset: 0;
+  background: rgb(3 5 10 / 0.72);
+}
+.tour-hole {
+  border-radius: 20px;
+  box-shadow: 0 0 0 9999px rgb(3 5 10 / 0.72), 0 0 0 2px var(--accent), 0 0 30px 4px rgb(var(--accent-rgb) / 0.35);
+  pointer-events: none;
+}
+.tour-card {
+  position: fixed;
+  padding: 18px 18px 14px;
+  border-radius: 18px;
+  background: var(--card-2);
+  border: 1px solid var(--accent-line);
+  box-shadow: 0 24px 50px -16px rgb(0 0 0 / 0.85);
+  animation: enter 0.35s var(--ease) backwards;
+}
+.tour-card h2 {
+  margin: 8px 0 6px;
+  font-size: 18px;
+}
+.tour-card p {
+  margin: 0 0 14px;
+  color: var(--mute);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.tour-steps {
+  display: flex;
+  gap: 6px;
+}
+.tour-steps i {
+  width: 18px;
+  height: 4px;
+  border-radius: 99px;
+  background: rgb(255 255 255 / 0.12);
+}
+.tour-steps i.on {
+  width: 28px;
+  background: var(--accent);
+}
+.tour-steps i.done {
+  background: rgb(var(--accent-rgb) / 0.5);
+}
+.tour-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.tour-actions .row {
+  gap: 8px;
+}

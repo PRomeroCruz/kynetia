@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import Ring from '../components/Ring.jsx';
 import { useStore } from '../store/StoreContext.jsx';
 import { dayPlan, phaseOf } from '../lib/plan.js';
-import { dayItems, dayScore, habitOf, hasData, moodAdvice, streaks } from '../lib/mission.js';
+import { dayItems, dayScore, habitOf, hasData, streaks } from '../lib/mission.js';
 import { DELOAD } from '../data/plan.js';
 import {
   DAY_NAMES,
@@ -24,8 +24,8 @@ import { reminders } from '../lib/reminders.js';
 import Confetti from '../components/Confetti.jsx';
 import { goalProgress } from '../lib/progress.js';
 import Emblem from '../components/Emblem.jsx';
-import GodMedal, { GODS } from '../components/GodMedal.jsx';
-import { LESSONS, lessonIndex } from '../data/lessons.js';
+import { readiness, targetOfDay } from '../lib/readiness.js';
+import { lessonOfDay } from '../data/lessons.js';
 import { useWorkout } from '../store/WorkoutContext.jsx';
 import WeeklyCard from '../components/WeeklyCard.jsx';
 import { weeklySummary } from '../lib/weekly.js';
@@ -52,7 +52,6 @@ export default function Hoy() {
   const score = items.length ? done / items.length : 0;
   const streak = streaks(state);
   const daysLeft = Math.max(0, diffDays(d, HYROX_DATE));
-  const advice = moodAdvice(h);
   const pending = reminders(state);
   const weekly = weeklySummary(state, d);
   const dayLabel = isToday ? 'Hoy' : day === addDays(d, -1) ? 'Ayer' : formatLong(day);
@@ -73,6 +72,12 @@ export default function Hoy() {
     addFood(day, { n: shake.n, g: null, src: 'tpl', m: currentMeal(), ...templateMacros(state, shake) });
     notify(`Añadido a ${currentMeal()}: ${shake.n}`);
   };
+
+  // Panel «Preparación»: cuánto puedes apretar hoy, qué hay que batir y cómo te sientes
+  const readyProps = { state, day, isToday, dayLabel, h, plan, setHabit };
+  const ready = <ReadyPanel {...readyProps} />;
+  const readySide = <ReadyPanel {...readyProps} side />;
+  const readyFixed = <ReadyPanel {...readyProps} side fixed />;
 
   const page = (
     <div className="page">
@@ -133,7 +138,7 @@ export default function Hoy() {
 
       {weekly && <WeeklyCard data={weekly} />}
 
-      {layout === 'stack' && <Lesson />}
+      {layout === 'stack' && ready}
 
       <div className="grid-2">
         {/* Misión del día */}
@@ -193,18 +198,6 @@ export default function Hoy() {
         </section>
 
         <div className="stack">
-          {/* Cómo estás */}
-          <section className="card">
-            <h2>{isToday ? '¿Cómo estás hoy?' : `¿Cómo estabas? · ${dayLabel}`}</h2>
-            <Scale label="Energía" value={h.energia} onChange={(v) => setHabit(day, { energia: v })} />
-            <Scale label="Agujetas" value={h.agujetas} onChange={(v) => setHabit(day, { agujetas: v })} />
-            {advice ? (
-              <p className="note">{advice}</p>
-            ) : (
-              <p className="mute small">Puntúa del 1 al 5 y te digo si hoy toca apretar o bajar.</p>
-            )}
-          </section>
-
           {/* Agua */}
           <section className="card">
             <h2>Agua y sueño{isToday ? '' : ` · ${dayLabel}`}</h2>
@@ -267,14 +260,14 @@ export default function Hoy() {
   if (layout === 'gutter')
     return (
       <div className="hoy-gutter">
-        <Lesson side fixed />
+        {readyFixed}
         {page}
       </div>
     );
   if (layout === 'split')
     return (
       <div className="hoy-split">
-        <Lesson side />
+        {readySide}
         {page}
       </div>
     );
@@ -392,14 +385,6 @@ function NextStep({ items }) {
 }
 
 /* Lección del día de los antiguos (griegos y romanos), con medallón animado */
-const roman = (n) =>
-  [[40, 'XL'], [10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']].reduce((acc, [v, r]) => {
-    while (n >= v) {
-      acc += r;
-      n -= v;
-    }
-    return acc;
-  }, '');
 /* stack: tarjeta normal · split: columna izquierda dentro de la página · gutter: en el hueco libre de la izquierda */
 const MQ_SPLIT = '(min-width: 1100px)';
 const MQ_GUTTER = '(min-width: 1720px)';
@@ -421,76 +406,95 @@ function useLayout() {
   return v;
 }
 
-function Lesson({ side = false, fixed = false }) {
-  const [n, setN] = useState(0);
-  const i = lessonIndex(n);
-  const l = LESSONS[i];
-  const god = GODS.find((x) => x.id === l.g) || GODS[i % GODS.length];
+/* Preparación del día: nota de 0 a 100, factores (energía y agujetas se marcan aquí), la cifra a batir y una frase */
+function ReadyPanel({ state, day, isToday, dayLabel, h, plan, setHabit, side = false, fixed = false }) {
+  const r = readiness(state, day, h);
+  const target = targetOfDay(state, plan.gym);
+  const quote = lessonOfDay();
+  const R = 52;
+  const C = 2 * Math.PI * R;
   return (
-    <section className={`card lesson ${side ? 'lesson-side' : ''} ${fixed ? 'lesson-fixed' : ''}`} aria-label="Lección de los antiguos">
-      <div className="lesson-hero" aria-hidden="true">
-        <div className="lesson-coin" key={i}>
-          <GodMedal god={god} size="100%" />
-        </div>
-        {side && (
-          <div className="lesson-god" key={`g${i}`}>
-            <span className="lesson-greek">{god.greek}</span>
-            <b>{god.name}</b>
-            <small>{god.role}</small>
+    <section className={`card ready ready-${r.tone} ${side ? 'lesson-side ready-side' : ''} ${fixed ? 'lesson-fixed' : ''}`} aria-label="Preparación del día">
+      <div className="ready-head">
+        <p className="eyebrow">{isToday ? 'Preparación de hoy' : `Preparación · ${dayLabel}`}</p>
+        <div className="ready-score">
+          <svg viewBox="0 0 120 120" className="ready-ring" aria-hidden="true">
+            <circle cx="60" cy="60" r={R} className="ready-track" />
+            <circle cx="60" cy="60" r={R} className="ready-val" strokeDasharray={C} strokeDashoffset={C * (1 - r.score / 100)} />
+          </svg>
+          <div className="ready-num">
+            <b>{r.score}</b>
+            <small>de 100</small>
           </div>
+        </div>
+        <h2 className="ready-label">{r.label}</h2>
+        <p className="ready-tip">{r.tip}</p>
+      </div>
+
+      <div className="ready-factors">
+        {r.factors.map((f) => (
+          <div key={f.key} className="ready-factor">
+            <div className="ready-factor-top">
+              <span>{f.label}</span>
+              <small>{f.text}</small>
+            </div>
+            {f.key === 'energia' || f.key === 'agujetas' ? (
+              <div className="ready-pick" role="group" aria-label={f.key === 'energia' ? 'Energía del 1 al 5' : 'Agujetas del 1 al 5'}>
+                {[1, 2, 3, 4, 5].map((n) => (
+                  <button key={n} type="button" className={h[f.key] === n ? 'on' : ''} aria-pressed={h[f.key] === n} onClick={() => setHabit(day, { [f.key]: h[f.key] === n ? null : n })}>
+                    {n}
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <span className="ready-bar" aria-hidden="true">
+                <i style={{ width: `${Math.round((f.value ?? 0) * 100)}%` }} className={f.value == null ? 'empty' : ''} />
+              </span>
+            )}
+          </div>
+        ))}
+        {r.missing > 0 && <p className="ready-hint">Marca energía y agujetas (y apunta el sueño en la misión) para afinar la nota.</p>}
+      </div>
+
+      <div className="ready-target">
+        <p className="eyebrow">A batir hoy</p>
+        {target?.name ? (
+          <>
+            <b>{target.name}</b>
+            <div className="ready-target-row">
+              <span>
+                <small>Última vez</small>
+                {target.last ? `${fmt(target.last.kg)} kg × ${target.last.r}` : '—'}
+              </span>
+              <span className="arrow" aria-hidden="true">
+                →
+              </span>
+              <span className="goal">
+                <small>Hoy</small>
+                {target.next?.kg ? `${fmt(target.next.kg)} kg` : 'Elige peso'}
+              </span>
+            </div>
+            {target.next?.text && <p className="ready-hint">{target.next.text}</p>}
+          </>
+        ) : plan.run && plan.run !== 'Descanso' ? (
+          <b className="ready-plain">{plan.run}</b>
+        ) : target?.routine ? (
+          <b className="ready-plain">{target.routine}</b>
+        ) : (
+          <b className="ready-plain">Descanso: camina, estira y duerme bien.</b>
         )}
       </div>
-      <div className="lesson-body">
-        <div className="lesson-top">
-          <p className="eyebrow">
-            Lección de los antiguos
-            <span className="lesson-god-tag" title={god.role} data-role={god.role}>
-              <i>{god.greek}</i> {god.name}
-            </span>
-          </p>
-          <span className="lesson-num">
-            {roman(i + 1)} <i>/</i> {roman(LESSONS.length)}
-          </span>
-        </div>
-        <figure className="lesson-fig" key={`q${i}`}>
-          <span className="lesson-mark" aria-hidden="true">“</span>
-          <blockquote>{l.q}</blockquote>
-          <figcaption>
-            <span className="lesson-rule" aria-hidden="true" />
-            <span className="lesson-author">
-              {l.a}
-              {l.s && <small>{l.s}</small>}
-            </span>
-            <span className="lesson-rule" aria-hidden="true" />
-          </figcaption>
+
+      {quote && (
+        <figure className="ready-quote">
+          <blockquote>«{quote.q}»</blockquote>
+          <figcaption>{quote.a}</figcaption>
         </figure>
-        <div className="lesson-apply" key={`a${i}`}>
-          <div className="lesson-apply-head">
-            <span className="lesson-apply-ico" aria-hidden="true">
-              <Icon name="fuego" size={16} />
-            </span>
-            <small>Para hoy</small>
-          </div>
-          <p>{l.l}</p>
-        </div>
-        <div className="lesson-nav">
-          <button type="button" aria-label="Lección anterior" onClick={() => setN(n - 1)}>
-            ‹
-          </button>
-          <div className="lesson-track" aria-hidden="true">
-            <i style={{ width: `${((i + 1) / LESSONS.length) * 100}%` }} />
-          </div>
-          <button type="button" aria-label="Lección siguiente" onClick={() => setN(n + 1)}>
-            ›
-          </button>
-        </div>
-      </div>
-      <div className="lesson-frieze" aria-hidden="true" />
+      )}
     </section>
   );
 }
 
-/* Acción de cada tarea de la misión */
 function MissionAction({ item, d, isToday, h, setHabit, setWeight, notify, onShake, shakeName }) {
   const [value, setValue] = useState('');
 
