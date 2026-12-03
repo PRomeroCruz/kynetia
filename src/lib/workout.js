@@ -1,5 +1,5 @@
 import { routine } from './plan.js';
-import { exInfo, lastExercise, repRange, suggest } from './training.js';
+import { bestExercise, e1rm, exInfo, lastExercise, repRange, suggest } from './training.js';
 import { today } from './dates.js';
 
 /* Prepara un ejercicio para la sesión en curso, con el peso sugerido ya puesto */
@@ -95,4 +95,30 @@ export function toggleSetIn(draft, i, j, now = Date.now()) {
 export function completeNext(draft, now = Date.now()) {
   const p = nextPending(draft);
   return p ? toggleSetIn(draft, p.i, p.j, now) : draft;
+}
+
+/**
+ * ¿Esta serie es un récord? Compara su 1RM estimado con tu mejor marca
+ * guardada y con las series ya hechas hoy de ese ejercicio (para avisar solo
+ * cuando de verdad superas lo anterior). Devuelve null si no lo es o si es
+ * la primera vez que haces el ejercicio.
+ */
+export function setRecord(workouts, draft, i, j) {
+  const x = draft?.ex?.[i];
+  const s = x?.sets?.[j];
+  if (!x || !s || exInfo(x.n).unit !== 'kg') return null;
+  const r = s.r || repRange(x.reps)?.[1];
+  const v = e1rm(s.kg, r);
+  const best = bestExercise(workouts, x.n);
+  if (!v || !best) return null;
+  const today = Math.max(0, ...x.sets.filter((q, k) => k !== j && q.ok).map((q) => e1rm(q.kg, q.r)));
+  if (v <= best.v + 0.01 || v <= today + 0.01) return null;
+  return { n: x.n, kg: s.kg, r, prev: { kg: best.kg, r: best.r } };
+}
+
+/* Series de la sesión que ya son récord (para marcarlas con la copa) */
+export function isRecordSet(workouts, x, s) {
+  if (!s.ok || exInfo(x.n).unit !== 'kg') return false;
+  const best = bestExercise(workouts, x.n);
+  return !!best && e1rm(s.kg, s.r) > best.v + 0.01;
 }

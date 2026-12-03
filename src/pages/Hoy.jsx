@@ -27,6 +27,8 @@ import Emblem from '../components/Emblem.jsx';
 import GodStatue, { GODS } from '../components/GodStatue.jsx';
 import { LESSONS, lessonIndex } from '../data/lessons.js';
 import { useWorkout } from '../store/WorkoutContext.jsx';
+import WeeklyCard from '../components/WeeklyCard.jsx';
+import { weeklySummary } from '../lib/weekly.js';
 import { currentMeal, templateMacros, templatesOf } from '../lib/nutrition.js';
 
 const fmt = (n) => Number(n).toLocaleString('es-ES');
@@ -52,6 +54,7 @@ export default function Hoy() {
   const daysLeft = Math.max(0, diffDays(d, HYROX_DATE));
   const advice = moodAdvice(h);
   const pending = reminders(state);
+  const weekly = weeklySummary(state, d);
   const dayLabel = isToday ? 'Hoy' : day === addDays(d, -1) ? 'Ayer' : formatLong(day);
 
   // Celebración al llegar al 80 % de la misión (solo cuando se cruza, no al abrir ni al cambiar de día)
@@ -127,6 +130,8 @@ export default function Hoy() {
         </div>
         {phase && <p className="tip">{phase.tip}</p>}
       </section>
+
+      {weekly && <WeeklyCard data={weekly} />}
 
       {layout === 'stack' && <Lesson />}
 
@@ -387,7 +392,14 @@ function NextStep({ items }) {
 }
 
 /* Lección del día de los antiguos (griegos y romanos), con medallón animado */
-const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV', 'XVI', 'XVII', 'XVIII', 'XIX', 'XX'];
+const roman = (n) =>
+  [[40, 'XL'], [10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']].reduce((acc, [v, r]) => {
+    while (n >= v) {
+      acc += r;
+      n -= v;
+    }
+    return acc;
+  }, '');
 /* stack: tarjeta normal · split: columna izquierda dentro de la página · gutter: en el hueco libre de la izquierda */
 const MQ_SPLIT = '(min-width: 1100px)';
 const MQ_GUTTER = '(min-width: 1720px)';
@@ -413,7 +425,7 @@ function Lesson({ side = false, fixed = false }) {
   const [n, setN] = useState(0);
   const i = lessonIndex(n);
   const l = LESSONS[i];
-  const god = GODS[i % GODS.length];
+  const god = GODS.find((x) => x.id === l.g) || GODS[i % GODS.length];
   return (
     <section className={`card lesson ${side ? 'lesson-side' : ''} ${fixed ? 'lesson-fixed' : ''}`} aria-label="Lección de los antiguos">
       <div className="lesson-hero" aria-hidden="true">
@@ -437,7 +449,7 @@ function Lesson({ side = false, fixed = false }) {
             </span>
           </p>
           <span className="lesson-num">
-            {ROMAN[i + 1] || i + 1} <i>/</i> {ROMAN[LESSONS.length] || LESSONS.length}
+            {roman(i + 1)} <i>/</i> {roman(LESSONS.length)}
           </span>
         </div>
         <figure className="lesson-fig" key={`q${i}`}>
@@ -445,7 +457,10 @@ function Lesson({ side = false, fixed = false }) {
           <blockquote>{l.q}</blockquote>
           <figcaption>
             <span className="lesson-rule" aria-hidden="true" />
-            <span className="lesson-author">{l.a}</span>
+            <span className="lesson-author">
+              {l.a}
+              {l.s && <small>{l.s}</small>}
+            </span>
             <span className="lesson-rule" aria-hidden="true" />
           </figcaption>
         </figure>

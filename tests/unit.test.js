@@ -217,3 +217,45 @@ test('alimentos: hay pimientos y Nocilla, sin nombres repetidos', async () => {
   assert.ok(FOODS.some((f) => f.n === 'Nocilla') && FOODS.some((f) => /^Pimiento/.test(f.n)));
   assert.ok(FOODS.every((f) => f.k >= 0 && f.p >= 0 && f.c >= 0 && f.f >= 0 && f.g > 0));
 });
+
+test('récord al momento: solo si superas tu mejor marca y la de hoy', async () => {
+  const { setRecord } = await import('../src/lib/workout.js');
+  const workouts = [{ d: '2026-11-20', ex: [{ n: 'Press banca', sets: [{ kg: 80, r: 6 }] }] }];
+  const draft = { ex: [{ n: 'Press banca', reps: '6-8', sets: [{ kg: 80, r: 6, ok: false }, { kg: 82.5, r: 6, ok: false }, { kg: 82.5, r: 6, ok: false }] }] };
+  assert.equal(setRecord(workouts, draft, 0, 0), null, 'igualar no es récord');
+  const rec = setRecord(workouts, draft, 0, 1);
+  assert.equal(rec.kg, 82.5);
+  assert.equal(rec.prev.kg, 80);
+  draft.ex[0].sets[1].ok = true;
+  assert.equal(setRecord(workouts, draft, 0, 2), null, 'la misma marca otra vez hoy no avisa de nuevo');
+  assert.equal(setRecord([], draft, 0, 1), null, 'la primera vez no cuenta como récord');
+});
+
+test('resumen semanal: domingo la semana actual, lunes la anterior, con récords', async () => {
+  const { weeklySummary } = await import('../src/lib/weekly.js');
+  const st = base({
+    workouts: [
+      { d: '2026-11-24', ex: [{ n: 'Sentadilla', sets: [{ kg: 100, r: 5 }] }] },
+      { d: '2026-12-02', ex: [{ n: 'Sentadilla', sets: [{ kg: 105, r: 5 }, { kg: 100, r: 5 }] }] }
+    ],
+    runs: [{ d: '2026-12-01', km: 8 }]
+  });
+  assert.equal(weeklySummary(st, '2026-12-03'), null, 'un jueves no sale');
+  const sun = weeklySummary(st, '2026-12-06');
+  assert.equal(sun.from, '2026-11-30');
+  assert.equal(sun.kg, 1025);
+  assert.equal(sun.run, 8);
+  assert.equal(sun.records[0].n, 'Sentadilla');
+  assert.equal(sun.prev.kg, 500);
+  assert.equal(weeklySummary(st, '2026-12-07').from, '2026-11-30');
+});
+
+test('lecciones: 36 frases, cada una con su dios y sin repetir dios dos días seguidos', async () => {
+  const { LESSONS } = await import('../src/data/lessons.js');
+  assert.equal(LESSONS.length, 36);
+  LESSONS.forEach((l, i) => {
+    assert.ok(l.q && l.a && l.l && l.g, `lección ${i} completa`);
+    assert.notEqual(l.g, LESSONS[(i + 1) % LESSONS.length].g);
+  });
+  assert.equal(new Set(LESSONS.map((l) => l.g)).size, 12);
+});

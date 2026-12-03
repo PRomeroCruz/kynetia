@@ -1,5 +1,12 @@
 # Cambios
 
+## 1.9.6 · 3 dic 2026
+- Lecciones: 36 frases reales de autores griegos y romanos, con su obra, cada una con el dios que mejor la representa; no se repite dios dos días seguidos. Fuera dos frases de atribución dudosa.
+- «Tu semana»: el domingo (y el lunes, de la semana anterior) sale en Hoy un resumen con kilos levantados, km, metros nadados, días ganados, racha, comparación con la semana anterior y tus récords.
+- Récord al momento: al marcar una serie que supera tu mejor marca sale un aviso dorado con la marca anterior, el móvil vibra y la serie queda marcada con una copa.
+- Más rápida: cada dios se descarga solo cuando se ve (Hoy pasa de 97 KB a 31 KB), el buscador y la bienvenida solo se descargan si hacen falta, las fuentes ya no bloquean el primer pintado y React va en un archivo aparte que el navegador guarda entre versiones.
+- `npm run push:keys` genera también el CRON_SECRET, lo añade todo a tu .env y te da el bloque listo para pegar en Vercel.
+
 ## 1.9.5 · 3 dic 2026
 - Hoy: puedes ir a días anteriores (flechas o tocando un día de la semana, hasta 30 días atrás) y completar lo que se te olvidó: agua, pasos, sueño, creatina, peso, energía, marcas de entreno y comida de ese día. La racha se recalcula.
 - Perfil: la foto se cambia o se elimina tocando el círculo; fuera «Editar perfil» y «Quitar foto».

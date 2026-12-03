@@ -1,5 +1,6 @@
 import ExerciseHistory from '../../components/ExerciseHistory.jsx';
 import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { primeAudio } from '../../components/RestTimer.jsx';
 import NumInput from '../../components/NumInput.jsx';
 import { useWorkout } from '../../store/WorkoutContext.jsx';
@@ -7,7 +8,8 @@ import PushHint from './PushHint.jsx';
 import { useConfirm } from '../../components/Confirm.jsx';
 import ExercisePicker from '../../components/ExercisePicker.jsx';
 import Elapsed from '../../components/Elapsed.jsx';
-import { makeExercise, nextPending, routineOf, toggleSetIn } from '../../lib/workout.js';
+import { isRecordSet, makeExercise, nextPending, routineOf, setRecord, toggleSetIn } from '../../lib/workout.js';
+import Icon from '../../components/Icon.jsx';
 import ExerciseFigure from '../../components/ExerciseFigure.jsx';
 import { useGuide } from '../../components/Guide.jsx';
 import { useStore } from '../../store/StoreContext.jsx';
@@ -24,6 +26,14 @@ export default function Workout() {
   const ask = useConfirm();
   const [picker, setPicker] = useState(false);
   const [history, setHistory] = useState(null);
+  const [pr, setPr] = useState(null);
+
+  // El aviso de récord se va solo a los 4,5 s
+  useEffect(() => {
+    if (!pr) return undefined;
+    const t = setTimeout(() => setPr(null), 4500);
+    return () => clearTimeout(t);
+  }, [pr]);
 
   // Mantiene la pantalla encendida mientras entrenas (si el navegador lo permite)
   useEffect(() => {
@@ -57,7 +67,18 @@ export default function Workout() {
 
   function toggleSet(i, j) {
     primeAudio(); // deja listo el pitido del final del descanso
+    const s = draft.ex[i]?.sets[j];
+    // Al marcar (no al desmarcar) una serie que supera tu mejor marca: aviso de récord al momento
+    const rec = s && !s.ok ? setRecord(state.workouts, draft, i, j) : null;
     setDraft((d) => toggleSetIn(d, i, j));
+    if (rec) {
+      setPr({ ...rec, key: Date.now() });
+      try {
+        navigator.vibrate?.([40, 60, 90]);
+      } catch {
+        /* sin vibración */
+      }
+    }
   }
 
   function finish() {
@@ -97,6 +118,23 @@ export default function Workout() {
 
   return (
     <>
+      {pr &&
+        createPortal(
+          <div className="pr-toast" key={pr.key} role="status" onClick={() => setPr(null)}>
+            <span className="pr-ico">
+              <Icon name="trofeo" size={22} />
+            </span>
+            <span className="grow">
+              <small>Nuevo récord</small>
+              <b>{pr.n}</b>
+              <span>
+                {nf(pr.kg)} kg × {pr.r} <i>antes {nf(pr.prev.kg)} kg × {pr.prev.r}</i>
+              </span>
+            </span>
+            <span className="pr-rays" aria-hidden="true" />
+          </div>,
+          document.body
+        )}
       <div className="workout-bar" role="status">
         <div className="grow">
           <b>{title}</b>
@@ -162,8 +200,8 @@ export default function Workout() {
                 <span />
               </div>
               {x.sets.map((s, j) => (
-                <div key={j} className={`set ${s.ok ? 'ok' : ''} ${pending?.i === i && pending?.j === j ? 'next' : ''}`}>
-                  <span className="set-n">{j + 1}</span>
+                <div key={j} className={`set ${s.ok ? 'ok' : ''} ${pending?.i === i && pending?.j === j ? 'next' : ''} ${isRecordSet(state.workouts, x, s) ? 'pr' : ''}`}>
+                  <span className="set-n">{isRecordSet(state.workouts, x, s) ? <Icon name="trofeo" size={14} /> : j + 1}</span>
                   <NumInput
                     aria-label={`Peso serie ${j + 1}`}
                     placeholder={info.unit === 'kg' ? 'kg' : '—'}

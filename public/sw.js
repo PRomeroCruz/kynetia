@@ -5,7 +5,7 @@
      y se actualizan por detrás.
    Sube VERSION cuando cambies este archivo.
    ========================================================= */
-const VERSION = 'kynetia-v4';
+const VERSION = 'kynetia-v5';
 const CORE = ['/', '/index.html', '/manifest.webmanifest', '/kynetia.svg', '/kynetia-192.png', '/kynetia-512.png'];
 
 self.addEventListener('install', (event) => {

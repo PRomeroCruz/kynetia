@@ -4,9 +4,7 @@ import RestTimer from './components/RestTimer.jsx';
 import LiveStrip from './components/LiveStrip.jsx';
 import PageHeader from './components/PageHeader.jsx';
 import Footer from './components/Footer.jsx';
-import CommandPalette from './components/CommandPalette.jsx';
 import ConflictDialog from './components/ConflictDialog.jsx';
-import Welcome from './components/Welcome.jsx';
 import { SECTIONS } from './data/sections.js';
 import { useHashRoute } from './hooks/useHashRoute.js';
 import { useOnline } from './hooks/useOnline.js';
@@ -17,6 +15,11 @@ import { applyTheme, watchSystemTheme } from './lib/theme.js';
 import { notifyPending } from './lib/reminders.js';
 
 const IDS = SECTIONS.map((s) => s.id);
+
+/* El buscador (Ctrl K) y la bienvenida de usuarios nuevos se descargan solo si hacen falta */
+const CommandPalette = lazy(() => import('./components/CommandPalette.jsx'));
+const Welcome = lazy(() => import('./components/Welcome.jsx'));
+const hasAnyData = (s) => s.workouts.length + s.runs.length + s.body.length + Object.keys(s.food).length + Object.keys(s.habits).length > 0;
 
 /* Cada sección se descarga solo cuando se abre (la primera carga es más rápida) */
 const PAGES = {
@@ -129,8 +132,10 @@ export default function App() {
       {route !== 'acceso' && <Footer />}
       <RestTimer />
       <ConflictDialog />
-      <Welcome route={route} />
-      <CommandPalette open={palette} onClose={() => setPalette(false)} />
+      <Suspense fallback={null}>
+        {!state.settings.onboarded && route !== 'acceso' && !hasAnyData(state) && <Welcome route={route} />}
+        {palette && <CommandPalette open onClose={() => setPalette(false)} />}
+      </Suspense>
       {!online && (
         <div className="offline-pill" role="status">
           Sin conexión · todo se sigue guardando

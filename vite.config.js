@@ -16,6 +16,14 @@ export default defineConfig(({ mode }) => {
   Object.assign(process.env, loadEnv(mode, process.cwd(), ''));
   return {
     plugins: [react(), kynetiaApi()],
+    build: {
+      rollupOptions: {
+        output: {
+          // React en su propio archivo: cambia muy poco, así el navegador lo guarda entre versiones
+          manualChunks: { react: ['react', 'react-dom'] }
+        }
+      }
+    },
     server: {
       host: true, // para abrirla también desde el móvil en la misma wifi
       open: true
