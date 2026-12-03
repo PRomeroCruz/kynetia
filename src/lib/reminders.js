@@ -57,8 +57,8 @@ export async function notifyPending(state) {
   const reg = await navigator.serviceWorker?.getRegistration?.();
   fresh.slice(0, 2).forEach((r) => {
     const opts = { body: r.text, icon: '/kynetia-192.png', badge: '/kynetia-192.png', tag: r.key, data: { url: `/${r.href}` } };
-    if (reg) reg.showNotification(`Kynetia · ${r.title}`, opts);
-    else new Notification(`Kynetia · ${r.title}`, opts);
+    if (reg) reg.showNotification(r.title, opts);
+    else new Notification(r.title, opts);
     sent.push(r.key);
   });
   localStorage.setItem(SENT_KEY(), JSON.stringify(sent));

@@ -18,7 +18,7 @@ import AccountCard from './perfil/AccountCard.jsx';
 import { downloadExcel } from '../lib/export.js';
 import { useAccount } from '../store/AccountContext.jsx';
 import { notifyPending } from '../lib/reminders.js';
-import { subscribePush, testPush, unsubscribePush } from '../lib/push.js';
+import { subscribePush, testPush, unsubscribePush, pushStatus } from '../lib/push.js';
 import { useStore } from '../store/StoreContext.jsx';
 import { resizeAvatar } from '../lib/image.js';
 import { today } from '../lib/dates.js';
@@ -82,6 +82,10 @@ export default function Perfil() {
 
 
   const [pushState, setPushState] = useState(null); // null | 'ok' | 'sw' | 'server' | 'login'
+  // Al abrir Ajustes con los avisos encendidos, mira si este dispositivo ya está suscrito
+  useEffect(() => {
+    if (settings.avisos && account.user) pushStatus().then((st) => st === 'ok' && setPushState('ok')).catch(() => {});
+  }, [settings.avisos, account.user]);
 
   async function toggleAvisos() {
     if (settings.avisos) {
@@ -555,22 +559,35 @@ export default function Perfil() {
                   <Icon name="info" size={18} />
                 </span>
                 <div className="grow">
-                  <b>Avisos</b>
+                  <b className="pref-title">
+                    Avisos
+                    {settings.avisos && pushState === 'ok' && <span className="status-chip ok">Activos</span>}
+                  </b>
                   <small>Te aviso si te falta pesarte, el entreno, la creatina, el agua o la proteína según la hora, y cada tarde un resumen con la app cerrada.</small>
                   {!notifSupported && <p className="note">Este navegador no permite notificaciones. En iPhone, instala la app primero.</p>}
-                  {settings.avisos && pushState && (
-                    <p className="advice tone-ok small">
-                      {pushState === 'ok'
-                        ? 'Activados también con la app cerrada.'
-                        : pushState === 'login'
-                          ? 'Para recibirlos con la app cerrada, entra con tu cuenta y vuelve a activarlos.'
-                          : pushState === 'sw'
-                            ? 'Con la app cerrada solo funcionan en la versión publicada.'
-                            : 'El servidor aún no tiene configuradas las notificaciones push (mira el README).'}
+                  {settings.avisos && pushState && pushState !== 'ok' && (
+                    <p className="note small">
+                      {pushState === 'login'
+                        ? 'Para recibirlos con la app cerrada, entra con tu cuenta y vuelve a activarlos.'
+                        : pushState === 'sw'
+                          ? 'Con la app cerrada solo funcionan en la versión publicada.'
+                          : 'El servidor aún no tiene configuradas las notificaciones push (mira el README).'}
                     </p>
                   )}
-                  {settings.avisos && pushState === 'ok' && (
-                    <button type="button" className="btn small-btn" onClick={() => testPush().then(() => notify('Aviso de prueba enviado')).catch((e) => notify(e.message))}>
+                  {/* La prueba solo hace falta una vez: después de enviarla, el botón desaparece */}
+                  {settings.avisos && pushState === 'ok' && !settings.pushTested && (
+                    <button
+                      type="button"
+                      className="btn small-btn"
+                      onClick={() =>
+                        testPush()
+                          .then(() => {
+                            updateSettings({ pushTested: true });
+                            notify('Aviso de prueba enviado: mira tu móvil');
+                          })
+                          .catch((e) => notify(e.message))
+                      }
+                    >
                       Enviar un aviso de prueba
                     </button>
                   )}

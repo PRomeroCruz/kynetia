@@ -44,3 +44,11 @@ export async function unsubscribePush() {
 }
 
 export const testPush = () => api('/push/test', { method: 'POST', body: {} });
+
+/* Estado al abrir Ajustes: ¿este dispositivo ya está suscrito? (sin pedir permisos) */
+export async function pushStatus() {
+  const reg = await registration();
+  if (!reg) return 'sw';
+  const sub = await reg.pushManager.getSubscription().catch(() => null);
+  return sub ? 'ok' : null;
+}

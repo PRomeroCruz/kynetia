@@ -180,15 +180,39 @@ export function AccountProvider({ children }) {
     timer.current = setTimeout(() => push(), 1500);
   }, [state, push]);
 
-  // Al volver a la app o recuperar la conexión
+  // Al volver a la app, al recuperar la conexión y, mientras está a la vista, cada 20 s:
+  // así lo que apuntas en el móvil aparece solo en el ordenador (y al revés) sin recargar
   useEffect(() => {
-    const onFocus = () => document.visibilityState === 'visible' && user && pull();
-    const onOnline = () => user && pull();
-    document.addEventListener('visibilitychange', onFocus);
-    window.addEventListener('online', onOnline);
+    if (!user) return undefined;
+    let retry;
+    const refresh = () => {
+      if (document.visibilityState !== 'visible') return;
+      pull();
+      // En el iPhone, al volver de segundo plano la red tarda un momento: segundo intento
+      clearTimeout(retry);
+      retry = setTimeout(pull, 2500);
+    };
+    const check = async () => {
+      if (document.visibilityState !== 'visible' || busy.current) return;
+      try {
+        const r = await api('/data/version');
+        if (r.version > (readMeta().version || 0)) pull();
+      } catch {
+        /* sin conexión: se intenta en la siguiente vuelta */
+      }
+    };
+    const every = setInterval(check, 20000);
+    document.addEventListener('visibilitychange', refresh);
+    window.addEventListener('focus', refresh);
+    window.addEventListener('pageshow', refresh);
+    window.addEventListener('online', refresh);
     return () => {
-      document.removeEventListener('visibilitychange', onFocus);
-      window.removeEventListener('online', onOnline);
+      clearInterval(every);
+      clearTimeout(retry);
+      document.removeEventListener('visibilitychange', refresh);
+      window.removeEventListener('focus', refresh);
+      window.removeEventListener('pageshow', refresh);
+      window.removeEventListener('online', refresh);
     };
   }, [user, pull]);
 

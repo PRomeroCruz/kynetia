@@ -98,8 +98,8 @@ router.put(
       alarm = true;
       keepAlive(
         restAlarm(req.user.id, token, restEnd, {
-          title: '⏱ Descanso terminado',
-          body: data?.next ? `Siguiente: ${data.next}` : '¡A por la siguiente serie!',
+          title: 'Descanso terminado',
+          body: data?.next ? `A por la siguiente: ${data.next}` : '¡A por la siguiente serie!',
           url: '/#entreno',
           tag: 'kynetia-rest'
         })

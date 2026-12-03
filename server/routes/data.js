@@ -84,6 +84,15 @@ export async function mirror(userId, data) {
 }
 
 /* Descargar los datos guardados en la cuenta */
+/* Solo el número de versión: lo consultan los dispositivos cada poco para saber si hay cambios */
+router.get(
+  '/version',
+  handle(async (req, res) => {
+    const { rows } = await query('SELECT version FROM user_data WHERE user_id = $1', [req.user.id]);
+    res.json({ version: rows[0]?.version || 0 });
+  })
+);
+
 router.get(
   '/',
   handle(async (req, res) => {

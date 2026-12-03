@@ -102,7 +102,7 @@ export default function App() {
   // Sin sesión no se entra: solo la pantalla de acceso (y la página de privacidad)
   if (!user) {
     return (
-      <main id="main" className="main">
+      <main id="main" className="main auth-main">
         <Suspense fallback={<div className="page-loading" aria-label="Cargando" />}>
           {route === 'privacidad' ? <PAGES.privacidad /> : <PAGES.acceso />}
         </Suspense>

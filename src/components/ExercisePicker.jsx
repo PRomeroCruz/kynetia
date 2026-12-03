@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import ExerciseFigure from './ExerciseFigure.jsx';
 import Icon from './Icon.jsx';
 import { MUSCLES } from '../data/exercises.js';
@@ -38,7 +39,8 @@ export default function ExercisePicker({ onPick, onClose, exclude = [], title = 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [q, muscle, names.length]);
 
-  return (
+  // Se pinta en <body> para quedar centrada en la pantalla (la página tiene animaciones que la desplazarían)
+  return createPortal(
     <div className="palette-backdrop picker-backdrop" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div className="dialog ex-picker" role="dialog" aria-modal="true" aria-labelledby="picker-title">
         <div className="ex-picker-head">
@@ -83,6 +85,7 @@ export default function ExercisePicker({ onPick, onClose, exclude = [], title = 
           {!list.length && <li className="mute ex-picker-empty">No hay ningún ejercicio así. Puedes crearlo en Entreno → Ejercicios → Mis ejercicios.</li>}
         </ul>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

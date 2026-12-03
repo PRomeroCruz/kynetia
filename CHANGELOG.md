@@ -1,5 +1,13 @@
 # Cambios
 
+## 1.9.7 · 3 dic 2026
+- Sincronización automática: lo que apuntas en un dispositivo aparece solo en el otro, sin recargar (comprueba cada 20 s si hay cambios con `GET /api/data/version`, y también al volver a la app o a la ventana).
+- Versiones nuevas: al publicar, la app se actualiza sola la siguiente vez que la abres (también en el iPhone).
+- Avisos: etiqueta «Activos» junto al título en vez del mensaje verde; el botón de prueba desaparece después de usarlo. Títulos claros en cada aviso («Aviso de prueba», «Descanso terminado», «Bebe agua»…).
+- Acceso: emblema nuevo (águila imperial romana con corona de laurel) y, en el iPhone, la pantalla ya no queda tapada por la barra de la hora.
+- La ventana «Añadir ejercicio» (y las demás ventanas dentro de una página) salen centradas: la animación de entrada ya no las desplaza.
+- La franja «Entrenando en tu iPhone» tiene fondo opaco: al bajar ya no se ve lo de debajo.
+
 ## 1.9.6 · 3 dic 2026
 - Lecciones: 36 frases reales de autores griegos y romanos, con su obra, cada una con el dios que mejor la representa; no se repite dios dos días seguidos. Fuera dos frases de atribución dudosa.
 - «Tu semana»: el domingo (y el lunes, de la semana anterior) sale en Hoy un resumen con kilos levantados, km, metros nadados, días ganados, racha, comparación con la semana anterior y tus récords.

@@ -53,7 +53,7 @@ async function localAlarm(next) {
   try {
     if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
     const reg = await navigator.serviceWorker?.getRegistration();
-    await reg?.showNotification('⏱ Descanso terminado', {
+    await reg?.showNotification('Descanso terminado', {
       body: next ? `Siguiente: ${next}` : '¡A por la siguiente serie!',
       tag: 'kynetia-rest',
       icon: '/kynetia-192.png',

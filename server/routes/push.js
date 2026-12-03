@@ -60,7 +60,13 @@ router.post(
   requireUser,
   handle(async (req, res) => {
     if (!pushConfigured()) throw new HttpError(503, 'Las notificaciones no están configuradas en el servidor.');
-    const sent = await sendToUser(req.user.id, { title: 'Kynetia', body: '¡Los avisos funcionan! Te escribiré cuando te quede algo por hacer.', url: '/#hoy' });
+    const first = (req.user.name || '').trim().split(/\s+/)[0];
+    const sent = await sendToUser(req.user.id, {
+      title: 'Aviso de prueba',
+      body: `¡Funciona${first ? `, ${first}` : ''}! Te avisaré al acabar cada descanso y cuando te quede algo por hacer.`,
+      tag: 'kynetia-test',
+      url: '/#hoy'
+    });
     if (!sent) throw new HttpError(404, 'No hay ningún dispositivo suscrito. Activa los avisos de nuevo.');
     res.json({ sent });
   })
@@ -91,8 +97,11 @@ export const cron = handle(async (req, res) => {
       pending = [];
     }
     if (!pending.length) continue;
-    const body = pending.length === 1 ? `${pending[0].title}: ${pending[0].text}` : `${pending.map((p) => p.title).join(' · ')}`;
-    sent += await sendToUser(userId, { title: 'Kynetia · Te queda por hoy', body, url: `/${pending[0].href}` });
+    // Un solo pendiente: su nombre de título («Agua», «Entreno»…). Varios: «Te queda por hoy» y la lista
+    const one = pending.length === 1;
+    const title = one ? pending[0].title : `Te quedan ${pending.length} cosas por hoy`;
+    const body = one ? pending[0].text : pending.map((p) => p.title).join(' · ');
+    sent += await sendToUser(userId, { title, body, url: `/${pending[0].href}` });
   }
   res.json({ users: rows.length, sent });
 });

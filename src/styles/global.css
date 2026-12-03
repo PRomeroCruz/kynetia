@@ -2785,7 +2785,8 @@ h3 {
 /* Entrada de página: los bloques aparecen escalonados */
 .page > *,
 .page > .grid-2 > * {
-  animation: enter 0.6s var(--ease) both;
+  /* backwards (no both): al acabar no deja transform puesto, así las ventanas fijas de dentro quedan centradas */
+  animation: enter 0.6s var(--ease) backwards;
 }
 
 .page > :nth-child(2) { animation-delay: 0.06s; }
@@ -3314,7 +3315,7 @@ textarea:focus {
   align-items: center;
   gap: 16px;
   margin: 10px 0 20px;
-  animation: enter 0.6s var(--ease) both;
+  animation: enter 0.6s var(--ease) backwards;
 }
 
 .page-icon {
@@ -4812,7 +4813,7 @@ html.theme-anim *::before {
 
 .auth-card {
   padding: 22px;
-  animation: enter 0.6s var(--ease) both;
+  animation: enter 0.6s var(--ease) backwards;
 }
 
 .auth-form {
@@ -8666,7 +8667,7 @@ button.day.sel {
   height: calc(100dvh - 92px);
   overflow: hidden auto;
   scrollbar-width: none;
-  animation: enter 0.6s var(--ease) both;
+  animation: enter 0.6s var(--ease) backwards;
 }
 .lesson.lesson-side.lesson-fixed {
   --g: calc((100vw - 1240px) / 2 + 4vw);
@@ -9344,4 +9345,102 @@ button.day.sel {
   .pr-rays {
     animation: none;
   }
+}
+
+/* Avisos: etiqueta «Activos» junto al título en vez del mensaje verde */
+.pref-row b.pref-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.status-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px 3px 8px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.status-chip.ok {
+  color: var(--ok, #5fd38d);
+  background: rgb(95 211 141 / 0.1);
+  box-shadow: inset 0 0 0 1px rgb(95 211 141 / 0.3);
+}
+.status-chip.ok::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 0 3px rgb(95 211 141 / 0.18);
+}
+.pref-row .btn.small-btn {
+  margin-top: 10px;
+}
+
+/* Emblema del águila (acceso) */
+.aquila .aq-f0,.aquila .aq-f1,.aquila .aq-f2,.aquila .aq-b,.aquila .aq-lf{fill:url(#aq-gold);stroke:#14100a;stroke-width:1.1;stroke-linejoin:round}
+.aquila .aq-f1{fill:#d9b46a}
+.aquila .aq-f2{fill:#c9a25a}
+.aquila .aq-beak{fill:#f7e6b6;stroke:#14100a;stroke-width:1}
+.aquila .aq-eye{fill:#14100a}
+.aquila .aq-pl{fill:url(#aq-gold)}
+.aquila .aq-pl2{fill:#14100a}
+.aquila .aq-tx{font-family:var(--font-display),Georgia,serif;font-weight:700;font-size:10px;letter-spacing:2.6px;fill:#e2bf7a}
+.aquila .aq-tex{fill:none;stroke:#14100a;stroke-opacity:.55;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round}
+.aquila .aq-st{fill:none;stroke:url(#aq-gold);stroke-width:2}
+.aquila {
+  display: block;
+  overflow: visible;
+  filter: drop-shadow(0 10px 30px rgb(var(--accent-rgb) / 0.25));
+}
+.aquila .aq-tx {
+  letter-spacing: 2.6px;
+}
+.auth-side .auth-emblem {
+  position: static;
+  opacity: 1;
+  width: 150px;
+  height: auto;
+  margin: 0 0 18px -6px;
+  animation: aq-in 0.9s var(--ease) both;
+}
+@keyframes aq-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.94);
+  }
+}
+/* Sin cabecera (pantalla de acceso): deja sitio a la barra de la hora del iPhone */
+.main.auth-main {
+  padding-top: calc(env(safe-area-inset-top) + 18px);
+}
+@media (max-width: 899px) {
+  .auth-side {
+    display: grid;
+    justify-items: center;
+    text-align: center;
+  }
+  .auth-side .auth-emblem {
+    width: 112px;
+    margin: 0 auto 6px;
+  }
+  .auth-side .brand {
+    justify-content: center;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .auth-side .auth-emblem {
+    animation: none;
+  }
+}
+
+/* Franja «Entrenando en tu iPhone»: fija bajo la cabecera y con fondo opaco (no se transparenta lo de debajo) */
+.live-strip {
+  background:
+    linear-gradient(90deg, rgb(var(--accent-rgb) / 0.2), rgb(var(--accent-rgb) / 0.08)),
+    var(--bg);
+  box-shadow: 0 8px 18px -12px rgb(0 0 0 / 0.8);
 }

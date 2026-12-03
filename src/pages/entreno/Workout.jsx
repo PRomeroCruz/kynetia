@@ -19,6 +19,31 @@ import { allExerciseNames, bestExercise, e1rm, exInfo, lastExercise, nf, repRang
 
 const UNIT_LABEL = { kg: 'reps', reps: 'reps', s: 'seg', m: 'metros' };
 
+/* Notificación «Entrenamiento finalizado» con el resumen (si los avisos están permitidos) */
+function finishedNotice(draft, ex, records) {
+  try {
+    if (!('Notification' in window) || Notification.permission !== 'granted' || !navigator.serviceWorker) return;
+    const min = Math.max(1, Math.round((Date.now() - draft.start) / 60000));
+    const kg = Math.round(ex.reduce((a, x) => a + x.sets.reduce((b, s) => b + (s.kg || 0) * s.r, 0), 0));
+    const sets = ex.reduce((a, x) => a + x.sets.length, 0);
+    const parts = [`${min} min`, `${sets} series`, kg ? `${kg.toLocaleString('es-ES')} kg` : null, records.length ? `${records.length} ${records.length === 1 ? 'récord' : 'récords'}` : null].filter(Boolean);
+    navigator.serviceWorker.ready
+      .then((reg) => {
+        reg.getNotifications?.({ tag: 'kynetia-live' }).then((list) => list.forEach((n) => n.close()));
+        return reg.showNotification('Entrenamiento finalizado', {
+          body: `${draft.rn || 'Sesión'} · ${parts.join(' · ')}`,
+          tag: 'kynetia-done',
+          icon: '/icons/icon-192.png',
+          badge: '/icons/icon-192.png',
+          data: { url: '/#entreno' }
+        });
+      })
+      .catch(() => {});
+  } catch {
+    /* sin notificaciones */
+  }
+}
+
 export default function Workout() {
   const { draft, setDraft, counts } = useWorkout();
   const { state, addItem, notify } = useStore();
@@ -108,6 +133,7 @@ export default function Workout() {
     });
     setDraft(null);
     notify(records.length ? `Sesión guardada. Récord en ${records.slice(0, 2).join(' y ')}` : 'Sesión guardada');
+    finishedNotice(draft, ex, records);
   }
 
   function addExercise(n) {

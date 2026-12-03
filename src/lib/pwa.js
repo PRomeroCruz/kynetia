@@ -42,7 +42,24 @@ export function onInstallChange(fn) {
 /* Registra el service worker (solo en producción, con `npm run build`) */
 export function registerSW() {
   if (!('serviceWorker' in navigator) || !import.meta.env?.PROD) return;
+  // Había ya una versión controlando la página: si llega otra, se aplica al volver a la app
+  const hadController = !!navigator.serviceWorker.controller;
+  let pending = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!hadController) return; // primera instalación: nada que recargar
+    pending = true;
+    if (document.visibilityState === 'hidden') window.location.reload();
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden' && pending) window.location.reload();
+  });
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js').catch(() => {});
+    navigator.serviceWorker
+      .register('/sw.js')
+      .then((reg) => {
+        // Al volver a la app, mira si hay versión nueva publicada (en el iPhone no lo hace solo)
+        document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && reg.update().catch(() => {}));
+      })
+      .catch(() => {});
   });
 }
