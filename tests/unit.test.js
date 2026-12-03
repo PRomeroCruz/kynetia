@@ -67,8 +67,10 @@ test('generador de plan: rutinas válidas y semana bien repartida', () => {
     assert.ok(names.every((n) => EXERCISES[n]), 'todos los ejercicios existen en la biblioteca');
     assert.equal(p.template.length, 7);
     assert.ok(!p.template[6].gym, 'el domingo es descanso');
+    // Gimnasio + días de estaciones HYROX (que solo sustituyen al gimnasio si no queda día de descanso)
     const gymDays = p.template.filter((t) => t.gym).length;
-    assert.equal(gymDays, Math.max(3, Math.min(6, cfg.days ?? 6)));
+    const want = (cfg.days ?? 6) + (cfg.hyrox === false ? 0 : 1);
+    assert.equal(gymDays, Math.min(6, want));
     p.template.forEach((t) => {
       if (t.run && t.run !== 'sat' && t.gym) assert.ok(!p.routines[t.gym].n.startsWith('Pierna'), 'nunca se corre el día de pierna');
     });
@@ -270,4 +272,39 @@ test('preparación del día: sube con buen sueño y energía, baja con agujetas 
   const busy = base({ workouts: [{ d: '2026-12-01', ex: [] }, { d: '2026-12-02', ex: [] }], runs: [{ d: '2026-12-02', km: 8 }] });
   assert.ok(readiness(busy, '2026-12-03', { sueno: 8, energia: 5, agujetas: 1 }).score < good.score);
   assert.equal(readiness(st, '2026-12-03', {}).missing, 3);
+});
+
+test('plan: días a elegir de cada deporte', () => {
+  const p = generatePlan({ gym: true, days: 4, run: true, runDays: 4, hyrox: false, bike: true, bikeDays: 2, swim: true, swimDays: 3 });
+  const count = (k) => p.template.filter((t) => t[k]).length;
+  assert.equal(p.template.filter((t) => t.gym).length, 4);
+  assert.equal(count('run'), 4);
+  assert.equal(count('bike'), 2);
+  assert.equal(count('swim'), 3);
+  const solo = generatePlan({ gym: false, run: false, hyrox: false, bike: false, swim: true, swimDays: 2 });
+  assert.deepEqual(solo.template.map((t) => t.swim || 0).filter(Boolean).sort(), [1, 2]);
+  const hx = generatePlan({ gym: true, days: 3, hyrox: true, hyroxDays: 2, run: false, swim: false });
+  assert.equal(hx.template.filter((t) => t.gym === 'HX').length, 2, 'dos días de estaciones');
+  assert.equal(generatePlan({ days: 9 }).config.days, 6, 'los días se limitan al rango');
+});
+
+test('natación: sesiones con ejercicios y adaptadas al nivel', async () => {
+  const { swimWorkout, swimLevel } = await import('../src/lib/swim.js');
+  const a = swimWorkout(5, 1);
+  assert.ok(a.blocks.length >= 3 && a.total > 500);
+  const fuerte = swimWorkout(5, 3, 2500);
+  assert.ok(fuerte.total > swimWorkout(5, 3).total, 'si nadas más, la sesión es más larga');
+  assert.ok(swimWorkout(4, 2).total < swimWorkout(5, 2).total, 'la semana de descarga baja el volumen');
+  assert.equal(swimLevel([{ d: '2026-12-01', m: 2000 }, { d: '2026-11-28', m: 1800 }]), 1900);
+});
+
+test('objetivos de natación, bici y kilómetros por semana', async () => {
+  const { goalValue, goalName } = await import('../src/lib/progress.js');
+  const st = base({ swims: [{ d: '2026-12-01', m: 1500, min: 30 }], rides: [{ d: '2026-12-02', km: 60, min: 120 }], runs: [{ d: '2026-11-30', km: 8 }, { d: '2026-12-02', km: 10 }] });
+  assert.equal(goalValue(st, { type: 'natacion' }), 1500);
+  assert.equal(goalValue(st, { type: 'nadoTiempo', m: 1000 }), 1200);
+  assert.equal(goalValue(st, { type: 'bici' }), 60);
+  assert.equal(goalValue(st, { type: 'biciVel' }), 30);
+  assert.equal(goalValue(st, { type: 'kmSemana' }), 18);
+  assert.match(goalName({ type: 'nadoTiempo', m: 1500, target: 1800 }), /1\.?500 m nadando en menos de 30:00/);
 });

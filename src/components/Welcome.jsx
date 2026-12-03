@@ -4,9 +4,19 @@ import EventPicker from './EventPicker.jsx';
 import { useStore } from '../store/StoreContext.jsx';
 import { useAccount } from '../store/AccountContext.jsx';
 import { GOALS } from '../lib/metabolism.js';
-import { today } from '../lib/dates.js';
-import { toNum } from '../lib/training.js';
+import { addDays, today } from '../lib/dates.js';
+import { parseTime, toNum } from '../lib/training.js';
 import { DEFAULT_CONFIG, generatePlan } from '../lib/generator.js';
+import SportDays from './SportDays.jsx';
+import { goalName } from '../lib/progress.js';
+import { uid } from '../lib/id.js';
+
+/* Pruebas con tiempo objetivo: qué objetivo se crea y un ejemplo */
+const TIME_GOAL = {
+  hyrox: { goal: { type: 'hyrox' }, hint: '1:30:00' },
+  '10k': { goal: { type: 'tiempo', km: 10 }, hint: '50:00' },
+  media: { goal: { type: 'tiempo', km: 21.1 }, hint: '1:50:00' }
+};
 import { SPORT_CHOICES } from '../pages/plan/PlanWizard.jsx';
 
 const hasData = (s) => s.workouts.length + s.runs.length + s.body.length + Object.keys(s.food).length + Object.keys(s.habits).length > 0;
@@ -17,7 +27,7 @@ export default function Welcome({ route }) {
   const { user } = useAccount();
   const s = state.settings;
   const [step, setStep] = useState(0);
-  const [form, setForm] = useState({ nombre: s.nombre || user?.name || '', objetivo: s.objetivo || 'volumen', peso: '', altura: s.altura || '', edad: s.edad || '', sexo: s.sexo || 'h', evento: { tipo: 'ninguna', nombre: '', fecha: '' }, deportes: ['gym'], dias: 4 });
+  const [form, setForm] = useState({ nombre: s.nombre || user?.name || '', objetivo: s.objetivo || 'volumen', peso: '', altura: s.altura || '', edad: s.edad || '', sexo: s.sexo || 'h', evento: { tipo: 'ninguna', nombre: '', fecha: '' }, pesoMeta: '', tiempoMeta: '', deportes: ['gym'], dias: { days: 4, runDays: 3, bikeDays: 2, swimDays: 1, hyroxDays: 1 } });
 
   if (s.onboarded || !user || route === 'acceso' || hasData(state)) return null;
 
@@ -42,13 +52,24 @@ export default function Welcome({ route }) {
       ...(edad >= 14 && edad <= 99 ? { edad: Math.round(edad) } : {})
     });
     if (peso >= 30 && peso <= 250) setWeight(today(), Math.round(peso * 10) / 10);
+    // Metas que ha escrito: peso objetivo y tiempo de su prueba (salen en Hoy y en Progreso)
+    const metas = [];
+    const pm = toNum(form.pesoMeta);
+    if (pm >= 30 && pm <= 250 && Math.abs(pm - peso) >= 0.5) metas.push({ type: 'peso', target: Math.round(pm * 10) / 10, start: peso >= 30 ? peso : null });
+    const tg = TIME_GOAL[form.evento.tipo];
+    const sec = tg && parseTime(form.tiempoMeta);
+    if (tg && sec > 0 && form.evento.fecha) metas.push({ ...tg.goal, target: sec, start: null });
+    if (metas.length) {
+      const due = form.evento.tipo !== 'ninguna' && form.evento.fecha ? form.evento.fecha : addDays(today(), 140);
+      setState((st) => ({ ...st, goals: [...(st.goals || []), ...metas.map((g) => ({ id: uid(), ...g, created: today(), due, main: true, n: goalName(g) }))] }));
+    }
     // Plan a su medida según lo que entrena
     const dep = form.deportes.length ? form.deportes : ['gym'];
     const plan = generatePlan({
       ...DEFAULT_CONFIG,
       gym: dep.includes('gym'),
-      days: form.dias,
-      split: form.dias <= 3 ? 'full' : 'tl',
+      ...form.dias,
+      split: form.dias.days <= 3 ? 'full' : 'tl',
       run: dep.includes('run'),
       bike: dep.includes('bike'),
       swim: dep.includes('swim'),
@@ -118,17 +139,10 @@ export default function Welcome({ route }) {
                 );
               })}
             </div>
-            {form.deportes.includes('gym') && (
+            {form.deportes.length > 0 && (
               <>
-                <p className="welcome-label">¿Cuántos días de gimnasio a la semana?</p>
-                <div className="seg-row">
-                  {[3, 4, 5, 6].map((n) => (
-                    <button key={n} type="button" className={form.dias === n ? 'on' : ''} onClick={() => setForm({ ...form, dias: n })}>
-                      <b>{n}</b>
-                      <small>días</small>
-                    </button>
-                  ))}
-                </div>
+                <p className="welcome-label">¿Cuántos días a la semana de cada uno?</p>
+                <SportDays sports={form.deportes} cfg={form.dias} onChange={(dias) => setForm({ ...form, dias })} />
               </>
             )}
             <div className="welcome-actions">
@@ -166,6 +180,10 @@ export default function Welcome({ route }) {
                   <option value="m">Mujer</option>
                 </select>
               </label>
+              <label className="full">
+                Peso objetivo (kg, opcional)
+                <input inputMode="decimal" placeholder={form.objetivo === 'definir' ? 'Ej.: 74' : form.objetivo === 'volumen' ? 'Ej.: 82' : 'Déjalo vacío si no buscas cambiarlo'} value={form.pesoMeta} onChange={set('pesoMeta')} />
+              </label>
             </div>
             <div className="welcome-actions">
               <button type="button" className="btn ghost" onClick={() => setStep(1)}>
@@ -183,6 +201,13 @@ export default function Welcome({ route }) {
             <h2 id="welcome-title">¿Preparas alguna prueba?</h2>
             <p className="mute">Si tienes una fecha (una carrera, una marcha, un HYROX…), tu plan de 20 semanas acaba ese día. Si no, entrenas en ciclos de 20 semanas.</p>
             <EventPicker value={form.evento} onChange={(evento) => setForm({ ...form, evento })} />
+            {TIME_GOAL[form.evento.tipo] && (
+              <label className="welcome-field">
+                Tiempo objetivo (opcional)
+                <input placeholder={TIME_GOAL[form.evento.tipo].hint} value={form.tiempoMeta} onChange={set('tiempoMeta')} />
+                <small className="mute">Así o con horas: {TIME_GOAL[form.evento.tipo].hint}. Lo verás en Hoy con lo que te falta.</small>
+              </label>
+            )}
             <div className="welcome-actions">
               <button type="button" className="btn ghost" onClick={() => setStep(2)}>
                 Atrás

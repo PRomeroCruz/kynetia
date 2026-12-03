@@ -16,7 +16,7 @@ const PARTS = [
   ['basal', 'Basal', 'Lo que gasta tu cuerpo en reposo'],
   ['vida', 'Día a día', 'Estar de pie, moverte por casa…'],
   ['pasos', 'Pasos', 'Según tu media de pasos'],
-  ['entreno', 'Entreno', 'Gimnasio y carrera'],
+  ['entreno', 'Entreno', 'Gimnasio, carrera, bici y natación'],
   ['digestion', 'Digestión', 'Digerir lo que comes (≈10 %)']
 ];
 
@@ -159,7 +159,18 @@ export default function Metabolismo() {
                     <span className="num">{fmt(est.parts[k])} kcal</span>
                   </li>
                 ))}
+                <li className="legend-total">
+                  <span className="grow">
+                    <b>Total según la fórmula</b>
+                  </span>
+                  <span className="num">{fmt(est.total)} kcal</span>
+                </li>
               </ul>
+              {real && Math.abs(real.tdee - est.total) > est.total * 0.05 && (
+                <p className="note small">
+                  Con lo que comes y cómo cambia tu peso, tu gasto <b>real</b> es de {fmt(real.tdee)} kcal ({real.tdee > est.total ? 'más' : 'menos'} que la fórmula). La app usa el real para tus objetivos; este desglose es orientativo.
+                </p>
+              )}
               <p className="mute small">
                 {est.steps.real ? `Media de ${fmt(est.steps.value)} pasos de tus últimos días` : `Con tu objetivo de ${fmt(est.steps.value)} pasos (apunta los pasos en Hoy)`}
                 {' · '}

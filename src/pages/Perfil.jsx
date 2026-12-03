@@ -30,7 +30,7 @@ const TABS = [
 ];
 
 export default function Perfil() {
-  const { state, updateSettings, importData, resetData, notify } = useStore();
+  const { state, updateSettings, importData, notify } = useStore();
   const { settings } = state;
   const [form, setForm] = useState({ nombre: settings.nombre, bio: settings.bio });
   const [goals, setGoals] = useState({ aguaObj: settings.aguaObj, pasosObj: settings.pasosObj, suenoObj: settings.suenoObj });
@@ -213,18 +213,6 @@ export default function Perfil() {
     } catch {
       notify('El archivo no es una copia de Kynetia');
     }
-  }
-
-  async function onReset() {
-    const ok = await confirm({
-      title: '¿Borrar todos tus datos?',
-      text: 'Se borran tus entrenos, comidas, pesos, medidas y objetivos, también de tu cuenta. La cuenta sigue abierta. No se puede deshacer.',
-      ok: 'Sí, borrar todo',
-      danger: true
-    });
-    if (!ok) return;
-    resetData();
-    notify('Datos borrados');
   }
 
   return (
@@ -713,17 +701,6 @@ export default function Perfil() {
               </div>
             </section>
 
-            <section className="card span-2 danger-zone">
-              <div className="row between">
-                <div>
-                  <h2 className="no-margin">Borrar todos mis datos</h2>
-                  <p className="mute small no-margin">Se borran tus entrenos, comidas y medidas, también de tu cuenta. La cuenta sigue abierta. No se puede deshacer.</p>
-                </div>
-                <button type="button" className="btn danger-outline" onClick={onReset}>
-                  {'Borrar datos'}
-                </button>
-              </div>
-            </section>
           </div>
         )}
       </div>

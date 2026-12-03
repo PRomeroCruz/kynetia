@@ -1,17 +1,58 @@
-import { DELOAD, LEGACY_ROUTINES, PHASES, ROUTINES, RUNS, SWIM } from '../data/plan.js';
+import { DELOAD, LEGACY_ROUTINES, PHASES, ROUTINES, RUNS } from '../data/plan.js';
+import { swimSession } from './swim.js';
 import { EVENT, addDays, setEvent, weekStart } from './dates.js';
 
-const GENERIC_TIPS = {
-  'Específico Hyrox': 'Llega la parte específica: series a ritmo de carrera y la tirada larga cada vez más larga. En el gimnasio, una serie menos por ejercicio.',
-  Construcción: 'Pasas de 5 a 8-10 km. Una carrera con cambios de ritmo y otra larga y suave cada semana.'
+/* Consejo de cada fase según el deporte principal del usuario (HYROX > carrera > bici > natación > gimnasio) */
+const TIPS = {
+  hyrox: null, // los de data/plan.js
+  run: {
+    Base: 'Construye el motor: corre casi siempre a ritmo de poder hablar y suma kilómetros poco a poco.',
+    Construcción: 'Sube la tirada larga semana a semana y mete una sesión con cambios de ritmo.',
+    'Específico Hyrox': 'Parte específica: series a ritmo de carrera y la tirada larga cada vez más larga.',
+    Afinar: 'Mitad de volumen y algo de ritmo. Duerme mucho y come bien de hidratos.',
+    'Semana de carrera': 'Nada nuevo esta semana. Rodajes cortos, revisa el material y disfruta.'
+  },
+  bike: {
+    Base: 'Muchas horas suaves: pedalea a ritmo de poder hablar y cuida la cadencia (80-90 rpm).',
+    Construcción: 'Las salidas largas crecen y los intervalos se alargan. Come y bebe sobre la bici.',
+    'Específico Hyrox': 'Bloques al ritmo de tu objetivo dentro de la salida larga. Prueba lo que comerás ese día.',
+    Afinar: 'Menos horas y algún cambio de ritmo corto. Revisa la bici y descansa.',
+    'Semana de carrera': 'Salidas cortas para soltar piernas. Nada nuevo: ni material ni comida.'
+  },
+  swim: {
+    Base: 'Técnica primero: ejercicios de técnica en cada sesión y nado suave, alargando la brazada.',
+    Construcción: 'Más metros y series cortas con poco descanso. Mantén la técnica cuando te canses.',
+    'Específico Hyrox': 'Series a tu ritmo objetivo y nado continuo largo. Practica respirar a los dos lados.',
+    Afinar: 'Menos metros y algo de velocidad. Llega fresco.',
+    'Semana de carrera': 'Sesiones cortas y suaves. Revisa gafas y bañador: nada nuevo.'
+  },
+  gym: {
+    Base: 'Aprende bien cada ejercicio y suma repeticiones cada semana antes de subir peso.',
+    Construcción: 'Cuando llegues al tope de repeticiones, sube peso. Apunta cada serie.',
+    'Específico Hyrox': 'Bloque de fuerza: menos repeticiones, más peso y descansos más largos en los básicos.',
+    Afinar: 'Una serie menos por ejercicio y sin llegar al fallo: deja que el cuerpo asimile.',
+    'Semana de carrera': 'Semana suave: la mitad de series. Te prepara para el siguiente ciclo.'
+  }
+};
+const PHASE_NAME = {
+  run: { 'Específico Hyrox': 'Específico' },
+  bike: { 'Específico Hyrox': 'Específico' },
+  swim: { 'Específico Hyrox': 'Específico' },
+  gym: { 'Específico Hyrox': 'Fuerza', 'Semana de carrera': 'Descarga' }
 };
 
-/* Fase de una semana. Si no preparas un HYROX, los nombres y consejos son de carrera */
+/* Deporte principal del plan activo */
+const mainSport = () => (active.hyrox ? 'hyrox' : ['run', 'bike', 'swim', 'gym'].find((k) => active.sports.includes(k)) || 'gym');
+
+/* Fase de una semana, con nombre y consejo de tu deporte principal */
 export function phaseOf(w) {
   const p = PHASES.find((x) => w >= x.a && w <= x.b) || null;
-  if (!p || EVENT.tipo === 'hyrox' || (EVENT.tipo === 'ninguna' && active.hyrox)) return p;
-  const n = p.n === 'Específico Hyrox' ? 'Específico' : p.n === 'Semana de carrera' && !EVENT.real ? 'Semana suave' : p.n;
-  return { ...p, n, tip: GENERIC_TIPS[p.n] || p.tip };
+  if (!p) return p;
+  const sport = mainSport();
+  if (sport === 'hyrox') return p;
+  let n = PHASE_NAME[sport]?.[p.n] || p.n;
+  if (n === 'Semana de carrera' && !EVENT.real) n = 'Semana suave';
+  return { ...p, n, tip: TIPS[sport][p.n] || p.tip };
 }
 
 /* =========================================================
@@ -32,7 +73,7 @@ export const DEFAULT_TEMPLATE = [
 ];
 
 /* Plan activo: el generado por el usuario o el de por defecto, más los días cambiados */
-let active = { routines: ROUTINES, template: DEFAULT_TEMPLATE, hyrox: true, swaps: {} };
+let active = { routines: ROUTINES, template: DEFAULT_TEMPLATE, hyrox: true, swaps: {}, sports: ['gym', 'run', 'hyrox', 'swim'] };
 
 export function setActivePlan(state) {
   const p = state?.plan;
@@ -44,7 +85,8 @@ export function setActivePlan(state) {
     // Rondas Hyrox solo si preparas un HYROX (o si sin prueba lo eliges en tu plan)
     hyrox: tipo === 'hyrox' || (tipo === 'ninguna' && (p ? p.config?.hyrox !== false : true)),
     tipo,
-    swaps: state?.daySwaps || {}
+    swaps: state?.daySwaps || {},
+    sports: sportsOf(state)
   };
 }
 
@@ -67,7 +109,7 @@ export const routine = (code) => active.routines[code] || ROUTINES[code] || LEGA
 
 export const routineName = (code) => routine(code)?.n ?? '';
 
-const RUN_SLOT = { a: 0, b: 1 };
+const RUN_SLOT = { a: 0, b: 1, c: 0 }; // 'c' = otro rodaje suave (con 4 días de carrera)
 
 /* Ciclismo por semana: rodaje suave, intervalos y salida larga (progresivos, con descargas) */
 export function bikeSession(w, slot) {
@@ -98,7 +140,7 @@ export function sportsOf(state) {
 
 /* Lo que toca según la plantilla, sin tener en cuenta los días cambiados */
 function basePlan(w, dw) {
-  const out = { gym: null, run: null, swim: null, bike: null, note: '' };
+  const out = { gym: null, run: null, swim: null, swimK: null, bike: null, note: '' };
   if (w < 1 || w > 20) return out;
   const runs = RUNS[w];
 
@@ -120,9 +162,12 @@ function basePlan(w, dw) {
 
   const t = active.template[dw] || {};
   out.gym = t.gym || null;
-  if (t.swim) out.swim = SWIM;
+  if (t.swim) {
+    out.swimK = t.swim === true ? 1 : t.swim;
+    out.swim = swimSession(w, out.swimK);
+  }
   if (t.bike) out.bike = bikeSession(w, t.bike);
-  if (t.run === 'a' || t.run === 'b') out.run = runText(runs[RUN_SLOT[t.run]]);
+  if (t.run === 'a' || t.run === 'b' || t.run === 'c') out.run = runText(runs[RUN_SLOT[t.run]]);
   if (t.run === 'sat') {
     if (active.hyrox && runs[2]) {
       out.run = runText(runs[2]);

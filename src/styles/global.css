@@ -661,7 +661,7 @@ input:focus {
   gap: 12px;
 }
 
-.countdown span:last-child {
+.countdown > span:last-child {
   color: var(--mute);
   font-size: 14px;
   padding-bottom: 8px;
@@ -8697,4 +8697,184 @@ button.day.sel {
 }
 .countup-val {
   font-variant-numeric: tabular-nums;
+}
+
+/* Días por deporte (asistente del plan y bienvenida) */
+.sport-days {
+  display: grid;
+  gap: 8px;
+  margin-top: 6px;
+}
+.sport-days-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: rgb(255 255 255 / 0.02);
+}
+.sport-days-name {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.sport-days-name small {
+  color: var(--mute);
+  font-size: 12px;
+}
+.seg-row.compact {
+  display: flex;
+  gap: 4px;
+  flex: none;
+}
+.seg-row.compact button {
+  width: 38px;
+  height: 36px;
+  padding: 0;
+  border-radius: 10px;
+  font-weight: 700;
+}
+.sport-days-total {
+  margin: 4px 2px 0;
+  color: var(--mute);
+  font-size: 12.5px;
+}
+.sport-days-total.warn {
+  color: #f0a24a;
+}
+
+/* Natación: sesión detallada y ejercicios de técnica */
+.sport-main {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.swim-total {
+  padding: 6px 12px;
+  border-radius: 99px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 800;
+  white-space: nowrap;
+}
+.swim-blocks {
+  list-style: none;
+  counter-reset: sb;
+  margin: 14px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.swim-blocks > li {
+  counter-increment: sb;
+  position: relative;
+  padding: 10px 12px 10px 44px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: rgb(255 255 255 / 0.02);
+}
+.swim-blocks > li::before {
+  content: counter(sb);
+  position: absolute;
+  left: 12px;
+  top: 10px;
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgb(120 160 255 / 0.16);
+  color: #9db8ff;
+  font-size: 12px;
+  font-weight: 800;
+}
+.swim-blocks ul {
+  margin: 4px 0 0;
+  padding-left: 16px;
+  color: var(--mute);
+  font-size: 14px;
+}
+.swim-drills {
+  display: grid;
+  gap: 6px;
+  margin-top: 12px;
+}
+.swim-drills details {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 0 12px;
+  background: rgb(255 255 255 / 0.02);
+}
+.swim-drills summary {
+  cursor: pointer;
+  padding: 10px 0;
+  font-weight: 700;
+  font-size: 14px;
+}
+.swim-drills details p {
+  margin: 0 0 10px;
+  color: var(--mute);
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+.legend-list .legend-total {
+  border-top: 1px solid var(--line-strong, var(--line));
+  padding-top: 10px;
+}
+.legend-list .legend-total .num {
+  font-weight: 800;
+  color: var(--ink);
+}
+
+/* Hoy: tu meta principal en la tarjeta de la cuenta atrás */
+.hero-goal {
+  display: grid;
+  gap: 8px;
+  margin: 14px 0 4px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid rgb(var(--accent-rgb) / 0.25);
+  background: rgb(var(--accent-rgb) / 0.06);
+  color: inherit;
+  text-decoration: none;
+}
+.hero-goal:hover {
+  border-color: var(--accent-line);
+}
+.hero-goal-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+}
+.hero-goal-top small {
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.hero-goal-top b {
+  font-size: 15px;
+}
+.hero-goal-now {
+  margin-left: auto;
+  color: var(--mute);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.hero-goal-bar {
+  display: block;
+  height: 6px;
+  border-radius: 99px;
+  background: rgb(255 255 255 / 0.06);
+  overflow: hidden;
+}
+.hero-goal-bar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #b88a3e, var(--accent), #f7e6b6);
 }

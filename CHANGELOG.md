@@ -1,5 +1,14 @@
 # Cambios
 
+## 1.11.0 · 3 dic 2026
+- **Días por deporte**: al crear el plan (y en el asistente de bienvenida) eliges cuántos días de gimnasio (2-6), carrera (1-4), bici (1-3), natación (1-3) y estaciones HYROX (1-2). El generador los reparte sin pisarse y avisa si pasas de 9 sesiones.
+- **Natación**: estilo Mariposa; sesiones del plan con bloques (calentamiento, técnica, principal, vuelta a la calma) que crecen por semanas, bajan en descarga y se adaptan a lo que sueles nadar; 9 ejercicios de técnica explicados.
+- **Frase de la fase** según tu deporte principal (HYROX, carrera, bici, natación o gimnasio).
+- **Metabolismo**: el gasto del entreno cuenta bici y natación; fila «Total según la fórmula» y nota de cuándo se usa tu gasto real.
+- **Objetivos de todos los deportes**: natación (distancia y tiempo), bici (distancia y velocidad) y km por semana, agrupados por deporte, con sugerencias según lo que haces. En la bienvenida puedes poner peso objetivo y marca para tu prueba, y tu meta principal sale en Hoy.
+- Perfil: queda solo «Borrar cuenta» (fuera «Borrar todos mis datos»).
+- Arreglado el número grande de días para la prueba en Hoy, que salía pequeño.
+
 ## 1.10.3 · 3 dic 2026
 - Pantalla de arranque dentro de `index.html` (logo y nombre, con su CSS en línea): se pinta en cuanto llega la página, sin esperar a descargar y ejecutar React, que la sustituye al cargar. Baja el primer pintado en móviles lentos.
 - Lighthouse en producción (v1.10.2): Desktop 97 · 100 · 100 · 100 y Mobile 79-87 · 100 · 100 · 100.

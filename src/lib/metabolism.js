@@ -42,20 +42,29 @@ function avgSteps(state, end) {
   return { value: vals.length >= 3 ? vals.reduce((a, b) => a + b, 0) / vals.length : state.settings.pasosObj, real: vals.length >= 3 };
 }
 
-/* Gasto medio diario del entrenamiento (gimnasio + carrera) */
+/* Gasto medio diario del entrenamiento (gimnasio, carrera, bici y natación) */
 function avgTraining(state, end, peso) {
   const from = addDays(end, -13);
-  const gym = state.workouts.filter((w) => w.d >= from && w.d <= end);
-  const runs = state.runs.filter((r) => r.d >= from && r.d <= end);
-  if (gym.length + runs.length >= 3) {
-    const gymKcal = gym.reduce((a, w) => a + Math.min(90, (w.dur || 3600) / 60) * 5.5 * (peso / 80), 0);
-    const runKcal = runs.reduce((a, r) => a + (r.km ? r.km * peso : (r.min || 0) * 11 * (peso / 80)), 0);
-    return { value: (gymKcal + runKcal) / 14, real: true };
+  const inWin = (list = []) => list.filter((x) => x.d >= from && x.d <= end);
+  const gym = inWin(state.workouts);
+  const runs = inWin(state.runs);
+  const rides = inWin(state.rides);
+  const swims = inWin(state.swims);
+  const k = peso / 80;
+  if (gym.length + runs.length + rides.length + swims.length >= 3) {
+    const gymKcal = gym.reduce((a, w) => a + Math.min(90, (w.dur || 3600) / 60) * 5.5 * k, 0);
+    const runKcal = runs.reduce((a, r) => a + (r.km ? r.km * peso : (r.min || 0) * 11 * k), 0);
+    // Bici ≈ 8 kcal/min a ritmo medio (o 0,3 kcal por kg y km); natación ≈ 9 kcal/min (o 0,27 kcal por metro a 80 kg)
+    const bikeKcal = rides.reduce((a, r) => a + (r.min ? r.min * 8 * k : (r.km || 0) * 0.3 * peso), 0);
+    const swimKcal = swims.reduce((a, r) => a + (r.min ? r.min * 9 * k : (r.m || 0) * 0.27 * k), 0);
+    return { value: (gymKcal + runKcal + bikeKcal + swimKcal) / 14, real: true };
   }
-  // Sin registros: lo que marca el plan (6 sesiones de gimnasio + los km de la semana)
+  // Sin registros: lo que marca tu plan (sus días de gimnasio + los km de la semana)
   const w = Math.min(20, Math.max(1, weekOf(end)));
   const km = KM_PLAN[w] ?? 12;
-  return { value: (6 * 60 * 5.5 * (peso / 80) + km * peso) / 7, real: false };
+  const gymDays = state.plan?.template ? state.plan.template.filter((t) => t.gym).length : 6;
+  const runs0 = state.plan?.template ? state.plan.template.some((t) => t.run) : true;
+  return { value: (gymDays * 60 * 5.5 * k + (runs0 ? km * peso : 0)) / 7, real: false };
 }
 
 /* Gasto diario estimado con fórmula, desglosado */

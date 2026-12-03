@@ -1,4 +1,4 @@
-import { EVENT, HYROX_DATE, START, addDays, diffDays, today, weekOf, weekStart } from './dates.js';
+import { EVENT, HYROX_DATE, START, addDays, diffDays, mondayOf, today, weekOf, weekStart } from './dates.js';
 import { targets } from './metabolism.js';
 import { dayTotal } from './nutrition.js';
 import { STATIONS } from '../data/hyrox.js';
@@ -109,8 +109,25 @@ export const GOAL_TYPES = {
   proteina: { label: 'Días llegando a la proteína', unit: 'días', hint: 'Ej.: 10' },
   estacion: { label: 'Test de estación Hyrox', unit: '', hint: 'Ej.: 4:30', lower: true, time: true },
   hyrox: { label: 'Tiempo total de HYROX', unit: '', hint: 'Ej.: 1:45:00', lower: true, time: true },
-  medida: { label: 'Medida corporal', unit: 'cm', hint: 'Ej.: 38' }
+  medida: { label: 'Medida corporal', unit: 'cm', hint: 'Ej.: 38' },
+  natacion: { label: 'Distancia nadando seguido', unit: 'm', hint: 'Ej.: 1500' },
+  nadoTiempo: { label: 'Tiempo nadando una distancia', unit: '', hint: 'Ej.: 30:00', lower: true, time: true },
+  bici: { label: 'Distancia en una salida en bici', unit: 'km', hint: 'Ej.: 100' },
+  biciVel: { label: 'Velocidad media en bici', unit: 'km/h', hint: 'Ej.: 28' },
+  kmSemana: { label: 'Kilómetros corriendo en una semana', unit: 'km', hint: 'Ej.: 30' }
 };
+
+/* Tipos de objetivo agrupados por deporte (para el formulario) */
+export const GOAL_GROUPS = [
+  ['Cuerpo', ['peso', 'medida']],
+  ['Gimnasio', ['ejercicio', 'sesiones']],
+  ['Carrera', ['carrera', 'tiempo', 'kmSemana']],
+  ['Natación', ['natacion', 'nadoTiempo']],
+  ['Ciclismo', ['bici', 'biciVel']],
+  ['HYROX', ['hyrox', 'estacion']],
+  ['Hábitos', ['racha', 'proteina']]
+];
+export const SWIM_DISTANCES = [400, 750, 1000, 1500, 1900, 3800];
 
 export const DEADLINES = {
   '': 'Sin fecha',
@@ -155,6 +172,32 @@ export function goalValue(state, g) {
     case 'hyrox': {
       const t = state.hyroxSims.map((x) => x.sec);
       return t.length ? Math.min(...t) : null;
+    }
+    case 'natacion': {
+      const m = (state.swims || []).map((x) => x.m || 0);
+      return m.length ? Math.max(...m) : null;
+    }
+    case 'nadoTiempo': {
+      // Mejor tiempo en una sesión de al menos esa distancia (a tu ritmo medio)
+      const t = (state.swims || []).filter((x) => x.m >= g.m && x.min).map((x) => (x.min * 60 * g.m) / x.m);
+      return t.length ? Math.min(...t) : null;
+    }
+    case 'bici': {
+      const km = (state.rides || []).map((x) => x.km || 0);
+      return km.length ? Math.max(...km) : null;
+    }
+    case 'biciVel': {
+      const v = (state.rides || []).filter((x) => x.km >= 15 && x.min).map((x) => x.km / (x.min / 60));
+      return v.length ? Math.round(Math.max(...v) * 10) / 10 : null;
+    }
+    case 'kmSemana': {
+      const byWeek = {};
+      state.runs.forEach((r) => {
+        const k = mondayOf(r.d);
+        byWeek[k] = (byWeek[k] || 0) + (r.km || 0);
+      });
+      const v = Object.values(byWeek);
+      return v.length ? Math.round(Math.max(...v) * 10) / 10 : null;
     }
     case 'medida': {
       const m = [...(state.measures || [])].filter((x) => x[g.measure] != null).sort((a, b) => (a.d < b.d ? 1 : -1));
@@ -215,6 +258,16 @@ export function goalName(g) {
       return `HYROX en menos de ${v}`;
     case 'medida':
       return `${MEASURE_NAMES[g.measure]}: ${v}`;
+    case 'natacion':
+      return `Nadar ${v} seguidos`;
+    case 'nadoTiempo':
+      return `${Number(g.m).toLocaleString('es-ES')} m nadando en menos de ${v}`;
+    case 'bici':
+      return `Salida en bici de ${v}`;
+    case 'biciVel':
+      return `Rodar a ${v} de media`;
+    case 'kmSemana':
+      return `${v} corriendo en una semana`;
     default:
       return v;
   }
@@ -229,7 +282,7 @@ export function makeGoal(state, g) {
   return { ...goal, n: goalName(goal) };
 }
 
-export const sameGoal = (a, b) => a.type === b.type && a.target === b.target && (a.ex || '') === (b.ex || '') && (a.st || '') === (b.st || '') && (a.km || 0) === (b.km || 0) && (a.measure || '') === (b.measure || '');
+export const sameGoal = (a, b) => a.type === b.type && a.target === b.target && (a.ex || '') === (b.ex || '') && (a.st || '') === (b.st || '') && (a.km || 0) === (b.km || 0) && (a.measure || '') === (b.measure || '') && (a.m || 0) === (b.m || 0);
 
 /* Ejercicio estrella de cada prioridad (el primero que ya hayas registrado, si hay) */
 const PRIO_LIFTS = {
@@ -250,7 +303,17 @@ export function suggestedGoals(state) {
   const cfg = { ...DEFAULT_CONFIG, ...(state.plan?.config || {}) };
   const tipo = EVENT.tipo;
   const hyrox = tipo === 'hyrox' || (tipo === 'ninguna' && cfg.hyrox !== false);
-  const runner = cfg.run !== false || tipo === 'media' || tipo === '10k';
+  const dep = Array.isArray(s.deportes) && s.deportes.length ? s.deportes : null;
+  const does = (k) => (dep ? dep.includes(k) : k === 'gym' ? cfg.gym !== false : !!cfg[k]);
+  const runner = (dep ? dep.includes('run') : cfg.run !== false) || tipo === 'media' || tipo === '10k';
+  const gymmer = does('gym');
+  // Natación y bici: la siguiente distancia por encima de tu mejor sesión
+  const bestSwim = Math.max(0, ...(state.swims || []).map((x) => x.m || 0));
+  const nextSwim = [400, 750, 1000, 1500, 2000, 3000, 3800].find((m) => m > bestSwim) || 3800;
+  const bestRide = Math.max(0, ...(state.rides || []).map((x) => x.km || 0));
+  const nextRide = [30, 50, 75, 100, 150, 200].find((k) => k > bestRide) || 200;
+  const swim = (g) => (does('swim') ? [{ ...g, why: 'Porque nadas en tu plan' }] : []);
+  const bike = (g) => (does('bike') ? [{ ...g, why: tipo === 'ciclismo' ? 'Para tu prueba de ciclismo' : 'Porque haces bici en tu plan' }] : []);
   const prio = (cfg.prio?.length ? cfg.prio : ['pecho', 'pierna']).filter((p) => PRIO_LIFTS[p]);
   const w = currentWeight(state);
   const half = (n) => Math.round(n * 2) / 2;
@@ -321,27 +384,33 @@ export function suggestedGoals(state) {
   return {
     ahora: clean([
       pesoA,
-      ...lifts(1.08, 2),
+      ...(gymmer ? lifts(1.08, 2) : []),
       ...run({ type: 'carrera', target: nextKm }),
-      { type: 'sesiones', target: sessions + r5i(cfg.days * 8 * 0.85), why: why.days },
+      ...swim({ type: 'natacion', target: nextSwim }),
+      ...bike({ type: 'bici', target: nextRide }),
+      gymmer && { type: 'sesiones', target: sessions + r5i(cfg.days * 8 * 0.85), why: why.days },
       { type: 'racha', target: 14, why: 'La constancia es lo que más cuenta' },
       { type: 'proteina', target: Math.max(10, goalValue(state, { type: 'proteina' }) + 10), why: obj === 'definir' ? 'Clave para no perder músculo mientras defines' : 'Clave para ganar músculo' },
       measure(1)
     ]),
     hyrox: clean([
       pesoE,
-      ...lifts(1.15, 3),
+      ...(gymmer ? lifts(1.15, 3) : []),
       ...(runner ? eventRun.map((g) => ({ ...g, why: why.run })) : []),
+      ...swim({ type: 'nadoTiempo', m: 1500, target: 35 * 60 }),
+      ...bike({ type: 'biciVel', target: 28 }),
       ...hyroxGoals.filter((g) => tipo === 'hyrox' || g.type !== 'hyrox'),
-      { type: 'sesiones', target: sessions + r5i(cfg.days * weeksToEvent * 0.85), why: why.days },
+      gymmer && { type: 'sesiones', target: sessions + r5i(cfg.days * weeksToEvent * 0.85), why: why.days },
       { type: 'racha', target: 30, why: 'Un mes sin fallar' }
     ]),
     verano: clean([
       pesoD,
-      ...lifts(1.25, 4),
+      ...(gymmer ? lifts(1.25, 4) : []),
       ...run({ type: 'carrera', target: 21.1 }),
+      ...swim({ type: 'natacion', target: 3800 }),
+      ...bike({ type: 'bici', target: Math.max(100, nextRide) }),
       ...(runner && tipo === 'media' ? [{ type: 'tiempo', km: 21.1, target: 2 * 3600, why: why.run }] : []),
-      { type: 'sesiones', target: sessions + r5i(cfg.days * 30 * 0.85), why: why.days },
+      gymmer && { type: 'sesiones', target: sessions + r5i(cfg.days * 30 * 0.85), why: why.days },
       measure(2)
     ])
   };

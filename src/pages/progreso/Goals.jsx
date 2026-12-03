@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
 import { useStore } from '../../store/StoreContext.jsx';
-import { DEADLINES, GOAL_TYPES, MEASURE_NAMES, RUN_DISTANCES, goalFormat, goalName, goalProgress, makeGoal, sameGoal, suggestedGoals } from '../../lib/progress.js';
+import { DEADLINES, GOAL_GROUPS, GOAL_TYPES, MEASURE_NAMES, RUN_DISTANCES, SWIM_DISTANCES, goalFormat, goalName, goalProgress, makeGoal, sameGoal, suggestedGoals } from '../../lib/progress.js';
 import { STATIONS } from '../../data/hyrox.js';
 import { allExerciseNames, exInfo, parseTime, toNum } from '../../lib/training.js';
 import { EVENT, HYROX_DATE, diffDays, formatShort, today } from '../../lib/dates.js';
 import { uid } from '../../lib/id.js';
 
-const EMPTY = { type: 'peso', ex: 'Press banca en Smith', km: 5, st: 'ski', measure: 'brazo', target: '', due: 'hyrox', date: '' };
+const EMPTY = { type: 'peso', ex: 'Press banca en Smith', km: 5, m: 1500, st: 'ski', measure: 'brazo', target: '', due: 'hyrox', date: '' };
 const horizons = () => [
   ['ahora', 'Ahora', 'Próximas 8 semanas'],
   ['hyrox', EVENT.real ? EVENT.nombre : 'Fin del ciclo', `Hasta el ${formatShort(HYROX_DATE)}`],
@@ -48,6 +48,7 @@ export default function Goals() {
     const g = { type: form.type, target };
     if (form.type === 'ejercicio') g.ex = form.ex;
     if (form.type === 'tiempo') g.km = Number(form.km);
+    if (form.type === 'nadoTiempo') g.m = Number(form.m);
     if (form.type === 'estacion') g.st = form.st;
     if (form.type === 'medida') g.measure = form.measure;
     if (has(g)) return notify('Ya tienes ese objetivo');
@@ -121,10 +122,14 @@ export default function Goals() {
           <label>
             Tipo
             <select value={form.type} onChange={(e) => setForm({ ...form, type: e.target.value, target: '' })}>
-              {Object.entries(GOAL_TYPES).map(([id, t]) => (
-                <option key={id} value={id}>
-                  {t.label}
-                </option>
+              {GOAL_GROUPS.map(([group, ids]) => (
+                <optgroup key={group} label={group}>
+                  {ids.map((id) => (
+                    <option key={id} value={id}>
+                      {GOAL_TYPES[id].label}
+                    </option>
+                  ))}
+                </optgroup>
               ))}
             </select>
           </label>
@@ -145,6 +150,18 @@ export default function Goals() {
                 {RUN_DISTANCES.map((k) => (
                   <option key={k} value={k}>
                     {String(k).replace('.', ',')} km
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          {form.type === 'nadoTiempo' && (
+            <label>
+              Distancia
+              <select value={form.m} onChange={(e) => setForm({ ...form, m: e.target.value })}>
+                {SWIM_DISTANCES.map((m) => (
+                  <option key={m} value={m}>
+                    {m.toLocaleString('es-ES')} m
                   </option>
                 ))}
               </select>

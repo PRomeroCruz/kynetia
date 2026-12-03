@@ -22,7 +22,7 @@ import {
 import Icon from '../components/Icon.jsx';
 import { reminders } from '../lib/reminders.js';
 import Confetti from '../components/Confetti.jsx';
-import { goalProgress } from '../lib/progress.js';
+import { goalFormat, goalProgress } from '../lib/progress.js';
 import Emblem from '../components/Emblem.jsx';
 import { readiness, targetOfDay } from '../lib/readiness.js';
 import { lessonOfDay } from '../data/lessons.js';
@@ -54,6 +54,12 @@ export default function Hoy() {
   const daysLeft = Math.max(0, diffDays(d, HYROX_DATE));
   const pending = reminders(state);
   const weekly = weeklySummary(state, d);
+  // Meta principal: la que pusiste al empezar o, si no, el objetivo sin cumplir que vence antes
+  const meta = (() => {
+    const open = (state.goals || []).map((g) => ({ ...g, p: goalProgress(state, g) })).filter((g) => !g.p.done);
+    if (!open.length) return null;
+    return open.find((g) => g.main) || [...open].sort((a, b) => ((a.due || '9') < (b.due || '9') ? -1 : 1))[0];
+  })();
   const dayLabel = isToday ? 'Hoy' : day === addDays(d, -1) ? 'Ayer' : formatLong(day);
 
   // Celebración al llegar al 80 % de la misión (solo cuando se cruza, no al abrir ni al cambiar de día)
@@ -128,6 +134,20 @@ export default function Hoy() {
             <small>racha actual · mejor {streak.best}</small>
           </div>
         </div>
+        {meta && (
+          <a className="hero-goal" href="#progreso" title="Ver tus objetivos">
+            <span className="hero-goal-top">
+              <small>Tu meta</small>
+              <b>{meta.n}</b>
+              <span className="hero-goal-now">
+                {meta.p.now != null ? `ahora ${goalFormat(meta, meta.p.now)}` : 'aún sin marca'} · {Math.round(meta.p.pct * 100)} %
+              </span>
+            </span>
+            <span className="hero-goal-bar" aria-hidden="true">
+              <i style={{ width: `${Math.max(3, Math.round(meta.p.pct * 100))}%` }} />
+            </span>
+          </a>
+        )}
         <div className="lanes" role="img" aria-label={`Semana ${wk} de 20`}>
           {Array.from({ length: 20 }, (_, i) => (
             <i key={i} className={i + 1 < w ? 'done' : i + 1 === w ? 'now' : ''} title={`Semana ${i + 1}`} />

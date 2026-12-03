@@ -2,16 +2,17 @@ import { useState } from 'react';
 import { useStore } from '../../store/StoreContext.jsx';
 import { DEFAULT_CONFIG, PRIORITIES, SPLITS, generatePlan } from '../../lib/generator.js';
 import { DAY_NAMES } from '../../lib/dates.js';
+import SportDays from '../../components/SportDays.jsx';
 
 export const SPORT_CHOICES = [
   ['gym', 'Gimnasio', 'Rutinas de fuerza con series, pesos y técnica'],
-  ['run', 'Correr', 'Dos carreras entre semana y una tirada larga'],
+  ['run', 'Correr', 'Rodajes, series y una tirada larga'],
   ['bike', 'Ciclismo', 'Rodaje, intervalos y una salida larga'],
-  ['swim', 'Natación', 'Una sesión a la semana'],
+  ['swim', 'Natación', 'Técnica, series y nado continuo'],
   ['hyrox', 'HYROX', 'Estaciones y rondas de carrera + estación']
 ];
 
-const runLabel = (t, cfg) => (t === 'sat' ? (cfg.hyrox ? 'Larga / rondas' : 'Tirada larga') : 'Carrera');
+const runLabel = (t, cfg) => (t === 'sat' ? (cfg.hyrox ? 'Larga / rondas' : 'Tirada larga') : t === 'b' ? 'Carrera · series' : 'Carrera suave');
 const bikeLabel = { a: 'Bici suave', b: 'Bici series', long: 'Bici larga' };
 
 /* Preguntas para crear el plan a tu medida */
@@ -50,19 +51,15 @@ export default function PlanWizard({ onClose }) {
       </div>
     </>
   );
-  const gymSteps = [
+  const chosen = SPORT_CHOICES.map(([id]) => id).filter((id) => (id === 'gym' ? gym : cfg[id]));
+  const daysStep = (
     <>
-      <h2 id="wiz-title">¿Cuántos días quieres ir al gimnasio?</h2>
-      <p className="mute">Si además corres o haces bici, 5-6 días es mucho: si te cuesta recuperar, baja uno.</p>
-      <div className="seg-row">
-        {[3, 4, 5, 6].map((n) => (
-          <button key={n} type="button" className={cfg.days === n ? 'on' : ''} onClick={() => setCfg({ ...cfg, days: n })}>
-            <b>{n}</b>
-            <small>días</small>
-          </button>
-        ))}
-      </div>
-    </>,
+      <h2 id="wiz-title">¿Cuántos días de cada uno?</h2>
+      <p className="mute">Elige los días a la semana de cada deporte. El plan los reparte para que no se pisen.</p>
+      <SportDays sports={chosen} cfg={cfg} onChange={setCfg} />
+    </>
+  );
+  const gymSteps = [
     <>
       <h2 id="wiz-title">¿Qué tipo de rutina prefieres?</h2>
       <div className="segmented split-pick">
@@ -104,7 +101,7 @@ export default function PlanWizard({ onClose }) {
       </div>
     </>
   );
-  const steps = [sportsStep, ...(gym ? gymSteps : []), weekStep];
+  const steps = [sportsStep, daysStep, ...(gym ? gymSteps : []), weekStep];
   const nothing = !gym && !cfg.run && !cfg.bike && !cfg.swim && !cfg.hyrox;
 
   return (
