@@ -5,7 +5,8 @@
 - Perfil: la foto se cambia o se elimina tocando el círculo; fuera «Editar perfil» y «Quitar foto».
 - Ajustes · Cuerpo: Altura, Edad y Grasa en una fila y «Sexo» como selector Hombre / Mujer que siempre se lee entero.
 - Lección: en el ordenador sale en una columna vertical a la izquierda, a todo el alto de la pantalla (moneda, dios, frase, «Para hoy» y flechas). En pantallas muy anchas va en el hueco libre de la izquierda; se mueve con la página como el resto de tarjetas. En el móvil, como tarjeta.
-- Estatua de cuerpo entero del dios en el dorado de la app (Zeus con rayo y cetro, Poseidón con tridente, Heracles con maza) sobre pedestal y con un círculo de líneas detrás.
+- Estatuas de cuerpo entero en el dorado de la app, cada una distinta y con luces y sombras: Zeus (túnica, corona de laurel, cetro y rayo), Poseidón (torso al aire, corona de puntas y tridente) y Heracles (piel de león, músculos y maza), sobre pedestal y con un círculo de líneas detrás.
+- «Para hoy» rediseñado: tablilla con filo dorado a la izquierda, icono y etiqueta en una línea y el texto a todo el ancho.
 - Frase de la lección más elegante: centrada, en cursiva, con comilla dorada grande y el autor entre dos filetes.
 
 ## 1.9.4 · 2 dic 2026

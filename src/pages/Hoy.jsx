@@ -450,13 +450,13 @@ function Lesson({ side = false, fixed = false }) {
           </figcaption>
         </figure>
         <div className="lesson-apply" key={`a${i}`}>
-          <span className="lesson-apply-ico" aria-hidden="true">
-            <Icon name="fuego" size={18} />
-          </span>
-          <div>
+          <div className="lesson-apply-head">
+            <span className="lesson-apply-ico" aria-hidden="true">
+              <Icon name="fuego" size={16} />
+            </span>
             <small>Para hoy</small>
-            <p>{l.l}</p>
           </div>
+          <p>{l.l}</p>
         </div>
         <div className="lesson-nav">
           <button type="button" aria-label="Lección anterior" onClick={() => setN(n - 1)}>
