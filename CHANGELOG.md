@@ -1,5 +1,9 @@
 # Cambios
 
+## 1.10.3 · 3 dic 2026
+- Pantalla de arranque dentro de `index.html` (logo y nombre, con su CSS en línea): se pinta en cuanto llega la página, sin esperar a descargar y ejecutar React, que la sustituye al cargar. Baja el primer pintado en móviles lentos.
+- Lighthouse en producción (v1.10.2): Desktop 97 · 100 · 100 · 100 y Mobile 79-87 · 100 · 100 · 100.
+
 ## 1.10.2 · 3 dic 2026
 - Lighthouse (producción): Mobile 87 · 96 · 100 · 100 y Desktop 99 · 96 · 100 · 100. Arreglos para subir la accesibilidad: los elementos con `aria-label` sin rol válido (pantallas de carga, carriles de semanas, vasos de agua, reparto de macros, semana del plan…) llevan ahora `role="status"`, `"img"` o `"group"`.
 - CLS en el móvil: los números que suben animados (días para la prueba, kcal) reservan desde el principio el ancho de su valor final, así no empujan el texto de al lado.

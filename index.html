@@ -33,9 +33,22 @@
     <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&amp;family=Fraunces:ital,opsz,wght@0,9..144,500..700;1,9..144,400..600&amp;family=Manrope:wght@400..800&amp;display=swap" />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&amp;family=Fraunces:ital,opsz,wght@0,9..144,500..700;1,9..144,400..600&amp;family=Manrope:wght@400..800&amp;display=swap" media="print" onload="this.media='all'" />
     <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&amp;family=Fraunces:ital,opsz,wght@0,9..144,500..700;1,9..144,400..600&amp;family=Manrope:wght@400..800&amp;display=swap" /></noscript>
+    <!-- Pantalla de arranque: se pinta al instante, antes de descargar la app (React la sustituye al cargar) -->
+    <style>
+      html,body{margin:0;background:#060a14}
+      .boot{min-height:100vh;min-height:100svh;display:grid;place-content:center;justify-items:center;gap:14px;color:#e2bf7a;font:700 22px/1 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.01em}
+      .boot svg{width:84px;height:auto;animation:boot 1.4s ease-in-out infinite}
+      @keyframes boot{50%{transform:scale(1.06);opacity:.7}}
+      @media (prefers-reduced-motion:reduce){.boot svg{animation:none}}
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div class="boot" role="status" aria-label="Cargando Kynetia">
+        <svg viewBox="0 0 152 56" aria-hidden="true"><defs><linearGradient id="bg-g" x1="0" x2="1"><stop offset="0" stop-color="#c99a4b"/><stop offset=".5" stop-color="#e6c584"/><stop offset="1" stop-color="#f8e8c4"/></linearGradient></defs><path transform="translate(0 -30)" fill="url(#bg-g)" d="M4 84 L36 84 L39.5 77 L7.5 77 Z M32 84 L40 84 L57.0 50 L49.0 50 Z M49.0 50 L64.0 50 L60.5 57 L45.5 57 Z M54 78 L62 78 L79.0 44 L71.0 44 Z M71.0 44 L86.0 44 L82.5 51 L67.5 51 Z M76 72 L84 72 L101.0 38 L93.0 38 Z M93.0 38 L108.0 38 L104.5 45 L89.5 45 Z M98 66 L106 66 L123.0 32 L115.0 32 Z M115.0 32 L147.0 32 L143.5 39 L111.5 39 Z"/></svg>
+        <span>Kynetia</span>
+      </div>
+    </div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
