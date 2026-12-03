@@ -13,7 +13,7 @@ export const SPORT_CHOICES = [
 ];
 
 const runLabel = (t, cfg) => (t === 'sat' ? (cfg.hyrox ? 'Larga / rondas' : 'Tirada larga') : t === 'b' ? 'Carrera · series' : 'Carrera suave');
-const bikeLabel = { a: 'Bici suave', b: 'Bici series', long: 'Bici larga' };
+const bikeLabel = { a: 'Bici suave', b: 'Bici series', c: 'Bici suave', d: 'Bici suave', e: 'Bici suave', long: 'Bici larga' };
 
 /* Preguntas para crear el plan a tu medida */
 export default function PlanWizard({ onClose }) {

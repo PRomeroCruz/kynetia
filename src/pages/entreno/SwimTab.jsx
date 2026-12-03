@@ -2,25 +2,17 @@ import { useState } from 'react';
 import { useStore } from '../../store/StoreContext.jsx';
 import { dayPlan } from '../../lib/plan.js';
 import { DAY_NAMES, addDays, dowOf, today, weekOf, weekStart } from '../../lib/dates.js';
-import { nf, toNum } from '../../lib/training.js';
+import { nf } from '../../lib/training.js';
 import HistoryList from '../../components/HistoryList.jsx';
-import { DRILLS, drillsIn, swimLevel, swimSession, swimWorkout } from '../../lib/swim.js';
+import SwimBuilder, { newSet, pace100 } from '../../components/SwimBuilder.jsx';
+import { DRILLS, FOCUS, drillsIn, planSwim, setText, setsSummary, swimLevel } from '../../lib/swim.js';
 
-const STYLES = ['Crol', 'Braza', 'Espalda', 'Mariposa', 'Mixto', 'Técnica / pies'];
-const EMPTY = { d: today(), t: 'Crol', m: '', min: '', nota: '' };
-
-/* Ritmo de natación: minutos por cada 100 m */
-const pace100 = (m, min) => {
-  if (!m || !min) return '';
-  const p = (min * 100) / m;
-  const mm = Math.floor(p);
-  const ss = Math.round((p - mm) * 60);
-  return `${mm}:${String(ss === 60 ? 0 : ss).padStart(2, '0')} /100 m`;
-};
+const DAY_FULL = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
 
 export default function SwimTab() {
-  const { state, addItem, removeItem, notify } = useStore();
-  const [form, setForm] = useState(EMPTY);
+  const { state, removeItem, updateSettings } = useStore();
+  const [draft, setDraft] = useState(() => ({ name: '', sets: [newSet()] }));
+  const [open, setOpen] = useState(null);
   const d = today();
   const todayPlan = dayPlan(weekOf(d), dowOf(d));
   const swims = [...(state.swims || [])].sort((a, b) => (a.d < b.d ? 1 : -1));
@@ -29,29 +21,26 @@ export default function SwimTab() {
   const to = addDays(from, 6);
   const weekM = swims.filter((s) => s.d >= from && s.d <= to).reduce((a, s) => a + (s.m || 0), 0);
   const total = swims.reduce((a, s) => a + (s.m || 0), 0);
-  const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
+  const focus = state.settings?.swimFocus || '';
 
-  function submit(e) {
-    e.preventDefault();
-    const m = toNum(form.m);
-    const min = toNum(form.min);
-    if (!m && !min) return notify('Pon los metros o los minutos');
-    addItem('swims', { d: form.d || d, t: form.t, m, min, nota: form.nota.trim() });
-    notify(`Natación guardada${m && min ? ` · ${pace100(m, min)}` : ''}`);
-    setForm({ ...EMPTY, d: form.d });
-  }
-
-  // Sesión de hoy (o la próxima de la semana) con sus ejercicios
+  // La de hoy (si aún no la has hecho) o la siguiente que toca: esta semana o la que viene
   const level = swimLevel(state.swims);
   const doneToday = swims.some((x) => x.d === d);
-  // La de hoy (si aún no la has hecho) o la siguiente que toca: esta semana o la que viene
   const upcoming = Array.from({ length: 14 }, (_, i) => addDays(d, i)).find((dd, i) => (i > 0 || !doneToday) && dayPlan(weekOf(dd), dowOf(dd)).swimK);
   const nextDay = upcoming || d;
   const nextP = dayPlan(weekOf(nextDay), dowOf(nextDay));
-  const workout = swimWorkout(Math.min(20, Math.max(1, weekOf(nextDay))), nextP.swimK || 1, level);
-  const whenLabel = nextDay === d ? 'Hoy toca' : nextDay === addDays(d, 1) ? 'Mañana toca' : `El ${['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'][dowOf(nextDay)]} toca`;
+  const workout = planSwim(Math.min(20, Math.max(1, weekOf(nextDay))), nextP.swimK || 1, level, focus);
+  const whenLabel = nextDay === d ? 'Hoy toca' : nextDay === addDays(d, 1) ? 'Mañana toca' : `El ${DAY_FULL[dowOf(nextDay)]} toca`;
   const drills = drillsIn(workout);
-  const [open, setOpen] = useState(null);
+
+  const loadPlan = () => {
+    setDraft({ name: workout.focus ? FOCUS[workout.focus].n : 'Sesión del plan', sets: workout.sets.map((x) => ({ ...newSet(), ...x, id: newSet().id })) });
+    document.getElementById('apuntar-natacion')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+  const repeat = (x) => {
+    setDraft({ name: x.name || '', sets: x.sets.map((s) => newSet(s)) });
+    document.getElementById('apuntar-natacion')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
 
   return (
     <div className="sport-layout">
@@ -64,9 +53,20 @@ export default function SwimTab() {
           </div>
           <span className="swim-total">{nf(workout.total)} m</span>
         </div>
+        <div className="chips swim-focus" role="radiogroup" aria-label="Enfoque de tus sesiones">
+          <button type="button" role="radio" aria-checked={!focus} className={!focus ? 'on' : ''} onClick={() => updateSettings({ swimFocus: '' })}>
+            Variado (plan)
+          </button>
+          {Object.entries(FOCUS).map(([k, f]) => (
+            <button type="button" role="radio" aria-checked={focus === k} key={k} className={focus === k ? 'on' : ''} onClick={() => updateSettings({ swimFocus: k })}>
+              {f.n}
+            </button>
+          ))}
+        </div>
+        <p className="mute small swim-focus-d">{focus ? FOCUS[focus].d : 'Rota técnica, series y nado continuo durante la semana.'} Los metros siguen tu plan y tu nivel.</p>
         <ol className="swim-blocks">
-          {workout.blocks.map((b) => (
-            <li key={b.name}>
+          {workout.blocks.map((b, bi) => (
+            <li key={`${b.name}${bi}`}>
               <b>{b.name}</b>
               <ul>
                 {b.items.map((it) => (
@@ -76,6 +76,9 @@ export default function SwimTab() {
             </li>
           ))}
         </ol>
+        <button type="button" className="btn swim-edit" onClick={loadPlan}>
+          Editar y apuntar esta sesión
+        </button>
         {drills.length > 0 && (
           <div className="swim-drills">
             <p className="eyebrow">Cómo se hacen los ejercicios</p>
@@ -89,37 +92,7 @@ export default function SwimTab() {
         )}
       </section>
 
-      <section className="card">
-        <h2>Apuntar natación</h2>
-        {!todayPlan.swim && <p className="note">Hoy no toca natación en tu plan, pero puedes apuntar cualquier sesión.</p>}
-        <form className="form form-grid" onSubmit={submit}>
-          <label>
-            Fecha
-            <input type="date" value={form.d} onChange={set('d')} />
-          </label>
-          <label>
-            Estilo
-            <select value={form.t} onChange={set('t')}>
-              {STYLES.map((t) => (
-                <option key={t}>{t}</option>
-              ))}
-            </select>
-          </label>
-          <label>
-            Metros
-            <input inputMode="numeric" placeholder="800" value={form.m} onChange={set('m')} />
-          </label>
-          <label>
-            Minutos
-            <input inputMode="decimal" placeholder="25" value={form.min} onChange={set('min')} />
-          </label>
-          <label className="full">
-            Nota
-            <input value={form.nota} onChange={set('nota')} maxLength={120} placeholder="Cómo te has sentido…" />
-          </label>
-          <button className="btn primary full">Guardar natación</button>
-        </form>
-      </section>
+      <SwimBuilder draft={draft} setDraft={setDraft} planSets={workout.sets} level={level} hint={todayPlan.swim ? '' : 'Hoy no toca natación en tu plan, pero puedes apuntar cualquier sesión.'} />
 
       <section className="card">
         <h2>Ejercicios de técnica</h2>
@@ -148,7 +121,7 @@ export default function SwimTab() {
               const done = swims.some((x) => x.d === dd);
               return p.swim || done ? (
                 <li key={name} className={`${done ? 'is-done' : ''} ${dd === d ? 'is-today' : ''}`}>
-                  <b>{name}</b> <span>{p.swimK ? swimSession(w, p.swimK, level) : 'Natación extra'}</span>
+                  <b>{name}</b> <span>{p.swim || 'Natación extra'}</span>
                   {done && <i className="done-mark">✓</i>}
                 </li>
               ) : null;
@@ -165,9 +138,22 @@ export default function SwimTab() {
               items={swims.map((x) => ({
                 id: x.id,
                 d: x.d,
-                title: x.t,
+                title: x.name || (x.sets?.length > 1 ? setsSummary(x.sets) : x.t) || 'Natación',
                 stats: [x.m && `${nf(x.m)} m`, x.min && `${nf(x.min)} min`, pace100(x.m, x.min)],
-                note: x.nota
+                note: x.nota,
+                extra: x.sets?.length ? (
+                  <details className="swim-hist-sets">
+                    <summary>{x.sets.length} series</summary>
+                    <ul>
+                      {x.sets.map((st, i) => (
+                        <li key={i}>{setText(st)}</li>
+                      ))}
+                    </ul>
+                    <button type="button" className="btn small-btn ghost" onClick={() => repeat(x)}>
+                      Repetir esta sesión
+                    </button>
+                  </details>
+                ) : null
               }))}
             />
           </section>

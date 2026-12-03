@@ -1,5 +1,11 @@
 # Cambios
 
+## 1.12.0 · 3 dic 2026
+- **Hasta 6 días de cada deporte**: carrera, bici, natación y estaciones HYROX van ahora de 1 a 6 (el gimnasio, de 2 a 6). Si no caben en días distintos, el plan junta dos deportes el mismo día (nunca dos sesiones del mismo).
+- **Natación por series**: apunta tu sesión serie a serie (veces × metros, estilo, descanso, tiempo y nota), por ejemplo 1.000 m crol + 500 m mariposa. Se puede empezar vacía, desde la sesión del plan, desde un enfoque o desde tus plantillas, reordenar y quitar series, y guardarla como plantilla. En el historial se ven las series y se puede repetir.
+- **Enfoques de natación**: Velocidad, Resistencia, Fuerza y Técnica, cada uno con su forma de entrenar y ajustado a los metros que elijas. Si eliges uno, las sesiones del plan siguen ese enfoque con los metros de tu semana.
+- **Frase de Hoy**: cambia sola cada 45 s, al azar y sin repetirse, con frases de tus deportes (las de lo que toca hoy salen más) y algunas de los clásicos.
+
 ## 1.11.0 · 3 dic 2026
 - **Días por deporte**: al crear el plan (y en el asistente de bienvenida) eliges cuántos días de gimnasio (2-6), carrera (1-4), bici (1-3), natación (1-3) y estaciones HYROX (1-2). El generador los reparte sin pisarse y avisa si pasas de 9 sesiones.
 - **Natación**: estilo Mariposa; sesiones del plan con bloques (calentamiento, técnica, principal, vuelta a la calma) que crecen por semanas, bajan en descarga y se adaptan a lo que sueles nadar; 9 ejercicios de técnica explicados.

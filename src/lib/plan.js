@@ -1,5 +1,5 @@
 import { DELOAD, LEGACY_ROUTINES, PHASES, ROUTINES, RUNS } from '../data/plan.js';
-import { swimSession } from './swim.js';
+import { swimLevel, swimSession } from './swim.js';
 import { EVENT, addDays, setEvent, weekStart } from './dates.js';
 
 /* Consejo de cada fase según el deporte principal del usuario (HYROX > carrera > bici > natación > gimnasio) */
@@ -86,7 +86,9 @@ export function setActivePlan(state) {
     hyrox: tipo === 'hyrox' || (tipo === 'ninguna' && (p ? p.config?.hyrox !== false : true)),
     tipo,
     swaps: state?.daySwaps || {},
-    sports: sportsOf(state)
+    sports: sportsOf(state),
+    swimLevel: swimLevel(state?.swims),
+    swimFocus: state?.settings?.swimFocus || ''
   };
 }
 
@@ -109,13 +111,13 @@ export const routine = (code) => active.routines[code] || ROUTINES[code] || LEGA
 
 export const routineName = (code) => routine(code)?.n ?? '';
 
-const RUN_SLOT = { a: 0, b: 1, c: 0 }; // 'c' = otro rodaje suave (con 4 días de carrera)
+const RUN_SLOT = { a: 0, b: 1, c: 0, d: 0, e: 0 }; // c, d, e = más rodajes suaves (4-6 días de carrera)
 
 /* Ciclismo por semana: rodaje suave, intervalos y salida larga (progresivos, con descargas) */
 export function bikeSession(w, slot) {
   const deload = DELOAD.includes(w);
   const f = deload ? 0.7 : 1;
-  if (slot === 'a') return `Rodaje suave ${Math.round((40 + Math.min(w, 16) * 2.5) * f)}' (ritmo de poder hablar)`;
+  if (slot === 'a' || slot === 'c' || slot === 'd' || slot === 'e') return `Rodaje suave ${Math.round((40 + Math.min(w, 16) * 2.5) * f)}' (ritmo de poder hablar)`;
   if (slot === 'b') {
     if (deload) return "Rodaje 45' con 5 × 1' rápido";
     const reps = Math.min(6, 3 + Math.floor(w / 5));
@@ -163,11 +165,11 @@ function basePlan(w, dw) {
   const t = active.template[dw] || {};
   out.gym = t.gym || null;
   if (t.swim) {
-    out.swimK = t.swim === true ? 1 : t.swim;
-    out.swim = swimSession(w, out.swimK);
+    out.swimK = t.swim === true ? 1 : ((t.swim - 1) % 3) + 1;
+    out.swim = swimSession(w, out.swimK, active.swimLevel, active.swimFocus);
   }
   if (t.bike) out.bike = bikeSession(w, t.bike);
-  if (t.run === 'a' || t.run === 'b' || t.run === 'c') out.run = runText(runs[RUN_SLOT[t.run]]);
+  if (t.run in RUN_SLOT) out.run = runText(runs[RUN_SLOT[t.run]]);
   if (t.run === 'sat') {
     if (active.hyrox && runs[2]) {
       out.run = runText(runs[2]);

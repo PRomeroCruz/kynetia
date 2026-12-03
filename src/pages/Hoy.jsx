@@ -2,7 +2,7 @@ import CountUp from '../components/CountUp.jsx';
 import { useEffect, useRef, useState } from 'react';
 import Ring from '../components/Ring.jsx';
 import { useStore } from '../store/StoreContext.jsx';
-import { dayPlan, phaseOf } from '../lib/plan.js';
+import { dayPlan, phaseOf, routine, sportsOf } from '../lib/plan.js';
 import { dayItems, dayScore, habitOf, hasData, streaks } from '../lib/mission.js';
 import { DELOAD } from '../data/plan.js';
 import {
@@ -25,7 +25,7 @@ import Confetti from '../components/Confetti.jsx';
 import { goalFormat, goalProgress } from '../lib/progress.js';
 import Emblem from '../components/Emblem.jsx';
 import { readiness, targetOfDay } from '../lib/readiness.js';
-import { lessonOfDay } from '../data/lessons.js';
+import { nextQuote, quotePool } from '../data/quotes.js';
 import { useWorkout } from '../store/WorkoutContext.jsx';
 import WeeklyCard from '../components/WeeklyCard.jsx';
 import { weeklySummary } from '../lib/weekly.js';
@@ -426,11 +426,31 @@ function useLayout() {
   return v;
 }
 
+/* Frase que cambia sola cada 45 s (al azar, según tus deportes y lo que toca hoy).
+   Se para con la pestaña oculta y no repite la anterior. */
+const QUOTE_EVERY = 45000;
+function useRotatingQuote(state, plan) {
+  const today = [plan.gym && (routine(plan.gym)?.hyrox || plan.gym === 'HX' ? 'hyrox' : 'gym'), plan.run && 'run', plan.bike && 'bike', plan.swim && 'swim'].filter(Boolean);
+  const sports = sportsOf(state);
+  const sig = `${sports.join()}|${today.join()}`;
+  const [quote, setQuote] = useState(() => nextQuote(quotePool(sports, today)));
+  useEffect(() => {
+    const pool = quotePool(sports, today);
+    setQuote((prev) => (prev && pool.some((x) => x.q === prev.q) ? prev : nextQuote(pool, prev)));
+    const id = setInterval(() => {
+      if (!document.hidden) setQuote((prev) => nextQuote(pool, prev));
+    }, QUOTE_EVERY);
+    return () => clearInterval(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sig]);
+  return quote;
+}
+
 /* Preparación del día: nota de 0 a 100, factores (energía y agujetas se marcan aquí), la cifra a batir y una frase */
 function ReadyPanel({ state, day, isToday, dayLabel, h, plan, setHabit, side = false, fixed = false }) {
   const r = readiness(state, day, h);
   const target = targetOfDay(state, plan.gym);
-  const quote = lessonOfDay();
+  const quote = useRotatingQuote(state, plan);
   const R = 52;
   const C = 2 * Math.PI * R;
   return (
@@ -506,7 +526,7 @@ function ReadyPanel({ state, day, isToday, dayLabel, h, plan, setHabit, side = f
       </div>
 
       {quote && (
-        <figure className="ready-quote">
+        <figure className="ready-quote" key={quote.q} aria-live="polite">
           <blockquote>«{quote.q}»</blockquote>
           <figcaption>{quote.a}</figcaption>
         </figure>

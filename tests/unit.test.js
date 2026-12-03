@@ -308,3 +308,39 @@ test('objetivos de natación, bici y kilómetros por semana', async () => {
   assert.equal(goalValue(st, { type: 'kmSemana' }), 18);
   assert.match(goalName({ type: 'nadoTiempo', m: 1500, target: 1800 }), /1\.?500 m nadando en menos de 30:00/);
 });
+
+test('plan: hasta 6 días de cada deporte (con dobles sesiones si hace falta)', () => {
+  const p = generatePlan({ gym: false, run: true, runDays: 6, bike: true, bikeDays: 6, swim: true, swimDays: 6, hyrox: false });
+  for (const k of ['run', 'bike', 'swim']) assert.equal(p.template.filter((t) => t[k]).length, 6, `${k}: 6 días`);
+  assert.equal(generatePlan({ hyrox: true, hyroxDays: 6, gym: false }).template.filter((t) => t.gym === 'HX').length, 6);
+});
+
+test('natación: enfoques y series editables', async () => {
+  const { focusWorkout, setsTotal, mainStyle, setsSummary, planSwim } = await import('../src/lib/swim.js');
+  for (const f of ['velocidad', 'resistencia', 'fuerza', 'tecnica']) {
+    const w = focusWorkout(f, 2000);
+    assert.ok(Math.abs(w.total - 2000) <= 250, `${f}: ${w.total} m`);
+    assert.equal(w.total, setsTotal(w.sets));
+  }
+  assert.ok(focusWorkout('fuerza', 2000).sets.some((s) => s.style === 'Mariposa'));
+  const sets = [{ reps: 1, dist: 1000, style: 'Crol' }, { reps: 1, dist: 500, style: 'Mariposa' }];
+  assert.equal(setsTotal(sets), 1500);
+  assert.equal(mainStyle(sets), 'Mixto');
+  assert.match(setsSummary(sets), /Crol · 500 Mariposa/);
+  const plan = planSwim(5, 2);
+  assert.equal(setsTotal(plan.sets), plan.total, 'la sesión del plan se puede editar sin perder metros');
+  assert.equal(planSwim(5, 2, 0, 'resistencia').title, 'Resistencia');
+});
+
+test('frases de Hoy: según tus deportes y sin repetir la anterior', async () => {
+  const { quotePool, nextQuote, QUOTES } = await import('../src/data/quotes.js');
+  const pool = quotePool(['swim'], ['swim']);
+  assert.ok(pool.some((x) => QUOTES.swim.includes(x.q)));
+  assert.ok(!pool.some((x) => QUOTES.bike.includes(x.q)), 'no salen frases de deportes que no haces');
+  let prev = null;
+  for (let i = 0; i < 30; i += 1) {
+    const q = nextQuote(pool, prev);
+    assert.notEqual(q.q, prev?.q);
+    prev = q;
+  }
+});
