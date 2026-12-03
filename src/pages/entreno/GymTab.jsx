@@ -6,13 +6,12 @@ import HistoryList from '../../components/HistoryList.jsx';
 import WorkoutDetail, { SessionEditor } from './WorkoutDetail.jsx';
 import { RoutineEditor } from '../ejercicios/MyRoutines.jsx';
 import { DEFAULT_CONFIG } from '../../lib/generator.js';
-import { DEFAULT_TEMPLATE } from '../../lib/plan.js';
+import { DEFAULT_TEMPLATE, isDeload } from '../../lib/plan.js';
 import { ROUTINES } from '../../data/plan.js';
 import { useStore } from '../../store/StoreContext.jsx';
 import { useWorkout } from '../../store/WorkoutContext.jsx';
 import { dayPlan, planRoutines, routine } from '../../lib/plan.js';
 import { DAY_NAMES, addDays, dowOf, formatShort, today, weekLabel, weekOf, weekStart } from '../../lib/dates.js';
-import { DELOAD } from '../../data/plan.js';
 import { exInfo, nf, sessionSets, sessionVolume } from '../../lib/training.js';
 import { fmtRest, needsLighter, newDraft, restOf, routineOf } from '../../lib/workout.js';
 import { useGuide } from '../../components/Guide.jsx';
@@ -181,10 +180,10 @@ function History({ workouts, customRoutines, onDelete }) {
           extra: (
             <div className="row hist-btns">
               <button type="button" className={`chip-btn hist-toggle ${open === w.id ? 'on' : ''}`} aria-expanded={open === w.id} onClick={() => { setOpen(open === w.id ? null : w.id); setEdit(null); }}>
-                {open === w.id ? 'Ocultar detalle' : 'Ver detalle completo'}
+                {open === w.id ? 'Ocultar detalles' : 'Ver detalles'}
               </button>
-              <button type="button" className={`chip-btn hist-toggle ${edit === w.id ? 'on' : ''}`} onClick={() => setEdit(edit === w.id ? null : w.id)}>
-                Editar sesión
+              <button type="button" className={`chip-btn hist-toggle ${edit === w.id ? 'on' : ''}`} aria-pressed={edit === w.id} onClick={() => { setEdit(edit === w.id ? null : w.id); setOpen(null); }}>
+                {edit === w.id ? 'Cerrar edición' : 'Editar sesión'}
               </button>
             </div>
           ),
@@ -262,7 +261,7 @@ function TodayCard({ state, plan, onStart }) {
   } else if (code && routine(code)) {
     const r = routine(code);
     const lighter = needsLighter(habitOf(state, d));
-    const sets = r.ex.reduce((a, x) => a + x[1], 0) - (DELOAD.includes(week) || lighter ? r.ex.length : 0);
+    const sets = r.ex.reduce((a, x) => a + x[1], 0) - (isDeload(week) || lighter ? r.ex.length : 0);
     const last = [...state.workouts].filter((w) => w.rut === code).sort((a, b) => (a.d < b.d ? 1 : -1))[0];
     body = (
       <>
@@ -273,7 +272,7 @@ function TodayCard({ state, plan, onStart }) {
           <span>{sets} series</span>
           <span>≈ {Math.round(sets * 2.6 + 8)} min</span>
           <span>{last ? `Última vez: ${formatShort(last.d)}` : 'Primera vez'}</span>
-          {DELOAD.includes(week) && <span className="gold">Semana de descarga</span>}
+          {isDeload(week) && <span className="gold">Semana de descarga</span>}
           {lighter && <span className="gold">Hoy una serie menos: vas cansado</span>}
           {plan.moved && <span className="gold">Día cambiado</span>}
         </div>

@@ -71,9 +71,5 @@ const BY_GOD = {
 const ORDER = ['zeus', 'atenea', 'heracles', 'apolo', 'ares', 'artemisa', 'poseidon', 'hermes', 'nike', 'hefesto', 'hera', 'hades'];
 export const LESSONS = [0, 1, 2].flatMap((r) => ORDER.map((g) => ({ ...BY_GOD[g][r], g })));
 
-const dayNumber = (d = new Date()) => Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 86400000);
 
-/* Posición de la lección de hoy (rota cada día) */
-export const lessonIndex = (offset = 0) => (((dayNumber() + offset) % LESSONS.length) + LESSONS.length) % LESSONS.length;
 
-export const lessonOfDay = (offset = 0) => LESSONS[lessonIndex(offset)];

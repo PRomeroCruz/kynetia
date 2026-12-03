@@ -536,7 +536,8 @@ export default function Perfil() {
                       ['sueno', 'Sueño'],
                       ['pasos', 'Pasos'],
                       ['peso', 'Pesarte'],
-                      ['creatina', 'Creatina']
+                      ['creatina', 'Creatina'],
+                      ['comida', 'Comida']
                     ].map(([k, label]) => (
                       <label key={k} className="habit-switch">
                         <span>{label}</span>

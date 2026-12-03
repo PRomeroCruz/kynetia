@@ -1,17 +1,19 @@
 import { DAY_KEY, DAY_RANGE } from '../lib/generator.js';
+import { OTHER_SPORTS } from '../data/sports.js';
 
-const LABEL = { gym: 'Gimnasio', run: 'Correr', bike: 'Ciclismo', swim: 'Natación', hyrox: 'HYROX (estaciones)' };
+const LABEL = { gym: 'Gimnasio', run: 'Correr', bike: 'Ciclismo', swim: 'Natación', hyrox: 'HYROX (estaciones)', other: 'Otro deporte' };
 const HINT = {
   gym: 'Rutinas de fuerza',
   run: '1 = solo la tirada larga',
   bike: '1 = solo la salida larga',
   swim: 'Técnica, series y continuo (se repiten)',
-  hyrox: 'Circuito de estaciones, en días de gimnasio o libres'
+  hyrox: 'Circuito de estaciones, en días de gimnasio o libres',
+  other: 'Elige cuál'
 };
 
 /* Cuántos días a la semana de cada deporte elegido */
 export default function SportDays({ sports, cfg, onChange }) {
-  const list = ['gym', 'run', 'bike', 'swim', 'hyrox'].filter((s) => sports.includes(s));
+  const list = ['gym', 'run', 'bike', 'swim', 'hyrox', 'other'].filter((s) => sports.includes(s));
   const total = list.reduce((a, s) => a + (cfg[DAY_KEY[s]] || DAY_RANGE[s][0]), 0);
   return (
     <div className="sport-days">
@@ -22,7 +24,19 @@ export default function SportDays({ sports, cfg, onChange }) {
           <div key={s} className="sport-days-row">
             <span className="sport-days-name">
               <b>{LABEL[s]}</b>
-              <small>{HINT[s]}</small>
+              {s === 'other' ? (
+                <select className="sport-days-select" value={cfg.otherSport || 'padel'} onChange={(e) => onChange({ ...cfg, otherSport: e.target.value })} aria-label="Qué deporte">
+                  {Object.entries(OTHER_SPORTS)
+                    .filter(([k]) => k !== 'otro')
+                    .map(([k, o]) => (
+                      <option key={k} value={k}>
+                        {o.n}
+                      </option>
+                    ))}
+                </select>
+              ) : (
+                <small>{HINT[s]}</small>
+              )}
             </span>
             <div className="seg-row compact" role="radiogroup" aria-label={`Días de ${LABEL[s]} a la semana`}>
               {Array.from({ length: hi - lo + 1 }, (_, i) => lo + i).map((n) => (

@@ -19,11 +19,11 @@ export const PRIORITIES = {
   espalda: 'Espalda'
 };
 
-export const DEFAULT_CONFIG = { gym: true, days: 6, split: 'tl', prio: ['pecho', 'hombro', 'brazos', 'pierna'], run: true, hyrox: true, swim: true, bike: false, runDays: 3, bikeDays: 3, swimDays: 1, hyroxDays: 1 };
+export const DEFAULT_CONFIG = { gym: true, days: 6, split: 'tl', prio: ['pecho', 'hombro', 'brazos', 'pierna'], run: true, hyrox: true, swim: true, bike: false, runDays: 3, bikeDays: 3, swimDays: 1, hyroxDays: 1, other: false, otherSport: 'padel', otherDays: 2 };
 
 /* Días a la semana que se pueden elegir de cada deporte */
-export const DAY_RANGE = { gym: [2, 6], run: [1, 6], bike: [1, 6], swim: [1, 6], hyrox: [1, 6] };
-export const DAY_KEY = { gym: 'days', run: 'runDays', bike: 'bikeDays', swim: 'swimDays', hyrox: 'hyroxDays' };
+export const DAY_RANGE = { gym: [2, 6], run: [1, 6], bike: [1, 6], swim: [1, 6], hyrox: [1, 6], other: [1, 6] };
+export const DAY_KEY = { gym: 'days', run: 'runDays', bike: 'bikeDays', swim: 'swimDays', hyrox: 'hyroxDays', other: 'otherDays' };
 const clampDays = (sport, v) => Math.max(DAY_RANGE[sport][0], Math.min(DAY_RANGE[sport][1], Math.round(Number(v) || DEFAULT_CONFIG[DAY_KEY[sport]])));
 
 /* Ejercicios por grupo (todos están en la biblioteca, con su técnica) */
@@ -121,6 +121,7 @@ export function generatePlan(config) {
   c.bikeDays = clampDays('bike', c.bikeDays);
   c.swimDays = clampDays('swim', c.swimDays);
   c.hyroxDays = clampDays('hyrox', c.hyroxDays);
+  c.otherDays = clampDays('other', c.otherDays);
   let days = gym ? c.days : 0;
   // Sesiones de estaciones HYROX: son días propios; si con el gimnasio pasan de 6, sustituyen a los últimos de gimnasio
   let hx = c.hyrox ? c.hyroxDays : 0;
@@ -157,7 +158,7 @@ export function generatePlan(config) {
     });
 
   const isLeg = (d) => gym && POSITIONS[days].includes(d) && LEGS.has(seq[POSITIONS[days].indexOf(d)]);
-  const busy = (d) => template[d].run || template[d].bike || template[d].swim;
+  const busy = (d) => template[d].run || template[d].bike || template[d].swim || template[d].other;
   const ALL = [0, 1, 2, 3, 4, 5, 6];
   // Pone una sesión en el primer día libre de la lista (evitando pierna si se puede).
   // Si ya no quedan días libres, la pone en un día que tenga otro deporte (doble sesión), nunca dos del mismo.
@@ -211,6 +212,11 @@ export function generatePlan(config) {
     const prefs = [2, 4, 0, 3, 1, 6, 5];
     // 1 técnica, 2 series, 3 continuo; a partir de 4 se repite el ciclo
     for (let k = 1; k <= c.swimDays; k += 1) place('swim', k, prefs);
+  }
+
+  // Otro deporte (pádel, fútbol…): días libres, mejor el fin de semana y entre semana por la tarde
+  if (c.other) {
+    for (let k = 1; k <= c.otherDays; k += 1) place('other', c.otherSport || 'otro', [6, 3, 1, 5, 0, 2, 4], { avoidLeg: false });
   }
   return { config: c, routines, template, created: new Date().toISOString() };
 }

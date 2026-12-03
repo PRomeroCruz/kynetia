@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { useStore } from '../../store/StoreContext.jsx';
 import { bikeSession, dayPlan } from '../../lib/plan.js';
-import { DAY_NAMES, addDays, dowOf, today, weekOf, weekStart } from '../../lib/dates.js';
+import { DAY_NAMES, addDays, dowOf, progWeek, today, weekLabel, weekOf, weekStart } from '../../lib/dates.js';
 import { nf, toNum } from '../../lib/training.js';
 import HistoryList from '../../components/HistoryList.jsx';
+import IntervalBuilder, { blockText, draftFrom, emptyDraft } from '../../components/IntervalBuilder.jsx';
 
 const TYPES = ['Rodaje', 'Series', 'Salida larga', 'Rodillo', 'MTB', 'Competición'];
 const EMPTY = { d: today(), t: 'Rodaje', km: '', min: '', desnivel: '', nota: '' };
@@ -12,8 +13,27 @@ const speed = (km, min) => (km && min ? `${nf(Math.round((km / (min / 60)) * 10)
 export default function BikeTab() {
   const { state, addItem, removeItem, notify } = useStore();
   const [form, setForm] = useState(EMPTY);
+  const [draft, setDraft] = useState(emptyDraft);
+  const repeat = (x) => {
+    setDraft(draftFrom(x));
+    document.getElementById('bloques-bike')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+  const setsExtra = (x) =>
+    x.sets?.length ? (
+      <details className="swim-hist-sets">
+        <summary>{x.sets.length} bloques</summary>
+        <ul>
+          {x.sets.map((st, i) => (
+            <li key={i}>{blockText(st)}</li>
+          ))}
+        </ul>
+        <button type="button" className="btn small-btn ghost" onClick={() => repeat(x)}>
+          Repetir esta sesión
+        </button>
+      </details>
+    ) : null;
   const d = today();
-  const w = Math.min(20, Math.max(1, weekOf(d)));
+  const w = weekOf(d); // semana interna (fechas y plan del día)
   const todayPlan = dayPlan(weekOf(d), dowOf(d));
   const rides = [...(state.rides || [])].sort((a, b) => (a.d < b.d ? 1 : -1));
   const from = weekStart(w);
@@ -35,6 +55,7 @@ export default function BikeTab() {
   return (
     <>
       <div className="sport-layout">
+        <div className="sport-main">
         <section className="card">
           <h2>Apuntar salida en bici</h2>
           <p className="note">{todayPlan.bike ? <>Hoy toca: <b>{todayPlan.bike}</b></> : 'Hoy no toca bici en tu plan, pero puedes apuntar cualquier salida.'}</p>
@@ -70,10 +91,12 @@ export default function BikeTab() {
             <button className="btn primary full">Guardar salida</button>
           </form>
         </section>
+        <IntervalBuilder sport="bike" draft={draft} setDraft={setDraft} />
+        </div>
 
         <div className="sport-side">
           <section className="card">
-            <h2>Semana {w}</h2>
+            <h2>{weekLabel(w) || 'Esta semana'}</h2>
             <p className="big-km">
               {nf(weekKm)} <small>km esta semana · {nf(Math.round(totalKm))} km en total</small>
             </p>
@@ -92,7 +115,7 @@ export default function BikeTab() {
             </ul>
             {!DAY_NAMES.some((_, i) => dayPlan(w, i).bike) && (
               <p className="mute small">
-                Tu plan no tiene bici. Si quieres que la incluya, en <a href="#plan">Plan → Rehacer mi plan</a> marca Ciclismo. Ejemplo de esta semana: {bikeSession(w, 'b')}.
+                Tu plan no tiene bici. Si quieres que la incluya, en <a href="#plan">Plan → Rehacer mi plan</a> marca Ciclismo. Ejemplo de esta semana: {bikeSession(Math.min(20, Math.max(1, progWeek(w))), 'b')}.
               </p>
             )}
             <p className="mute small">Lo suave, de verdad suave (puedes hablar). Las series, fuertes pero aguantando todas igual.</p>
@@ -106,9 +129,10 @@ export default function BikeTab() {
               items={rides.map((r) => ({
                 id: r.id,
                 d: r.d,
-                title: r.t,
+                title: r.name || r.t,
                 stats: [r.km && `${nf(r.km)} km`, r.min && `${nf(r.min)} min`, speed(r.km, r.min), r.desnivel && `+${nf(r.desnivel)} m`],
-                note: r.nota
+                note: r.nota,
+                extra: setsExtra(r)
               }))}
             />
           </section>

@@ -6,6 +6,9 @@ import { FOODS, DEFAULT_TEMPLATES } from '../data/foods.js';
 
 export const ZERO = { k: 0, p: 0, c: 0, f: 0 };
 
+/* Unidad de un alimento: las bebidas van en ml («Leche entera (ml)»), lo demás en gramos */
+export const unitOf = (name = '') => (/\(ml\)/i.test(name) ? 'ml' : 'g');
+
 export const allFoods = (state) => [...state.customFoods, ...FOODS];
 
 export const findFood = (state, name) => allFoods(state).find((f) => f.n === name);
@@ -33,7 +36,9 @@ export const macrosOf = (state, ingredients) =>
   );
 
 export const dayFood = (state, d) => state.food[d] || [];
-export const dayTotal = (state, d) => sum(dayFood(state, d));
+/* Lo comido de verdad: lo «previsto» por el asistente no cuenta hasta que lo marcas */
+export const eaten = (items = []) => items.filter((i) => !i.planned);
+export const dayTotal = (state, d) => sum(eaten(dayFood(state, d)));
 
 export const templatesOf = (state) => state.templates || DEFAULT_TEMPLATES;
 

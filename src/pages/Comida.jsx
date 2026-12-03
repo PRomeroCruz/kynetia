@@ -7,11 +7,11 @@ import MyMeals from './comida/MyMeals.jsx';
 import HomePlates from './comida/HomePlates.jsx';
 import Dinners from './comida/Dinners.jsx';
 import FoodSearch from './comida/FoodSearch.jsx';
-import MealGuide from './comida/MealGuide.jsx';
+import DietAssistant from './comida/DietAssistant.jsx';
 import { useStore } from '../store/StoreContext.jsx';
 import { MEALS } from '../data/foods.js';
 import { addDays, formatLong, formatShort, today } from '../lib/dates.js';
-import { currentMeal, dayFood, dayTotal, macroLine, sum, templatesOf } from '../lib/nutrition.js';
+import { allFoods, currentMeal, dayFood, dayTotal, eaten, findFood, macroLine, portion, sum, templatesOf, unitOf } from '../lib/nutrition.js';
 import { targets } from '../lib/metabolism.js';
 import { uid } from '../lib/id.js';
 import { toNum } from '../lib/training.js';
@@ -42,10 +42,26 @@ export default function Comida() {
   const [view, setView] = useState(() => {
     const v = sessionStorage.getItem('kynetia-food-open');
     sessionStorage.removeItem('kynetia-food-open');
-    return v === 'guia' ? 'guia' : 'diario';
+    return v === 'asistente' ? 'asistente' : 'diario';
   });
   const changeView = setView;
 
+  const [swap, setSwap] = useState(null);
+  const patchFood = (id, patch) => setState((s) => ({ ...s, food: { ...s.food, [d]: (s.food[d] || []).map((x) => (x.id === id ? { ...x, ...patch } : x)) } }));
+  const confirmFood = (i) => {
+    patchFood(i.id, { planned: false });
+    notify(`Apuntado: ${i.n}`);
+  };
+  // Cambiar un alimento previsto por otro: mismas calorías, con los gramos del nuevo
+  const swapFood = (i, name) => {
+    const food = findFood(state, name);
+    if (!food || !food.k) return;
+    const g = Math.max(5, Math.round(((i.k || 100) / food.k) * 100 / 5) * 5);
+    const m = portion(food, g);
+    patchFood(i.id, { n: food.n, g, k: m.k, p: m.p, c: m.c, f: m.f, planned: false });
+    setSwap(null);
+    notify(`Cambiado por ${food.n} (${g} ${unitOf(food.n)})`);
+  };
   const t = targets(state);
   const total = dayTotal(state, d);
   const items = dayFood(state, d);
@@ -101,7 +117,7 @@ export default function Comida() {
     <div className="tabs" role="tablist" aria-label="Comida">
       {[
         ['diario', 'Mi diario'],
-        ['guia', 'Guía de comidas']
+        ['asistente', 'Asistente de dieta']
       ].map(([id, l]) => (
         <button key={id} role="tab" type="button" aria-selected={view === id} className={view === id ? 'on' : ''} onClick={() => changeView(id)}>
           {l}
@@ -110,11 +126,16 @@ export default function Comida() {
     </div>
   );
 
-  if (view === 'guia')
+  if (view === 'asistente')
     return (
       <div className="page">
         {tabs}
-        <MealGuide d={d} onAdded={() => {}} />
+        <DietAssistant
+          onSent={(day) => {
+            setD(day);
+            setView('diario');
+          }}
+        />
       </div>
     );
 
@@ -207,9 +228,19 @@ export default function Comida() {
         {/* Diario por comidas */}
         <section className="card diary">
           <h2>Diario</h2>
+          {items.some((i) => i.planned) && (
+            <p className="note small">
+              Tienes {items.filter((i) => i.planned).length} alimentos previstos por el asistente. Márcalos con ✓ cuando te los comas (o «Cambiar» si comiste otra cosa): solo cuentan los que marcas.
+            </p>
+          )}
+          <datalist id="swap-foods">
+            {allFoods(state).map((f) => (
+              <option key={f.n} value={f.n} />
+            ))}
+          </datalist>
           {MEALS.map((m) => {
             const list = items.filter((i) => i.m === m);
-            const s = sum(list);
+            const s = sum(eaten(list));
             return (
               <div key={m} className={`meal-slot ${meal === m ? 'active' : ''} ${list.length ? '' : 'empty'}`}>
                 <div className="meal-slot-head">
@@ -229,14 +260,33 @@ export default function Comida() {
                 {list.length > 0 && (
                   <ul className="meal-items">
                     {list.map((i) => (
-                      <li key={i.id}>
+                      <li key={i.id} className={i.planned ? 'planned' : ''}>
                         <span className="grow">
                           {i.n}
                           <small className="mute block">
-                            {i.g ? `${i.g} g · ` : ''}
+                            {i.planned ? 'Previsto · ' : ''}
+                            {i.g ? `${i.g} ${unitOf(i.n)} · ` : ''}
                             {macroLine(i)}
                           </small>
+                          {swap === i.id && (
+                            <span className="swap-row">
+                              <input list="swap-foods" autoFocus placeholder="¿Qué has comido en su lugar?" aria-label="Alimento que lo sustituye" onChange={(e) => swapFood(i, e.target.value)} />
+                              <button type="button" className="link-btn" onClick={() => setSwap(null)}>
+                                Cancelar
+                              </button>
+                            </span>
+                          )}
                         </span>
+                        {i.planned && (
+                          <>
+                            <button type="button" className="btn small-btn" onClick={() => setSwap(swap === i.id ? null : i.id)}>
+                              Cambiar
+                            </button>
+                            <button type="button" className="btn small-btn primary" aria-label={`Me he comido ${i.n}`} title="Lo he comido" onClick={() => confirmFood(i)}>
+                              ✓
+                            </button>
+                          </>
+                        )}
                         <button type="button" className="x-btn" aria-label={`Quitar ${i.n}`} onClick={() => removeFood(d, i.id)}>
                           <Icon name="cerrar" size={14} />
                         </button>

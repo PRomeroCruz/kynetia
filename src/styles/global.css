@@ -341,18 +341,6 @@ button {
   margin: 0 0 10px;
 }
 
-.btn-grad {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 0 20px;
-  border-radius: 12px;
-  background: var(--grad);
-  color: var(--on-accent);
-  font-weight: 700;
-  text-decoration: none;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .hello,
 .phrase,
@@ -694,28 +682,6 @@ input:focus {
   font-weight: 600;
 }
 
-.lanes {
-  display: grid;
-  grid-template-columns: repeat(20, minmax(0, 1fr));
-  gap: 3px;
-  margin: 16px 0 4px;
-}
-
-.lanes i {
-  height: 20px;
-  border-radius: 4px;
-  background: var(--line);
-}
-
-.lanes i.done {
-  background: var(--grad);
-}
-
-.lanes i.now {
-  background: var(--ink);
-  box-shadow: 0 0 0 2px var(--accent);
-}
-
 .tip {
   margin: 12px 0 0;
   color: var(--mute);
@@ -874,25 +840,6 @@ input:focus {
 .scale-btns button.on {
   background: var(--grad);
   color: var(--on-accent);
-  border-color: transparent;
-}
-
-/* Agua */
-.glasses {
-  display: grid;
-  grid-template-columns: repeat(var(--n, 12), minmax(0, 1fr));
-  gap: 4px;
-  margin-bottom: 10px;
-}
-
-.glasses i {
-  height: 30px;
-  border-radius: 3px 3px 7px 7px;
-  border: 2px solid var(--accent-line);
-}
-
-.glasses i.on {
-  background: var(--grad);
   border-color: transparent;
 }
 
@@ -1085,9 +1032,6 @@ input:focus {
   .phases small {
     display: none;
   }
-  .glasses i {
-    height: 24px;
-  }
 }
 
 /* =========================================================
@@ -1119,12 +1063,6 @@ input:focus {
   background: var(--card-2);
   color: var(--ink);
   box-shadow: inset 0 -2px 0 var(--accent);
-}
-
-.routine-pick {
-  display: grid;
-  gap: 10px;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
 }
 
 .pick {
@@ -1855,11 +1793,6 @@ a.btn {
   text-align: center;
 }
 
-.new-routine {
-  text-decoration: none;
-  border-style: dashed;
-}
-
 .link-text {
   all: unset;
   cursor: pointer;
@@ -1902,12 +1835,6 @@ a.btn {
 
 .pick .code {
   color: var(--on-accent);
-}
-
-.new-routine .code {
-  background: var(--card-2);
-  color: var(--accent);
-  border: 1px dashed var(--accent-line);
 }
 
 /* =========================================================
@@ -2710,8 +2637,7 @@ h3 {
   background-color: var(--hover);
 }
 
-.btn.primary,
-.btn-grad {
+.btn.primary {
   position: relative;
   overflow: hidden;
   background: var(--grad);
@@ -2722,14 +2648,12 @@ h3 {
   transition: background-position 0.5s var(--ease), transform 0.15s var(--ease), box-shadow 0.3s;
 }
 
-.btn.primary:hover,
-.btn-grad:hover {
+.btn.primary:hover {
   background-position: 100% 0;
   box-shadow: 0 10px 30px -10px rgb(var(--accent-rgb) / 0.85);
 }
 
-.btn.primary::after,
-.btn-grad::after {
+.btn.primary::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -2739,8 +2663,7 @@ h3 {
   pointer-events: none;
 }
 
-.btn.primary:hover::after,
-.btn-grad:hover::after {
+.btn.primary:hover::after {
   transform: translateX(120%);
 }
 
@@ -2844,15 +2767,6 @@ textarea:focus {
 .meter-track i {
   transform-origin: left;
   animation: grow 0.9s var(--ease) both;
-}
-
-.lanes i.done {
-  background: var(--grad);
-}
-
-.lanes i.now {
-  background: var(--accent);
-  box-shadow: 0 0 0 2px rgb(var(--accent-rgb) / 0.35), 0 0 12px rgb(var(--accent-rgb) / 0.5);
 }
 
 .pill {
@@ -3035,7 +2949,7 @@ textarea:focus {
 .kpi-grid {
   display: grid;
   gap: 10px;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
 @media (max-width: 700px) {
@@ -4450,38 +4364,6 @@ html.theme-anim *::before {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
 }
 
-.reminder {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 14px;
-  border-radius: 16px;
-  border: 1px solid var(--accent-line);
-  background: linear-gradient(100deg, rgb(var(--accent-rgb) / 0.14), rgb(var(--accent-rgb) / 0.03));
-  text-decoration: none;
-  transition: transform 0.2s var(--ease), border-color 0.2s;
-}
-
-.reminder:hover {
-  transform: translateY(-1px);
-  border-color: var(--accent);
-}
-
-.reminder small {
-  font-size: 13px;
-}
-
-.rem-icon {
-  width: 36px;
-  height: 36px;
-  flex: none;
-  border-radius: 12px;
-  display: grid;
-  place-items: center;
-  background: var(--grad);
-  color: var(--on-accent);
-}
-
 .switch {
   position: relative;
   width: 52px;
@@ -5841,14 +5723,6 @@ html.theme-anim *::before {
   color: var(--danger);
 }
 
-.goals-mini {
-  grid-template-columns: 1fr !important;
-  gap: 8px;
-}
-.goals-mini li {
-  padding: 10px 12px;
-}
-
 .event-picker {
   display: grid;
   gap: 12px;
@@ -6463,12 +6337,6 @@ html.theme-anim *::before {
   display: grid;
   gap: 16px;
 }
-.guide-head {
-  display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-  gap: 18px;
-  align-items: center;
-}
 .guide-tips {
   margin: 0;
   padding: 12px 14px 12px 30px;
@@ -6478,44 +6346,6 @@ html.theme-anim *::before {
   display: grid;
   gap: 6px;
   font-size: 13.5px;
-}
-.guide-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 14px;
-}
-.guide-meal h3 {
-  margin: 6px 0 10px;
-  font-size: 17px;
-}
-.guide-items {
-  list-style: none;
-  margin: 0 0 14px;
-  padding: 0;
-  display: grid;
-  gap: 6px;
-}
-.guide-items li {
-  display: flex;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 7px 10px;
-  border-radius: 10px;
-  background: var(--card-2);
-  border: 1px solid var(--line);
-  font-size: 14px;
-}
-.guide-items b {
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-.guide-foot {
-  text-align: center;
-}
-@media (max-width: 760px) {
-  .guide-head {
-    grid-template-columns: 1fr;
-  }
 }
 
 /* Emblemas griegos */
@@ -6845,56 +6675,6 @@ a.next-step:hover {
     transform: translateY(8px);
   }
 }
-
-/* Medallón: trazo dorado fino que se dibuja y respira */
-.greek-art {
-  position: relative;
-  overflow: visible;
-}
-.greek-art .ga-stroke {
-  fill: none;
-  stroke: var(--accent);
-  stroke-width: 1.6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.greek-art .ga-strong {
-  stroke-width: 2.4;
-}
-.greek-art .ga-thin {
-  stroke-width: 0.9;
-  stroke: rgb(var(--accent-rgb) / 0.45);
-}
-.greek-art .ga-dot {
-  fill: var(--accent);
-}
-.greek-art .ga-leaf-shape {
-  fill: rgb(var(--accent-rgb) / 0.16);
-}
-.greek-art .ga-draw {
-  stroke-dasharray: 420;
-  stroke-dashoffset: 420;
-  animation: ga-draw 1.8s cubic-bezier(0.6, 0, 0.2, 1) forwards;
-}
-.greek-art .ga-leaf {
-  opacity: 0;
-  animation: ga-fade 0.6s ease forwards;
-}
-.greek-art .ga-ring {
-  transform-origin: 100px 100px;
-  animation: ga-spin 120s linear infinite;
-}
-.greek-art .ga-breathe {
-  transform-origin: 100px 100px;
-  animation: ga-breathe 6s ease-in-out infinite;
-}
-.greek-art .ga-subject {
-  animation: ga-float 7s ease-in-out 1.8s infinite;
-}
-.greek-art .ga-crest {
-  transform-origin: 100px 80px;
-  animation: ga-sway 5s ease-in-out 1.8s infinite;
-}
 @keyframes ga-draw {
   to {
     stroke-dashoffset: 0;
@@ -6924,17 +6704,6 @@ a.next-step:hover {
 @keyframes ga-sway {
   50% {
     transform: rotate(-1.5deg);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .greek-art * {
-    animation: none !important;
-  }
-  .greek-art .ga-draw {
-    stroke-dashoffset: 0;
-  }
-  .greek-art .ga-leaf {
-    opacity: 1;
   }
 }
 
@@ -7258,34 +7027,6 @@ a.next-step:hover {
     display: grid;
     grid-template-columns: 1fr 1fr;
   }
-}
-
-/* Rutinas con botón de editar */
-.pick-wrap {
-  position: relative;
-  display: grid;
-}
-.pick-wrap > .pick {
-  padding-right: 48px;
-}
-.pick-edit {
-  position: absolute;
-  right: 10px;
-  top: 50%;
-  transform: translateY(-50%);
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 10px;
-  border: 1px solid var(--line);
-  background: var(--card-2);
-  color: var(--mute);
-  cursor: pointer;
-}
-.pick-edit:hover {
-  color: var(--accent);
-  border-color: var(--accent-line);
 }
 .hist-btns {
   gap: 8px;
@@ -8563,6 +8304,7 @@ button.day.sel {
 .ready-quote {
   margin: 0;
   padding-bottom: 20px;
+  text-align: center;
 }
 .ready-quote blockquote {
   margin: 0;
@@ -8975,8 +8717,8 @@ button.day.sel {
 @media (prefers-reduced-motion: reduce) { .presence.on i { animation: none; } }
 
 /* Perfil: qué cuenta en tu día */
-.habit-switches { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-.habit-switches .habit-switch { flex: 1 1 128px; }
+.habit-switches { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+@media (max-width: 520px) { .habit-switches { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .habit-switch {
   display: flex;
   align-items: center;
@@ -9121,3 +8863,75 @@ button.day.sel {
   .cmp-row b { font-size: 14px; white-space: nowrap; }
   .cmp-label { font-size: 12px; }
 }
+
+/* Plan: esta semana explicada y números de semana en la barra */
+.plan-weeks-head { margin-bottom: 14px; }
+.plan-now { display: flex; gap: 14px; align-items: flex-start; padding: 14px 16px; border: 1px solid var(--line); border-radius: 16px; background: var(--card-2); margin-bottom: 10px; }
+.plan-now .eyebrow { margin-bottom: 4px; }
+.plan-now b { display: block; margin-bottom: 4px; }
+.plan-now-badge { flex: none; width: 44px; height: 44px; border-radius: 13px; display: grid; place-items: center; font: 800 18px/1 var(--font-title); color: #141008; background: var(--g1); }
+.plan-track > span { position: relative; }
+.wk-tick { position: absolute; left: 0; right: 0; top: calc(100% + 4px); text-align: center; font-style: normal; font-size: 10px; color: var(--mute); font-variant-numeric: tabular-nums; }
+.plan-track > span.now .wk-tick { color: var(--g1); font-weight: 800; }
+.plan-track { margin-bottom: 26px !important; }
+@media (max-width: 760px) {
+  .phase-list { grid-template-columns: 1fr !important; }
+  .wk-tick { font-size: 9px; }
+}
+/* Hoy: lo que tiene la semana, bajo la barra */
+.hero-week { margin: 10px 0 0; font-size: 13px; color: var(--mute); }
+.hero-week b { color: var(--ink); font-weight: 600; }
+
+/* Carrera y bici: sesión por bloques */
+.iv-main { grid-template-columns: 50px 10px 64px 64px minmax(96px, 1fr) 72px !important; }
+.iv-target { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.iv-target input { min-height: 34px; font-size: 13px; padding: 0 10px; }
+.iv-text { flex: 1; min-width: 0; color: var(--mute); font-size: 12px; }
+@media (max-width: 560px) {
+  .iv-main { grid-template-columns: 46px 8px 64px minmax(0, 1fr) !important; }
+  .iv-main .swim-style { grid-column: 1 / span 3; }
+  .iv-target { grid-template-columns: 1fr; }
+}
+.wiz-other, .week-days .other { color: #f08a6c; font-weight: 600; }
+.sport-days-select { margin-top: 4px; min-height: 32px; padding: 0 10px; font-size: 13px; width: auto; max-width: 100%; }
+
+/* ===== Asistente de dieta ===== */
+.diet-ai { display: grid; gap: 14px; }
+.diet-ai .card { margin: 0; }
+.diet-form { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 14px; margin-top: 14px; }
+.diet-form label, .diet-field { display: grid; gap: 6px; font-size: 13px; font-weight: 600; color: var(--mute); align-content: start; }
+.diet-form .full { grid-column: 1 / -1; }
+.diet-form small { font-weight: 400; }
+@media (max-width: 760px) { .diet-form { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 480px) { .diet-form { grid-template-columns: 1fr; } }
+.diet-go { margin-top: 16px; width: 100%; }
+.diet-result-head { gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.diet-result-head h2 small { font-size: 15px; font-weight: 500; }
+.diet-meals { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.diet-meals > li { border: 1px solid var(--line); border-radius: 16px; background: var(--card-2); padding: 14px 16px; }
+.diet-meal-head { display: flex; gap: 12px; align-items: flex-start; }
+.diet-meals ul { list-style: none; margin: 10px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; }
+@media (max-width: 600px) { .diet-meals ul { grid-template-columns: 1fr; } }
+.diet-meals ul li { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+.diet-meals ul li b { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.diet-send { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; margin-top: 16px; }
+.diet-send label { display: grid; gap: 6px; font-size: 13px; color: var(--mute); }
+.diet-send small { flex-basis: 100%; }
+/* Diario: alimentos previstos */
+.meal-items li.planned { opacity: 0.85; }
+.meal-items li.planned > .grow { border-left: 3px dashed rgb(var(--accent-rgb) / 0.6); padding-left: 10px; }
+.meal-items li { gap: 6px; }
+.swap-row { display: flex; gap: 8px; margin-top: 6px; align-items: center; }
+.swap-row input { flex: 1; min-width: 0; min-height: 34px; font-size: 13px; }
+.train-tips { margin: 0 0 14px; }
+.train-table { width: 100%; margin-top: 10px; border-collapse: collapse; font-size: 14px; }
+.train-table th { text-align: left; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--mute); padding: 6px 8px; border-bottom: 1px solid var(--line); }
+.train-table td { padding: 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.train-table tr:last-child td { border-bottom: 0; }
+.train-table td:not(:first-child), .train-table th:not(:first-child) { text-align: center; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.train-table .link-text { text-align: left; }
+.train-table { table-layout: fixed; }
+.train-table th:nth-child(1) { width: auto; }
+.train-table th:nth-child(2), .train-table th:nth-child(3) { width: 76px; }
+.train-table th:nth-child(4) { width: 92px; }
+@media (max-width: 520px) { .train-table th:nth-child(2), .train-table th:nth-child(3) { width: 52px; } .train-table th:nth-child(4) { width: 64px; } }

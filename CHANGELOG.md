@@ -1,5 +1,16 @@
 # Cambios
 
+## 1.14.0 · 3 dic 2026
+- **Plan corto bien hecho**: si la prueba está a menos de 20 semanas, el plan se comprime: la semana 1 es Base y las dos últimas, afinar y la semana de la prueba. Las fases se llaman según tu deporte (nada de «Específico Hyrox» en un plan de 10K).
+- **Plan más claro**: «Estás en la semana 1 de 11 · fase Base (1 de 4)» con lo que tiene la semana (sesiones, km, días de descanso) y qué significa la fase; números de semana en la barra. En Hoy, «Esta semana: …» bajo la barra.
+- **Carrera y bici por bloques**: crea o edita la sesión entera (calentamiento, series con recuperación, vuelta a la calma) con enfoques (velocidad, umbral, resistencia, fartlek, cuestas; Z2, VO2, sweet spot, fuerza, sprints) y plantillas. Se ven en el historial y se pueden repetir.
+- **Otros deportes**: pádel, tenis, fútbol, baloncesto, CrossFit, boxeo, escalada, senderismo, yoga… (22). Se pueden meter en el plan con sus días, se apuntan en Entreno → Otros deportes y cuentan en la misión, el metabolismo, los amigos y el aviso de la mañana.
+- **Asistente de dieta** (Comida): calorías, comidas al día (3-6), prioridad, tipo de alimentación, tiempo, presupuesto, alergias y alimentos que no quieres → un día de comidas con gramos. Se pasa al diario como «previsto»: marcas ✓ lo que comes o lo cambias por otro alimento (mismas calorías). Sustituye a la guía de comidas.
+- **Asistente de entrenamiento** (Entreno): objetivo (fuerza, músculo, explosividad, agilidad, resistencia, perder grasa, salud), nivel, días, minutos, material, lesiones y deporte → la semana entera con series, repeticiones y descansos; se guarda en tus rutinas o empiezas el día 1. 6 ejercicios nuevos de saltos y agilidad (91 en total).
+- **Hoy**: una sola línea de Comida (calorías y proteína) en vez de dos; la creatina y el sueño quedan «Registrados» al apuntarlos; ya no sale el aviso de comida en «Lo siguiente»; frase centrada.
+- **Ajustes**: 6 interruptores en «Qué cuenta en tu día» (con Comida), cuadrículas de 4 en 4 en Perfil y Admin (sin «En línea ahora»), «Ver detalles / Ocultar detalles» y «Editar sesión» que ya no se marcan a la vez, bebidas en ml en vez de g.
+- **Limpieza**: fuera la guía de comidas antigua, funciones sin uso y unas 50 reglas de estilos que ya no se usaban.
+
 ## 1.13.0 · 3 dic 2026
 - **Plan con la duración real**: si tu prueba está a menos de 20 semanas, el plan empieza en la semana 1 la semana en que lo creas (por ejemplo, «Semana 1 de 11» para un 10K el 14 de febrero), no en la 10 de 20.
 - **Descansos editables**: en cada ejercicio de la sesión (− / +, de 15 s a 10 min), que se recuerdan para la próxima vez, y en el editor de rutinas.

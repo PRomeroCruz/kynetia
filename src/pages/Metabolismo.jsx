@@ -16,7 +16,7 @@ const PARTS = [
   ['basal', 'Basal', 'Lo que gasta tu cuerpo en reposo'],
   ['vida', 'Día a día', 'Estar de pie, moverte por casa…'],
   ['pasos', 'Pasos', 'Según tu media de pasos'],
-  ['entreno', 'Entreno', 'Gimnasio, carrera, bici y natación'],
+  ['entreno', 'Entreno', 'Gimnasio, carrera, bici, natación y otros deportes'],
   ['digestion', 'Digestión', 'Digerir lo que comes (≈10 %)']
 ];
 

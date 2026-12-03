@@ -18,7 +18,7 @@ function bestFor(runs, km) {
 }
 
 export function friendStats(raw = {}, d = today()) {
-  const state = { workouts: [], runs: [], rides: [], swims: [], habits: {}, food: {}, body: [], ...raw };
+  const state = { workouts: [], runs: [], rides: [], swims: [], activities: [], habits: {}, food: {}, body: [], ...raw };
   const from = addDays(d, -29);
   const last30 = (xs) => list(xs).filter((x) => x?.d >= from && x.d <= d);
   const workouts = list(state.workouts);
@@ -44,7 +44,7 @@ export function friendStats(raw = {}, d = today()) {
   }
 
   return {
-    sessions30: last30(workouts).length + last30(runs).length + last30(state.rides).length + last30(state.swims).length,
+    sessions30: last30(workouts).length + last30(runs).length + last30(state.rides).length + last30(state.swims).length + last30(state.activities).length,
     tonnes30: r1(last30(workouts).reduce((a, w) => a + sessionVolume(w), 0) / 1000),
     km30: r1(last30(runs).reduce((a, r) => a + Number(r.km || 0), 0)),
     bikeKm30: r1(last30(state.rides).reduce((a, r) => a + Number(r.km || 0), 0)),

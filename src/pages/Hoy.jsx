@@ -2,9 +2,8 @@ import CountUp from '../components/CountUp.jsx';
 import { useEffect, useRef, useState } from 'react';
 import Ring from '../components/Ring.jsx';
 import { useStore } from '../store/StoreContext.jsx';
-import { dayPlan, phaseOf, routine, sportsOf } from '../lib/plan.js';
+import { dayPlan, isDeload, phaseOf, routine, sportsOf, weekText } from '../lib/plan.js';
 import { dayItems, dayScore, habitOf, hasData, streaks } from '../lib/mission.js';
-import { DELOAD } from '../data/plan.js';
 import {
   DAY_NAMES,
   HYROX_DATE,
@@ -99,7 +98,7 @@ export default function Hoy() {
             <p className="eyebrow">
               {weekLabel(w) || (w <= 0 || w <= 20 - TOTAL ? `Empieza el ${formatLong(PLAN_START)}` : 'Plan completado')}
               {weekLabel(w) && phase ? ` · ${phase.n}` : ''}
-              {weekLabel(w) && DELOAD.includes(w) ? ' · descarga' : ''}
+              {weekLabel(w) && isDeload(w) ? ' · descarga' : ''}
             </p>
             <h2>{EVENT.real ? EVENT.nombre : 'Tu ciclo de entreno'}</h2>
             <p className="mute small cap">{EVENT.real ? formatLong(HYROX_DATE) : `Acaba el ${formatLong(HYROX_DATE)}`}</p>
@@ -119,6 +118,11 @@ export default function Hoy() {
           <span>{streak.current > 0 ? `Racha de ${streak.current} ${streak.current === 1 ? 'día' : 'días'}` : 'Empieza tu racha hoy'}</span>
           <span>{EVENT.real ? 'Prueba' : 'Fin'}</span>
         </div>
+        {weekLabel(w) && (
+          <p className="hero-week">
+            <b>Esta semana:</b> {weekText(w)}
+          </p>
+        )}
         {meta && (
           <a className="hero-goal-line" href="#progreso" title="Ver tus objetivos">
             <small>Tu meta</small>
@@ -145,7 +149,7 @@ export default function Hoy() {
               const dd = addDays(weekStart(w), i);
               const p = dayPlan(w, i);
               const s = dd <= d && hasData(state, dd) ? dayScore(state, dd) : null;
-              const label = [p.gym, p.run && p.run !== 'Descanso' ? 'Correr' : null, p.bike ? 'Bici' : null, p.swim ? 'Nadar' : null].filter(Boolean).join(' + ') || 'Descanso';
+              const label = [p.gym, p.run && p.run !== 'Descanso' ? 'Correr' : null, p.bike ? 'Bici' : null, p.swim ? 'Nadar' : null, p.other ? p.other.split(' · ')[0] : null].filter(Boolean).join(' + ') || 'Descanso';
               return (
                 <button
                   key={name}
@@ -246,8 +250,26 @@ export default function Hoy() {
   return page;
 }
 
+/* Horas dormidas: se escriben una vez («7,5») */
+function SleepInput({ onSave, notify }) {
+  const [v, setV] = useState('');
+  const submit = (e) => {
+    e.preventDefault();
+    const n = parseFloat(String(v).replace(',', '.'));
+    if (!Number.isFinite(n) || n < 0 || n > 16) return notify('Pon las horas que has dormido (por ejemplo 7,5)');
+    onSave(Math.round(n * 2) / 2);
+    notify('Sueño guardado');
+  };
+  return (
+    <form className="inline-form" onSubmit={submit}>
+      <input inputMode="decimal" placeholder="Horas" aria-label="Horas dormidas" value={v} onChange={(e) => setV(e.target.value)} />
+      <button className="btn small-btn">OK</button>
+    </form>
+  );
+}
+
 /* «Lo siguiente»: una sola cosa que hacer ahora, con su botón */
-const SPORT_TAB = { gym: 'gym', run: 'run', bike: 'bike', swim: 'swim' };
+const SPORT_TAB = { gym: 'gym', run: 'run', bike: 'bike', swim: 'swim', other: 'otros' };
 function NextStep({ items }) {
   const { draft, counts } = useWorkout();
   if (draft)
@@ -267,18 +289,14 @@ function NextStep({ items }) {
     );
   const sport = items.find((i) => SPORT_TAB[i.key] && !i.done);
   const hour = new Date().getHours();
-  const food = items.find((i) => (i.key === 'prot' || i.key === 'kcal') && !i.done);
-  const water = items.find((i) => i.key === 'agua' && !i.done);
   const weigh = items.find((i) => i.key === 'peso' && !i.done);
   const pick = weigh && hour < 11
     ? { icon: 'balanza', small: 'Lo primero del día', b: 'Pésate en ayunas', href: '#progreso', cta: 'Apuntar' }
     : sport
-      ? { icon: sport.key === 'gym' ? 'pesa' : sport.key === 'bike' ? 'bici' : sport.key === 'swim' ? 'gota' : 'ruta', small: 'Lo siguiente', b: `${sport.label}${sport.key === 'gym' ? '' : `: ${sport.detail}`}`, href: '#entreno', tab: SPORT_TAB[sport.key], cta: sport.key === 'gym' ? 'Empezar' : 'Apuntar' }
-      : food
-        ? { icon: 'comida', small: 'Lo siguiente', b: `Comida: ${food.detail}`, href: '#comida', cta: 'Ver guía' }
-        : water
-          ? { icon: 'gota', small: 'Lo siguiente', b: `Agua: ${water.detail}`, href: null, cta: null }
-          : null;
+      ? { icon: sport.key === 'gym' ? 'pesa' : sport.key === 'bike' ? 'bici' : sport.key === 'swim' ? 'gota' : sport.key === 'other' ? 'fuego' : 'ruta', small: 'Lo siguiente', b: `${sport.label}${sport.key === 'gym' ? '' : `: ${sport.detail}`}`, href: '#entreno', tab: SPORT_TAB[sport.key], cta: sport.key === 'gym' ? 'Empezar' : 'Apuntar' }
+      : null;
+  // Si no hay entreno ni pesaje pendiente, no sale nada (solo la felicitación si ya lo has hecho todo)
+  if (!pick && !(items.length && items.every((i) => i.done))) return null;
   if (!pick)
     return (
       <div className="next-step done">
@@ -298,7 +316,6 @@ function NextStep({ items }) {
       href={pick.href || undefined}
       onClick={() => {
         if (pick.tab) sessionStorage.setItem('kynetia-tab', pick.tab);
-        if (pick.href === '#comida') sessionStorage.setItem('kynetia-food-open', 'guia');
       }}
     >
       <span className="next-ico">
@@ -449,6 +466,7 @@ function MissionAction({ item, d, isToday, h, setHabit, setWeight, notify, onSha
 
   switch (item.key) {
     case 'swim':
+    case 'other':
     case 'bike': {
       const flag = `${item.key}Done`;
       if (item.done && !h[flag]) return <span className="pill ok">Registrado</span>;
@@ -460,7 +478,7 @@ function MissionAction({ item, d, isToday, h, setHabit, setWeight, notify, onSha
         );
       return (
         <div className="action-pair">
-          <a className="btn small-btn primary" href="#entreno" onClick={() => sessionStorage.setItem('kynetia-tab', item.key)}>
+          <a className="btn small-btn primary" href="#entreno" onClick={() => sessionStorage.setItem('kynetia-tab', SPORT_TAB[item.key])}>
             Apuntar
           </a>
           <button type="button" className="btn small-btn" aria-label={`Marcar ${item.label.toLowerCase()} como hecha`} onClick={() => setHabit(d, { [flag]: true })}>
@@ -503,36 +521,28 @@ function MissionAction({ item, d, isToday, h, setHabit, setWeight, notify, onSha
         />
       );
     case 'sueno':
-      return (
-        <Stepper
-          onMinus={() => setHabit(d, { sueno: Math.max(0, (h.sueno ?? 7) - 0.5) })}
-          onPlus={() => setHabit(d, { sueno: Math.min(14, (h.sueno ?? 7) + 0.5) })}
-          label="media hora"
-        />
-      );
-    case 'prot':
-      return (
-        <a className="btn small-btn" href="#comida" onClick={() => !isToday && sessionStorage.setItem('kynetia-food-day', d)}>
-          Comida
-        </a>
-      );
-    case 'kcal':
+      // Se apunta una vez (horas que has dormido) y queda registrado
+      if (h.sueno != null) return <span className="pill ok">Registrado</span>;
+      return <SleepInput onSave={(n) => setHabit(d, { sueno: n })} notify={notify} />;
+    case 'comida':
       return (
         <div className="action-pair">
-          {onShake && (
+          {onShake && !item.done && (
             <button type="button" className="btn small-btn primary" onClick={onShake} title={`Añadir ${shakeName}`}>
               + {shakeName.split(' ')[0]}
             </button>
           )}
           <a className="btn small-btn" href="#comida" onClick={() => !isToday && sessionStorage.setItem('kynetia-food-day', d)}>
-            Comida
+            Apuntar
           </a>
         </div>
       );
     case 'crea':
+      // Una vez marcada queda registrada, como el entreno
+      if (h.crea) return <span className="pill ok">Registrada</span>;
       return (
-        <button type="button" className={`btn small-btn ${h.crea ? 'ok' : ''}`} aria-pressed={!!h.crea} onClick={() => setHabit(d, { crea: !h.crea })}>
-          {h.crea ? 'Tomada' : 'Marcar'}
+        <button type="button" className="btn small-btn" onClick={() => setHabit(d, { crea: true })}>
+          Marcar
         </button>
       );
     case 'pasos':

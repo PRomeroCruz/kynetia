@@ -47,6 +47,7 @@ export const INITIAL_STATE = {
   measures: [], // medidas corporales (cm)
   swims: [], // natación
   rides: [], // ciclismo
+  activities: [], // otros deportes (pádel, fútbol…)
   plan: null, // plan generado (null = el de por defecto)
   daySwaps: {} // días del plan intercambiados { fecha: otraFecha }
 };
@@ -131,19 +132,19 @@ export function StoreProvider({ children }) {
 
   /* Añadir o quitar elementos de una lista (workouts, runs, hyroxTests…) */
   const addItem = useCallback((list, item) => {
-    setState((s) => ({ ...s, [list]: [...s[list], { id: uid(), ...item }] }));
+    setState((s) => ({ ...s, [list]: [...(s[list] || []), { id: uid(), ...item }] }));
   }, []);
 
   const stateRef = useRef(state);
   stateRef.current = state;
-  const LIST_NAMES = { workouts: 'Sesión borrada', runs: 'Carrera borrada', goals: 'Objetivo borrado', customRoutines: 'Rutina borrada', hyroxTests: 'Test borrado', hyroxSims: 'Simulación borrada', swims: 'Natación borrada' };
+  const LIST_NAMES = { workouts: 'Sesión borrada', runs: 'Carrera borrada', goals: 'Objetivo borrado', customRoutines: 'Rutina borrada', hyroxTests: 'Test borrado', hyroxSims: 'Simulación borrada', swims: 'Natación borrada', rides: 'Salida borrada', activities: 'Actividad borrada' };
 
   /* Borra un elemento y ofrece deshacerlo durante unos segundos */
   const removeItem = useCallback((list, id) => {
     const arr = stateRef.current[list] || [];
     const index = arr.findIndex((x) => x.id === id);
     const item = arr[index];
-    setState((s) => ({ ...s, [list]: s[list].filter((x) => x.id !== id) }));
+    setState((s) => ({ ...s, [list]: (s[list] || []).filter((x) => x.id !== id) }));
     if (item)
       notify(LIST_NAMES[list] || 'Borrado', {
         label: 'Deshacer',

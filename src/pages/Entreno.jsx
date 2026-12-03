@@ -4,6 +4,8 @@ import RunTab from './entreno/RunTab.jsx';
 import HyroxTab from './entreno/HyroxTab.jsx';
 import SwimTab from './entreno/SwimTab.jsx';
 import BikeTab from './entreno/BikeTab.jsx';
+import OtherTab from './entreno/OtherTab.jsx';
+import TrainAssistant from './entreno/TrainAssistant.jsx';
 import Ejercicios from './Ejercicios.jsx';
 import { useStore } from '../store/StoreContext.jsx';
 import { sportsOf } from '../lib/plan.js';
@@ -14,6 +16,8 @@ const TABS = [
   ['bike', 'Ciclismo', (s, st) => s.includes('bike') || (st.rides || []).length],
   ['swim', 'Natación', (s, st) => s.includes('swim') || (st.swims || []).length],
   ['hyrox', 'Hyrox', (s, st) => s.includes('hyrox') || st.hyroxTests.length || st.hyroxSims.length],
+  ['otros', 'Otros deportes', () => true],
+  ['asistente', 'Asistente', () => true],
   ['ejercicios', 'Ejercicios', (s) => s.includes('gym')]
 ];
 
@@ -42,6 +46,8 @@ export default function Entreno() {
       {current === 'bike' && <BikeTab />}
       {current === 'hyrox' && <HyroxTab />}
       {current === 'swim' && <SwimTab />}
+      {current === 'otros' && <OtherTab />}
+      {current === 'asistente' && <TrainAssistant onStarted={() => setTab('gym')} />}
       {current === 'ejercicios' && <Ejercicios embedded />}
     </div>
   );

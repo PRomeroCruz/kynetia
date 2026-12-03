@@ -101,7 +101,6 @@ export default function Admin() {
   const kpis = t
     ? [
         ['perfil', 'Usuarios', t.users, `${t.new_users} nuevos esta semana`],
-        ['cronometro', 'En línea ahora', t.online_users ?? 0, 'con la app abierta'],
         ['fuego', 'Activos (7 días)', t.active_users, t.users ? `${Math.round((t.active_users / t.users) * 100)} % del total` : ''],
         ['pesa', 'Sesiones registradas', t.workouts, `${nf(t.tonnes)} t levantadas`],
         ['ruta', 'Km corridos', nf(t.km), `${t.food_days} días de comida apuntados`]

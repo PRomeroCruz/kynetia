@@ -35,9 +35,9 @@ export function toRows(data) {
     .map((r) => ({ id: String(r.id), day: r.d, kind: r.t ? String(r.t).slice(0, 30) : null, km: num(r.km), minutes: num(r.min) }));
   const weights = [...new Map(list(data.body).filter((b) => DAY.test(b?.d) && num(b.peso)).map((b) => [b.d, { day: b.d, kg: num(b.peso) }])).values()];
   const nutrition = Object.entries(data.food && typeof data.food === 'object' ? data.food : {})
-    .filter(([d, items]) => DAY.test(d) && list(items).length)
+    .filter(([d, items]) => DAY.test(d) && list(items).filter((i) => !i?.planned).length)
     .map(([d, items]) => {
-      const t = list(items).reduce((a, i) => ({ k: a.k + (num(i?.k) || 0), p: a.p + (num(i?.p) || 0), c: a.c + (num(i?.c) || 0), f: a.f + (num(i?.f) || 0) }), { k: 0, p: 0, c: 0, f: 0 });
+      const t = list(items).filter((i) => !i?.planned).reduce((a, i) => ({ k: a.k + (num(i?.k) || 0), p: a.p + (num(i?.p) || 0), c: a.c + (num(i?.c) || 0), f: a.f + (num(i?.f) || 0) }), { k: 0, p: 0, c: 0, f: 0 });
       return { day: d, kcal: Math.round(t.k), protein: Math.round(t.p), carbs: Math.round(t.c), fat: Math.round(t.f) };
     });
   return { workouts, sets, runs, weights, nutrition };

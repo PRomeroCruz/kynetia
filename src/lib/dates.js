@@ -10,8 +10,22 @@ export let OFFSET = 0; // semanas del plan base que te saltas
 export let TOTAL = 20; // semanas de tu plan
 export let PLAN_START = START; // lunes de tu semana 1
 
-/* Número de semana que ve el usuario (1…TOTAL) a partir de la semana interna (1…20) */
-export const userWeek = (w) => w - OFFSET;
+/**
+ * Semana del plan base (1-20) que toca en la semana interna w.
+ * Si tu plan es más corto, se comprime: la semana 1 siempre es Base y las dos
+ * últimas son «Afinar» y la semana de la prueba; las demás se reparten entre 1 y 18.
+ */
+export function progWeek(w) {
+  if (!OFFSET) return w;
+  const u = w - OFFSET;
+  if (u < 1) return u;
+  if (u > TOTAL) return 20 + (u - TOTAL);
+  if (TOTAL < 4) return 20 - (TOTAL - u);
+  if (u === TOTAL) return 20;
+  if (u === TOTAL - 1) return 19;
+  return 1 + Math.round(((u - 1) * 17) / (TOTAL - 3));
+}
+
 /* Texto «Semana 3 de 10», o null si no estás dentro del plan */
 export const weekLabel = (w) => (w > OFFSET && w <= 20 ? `Semana ${w - OFFSET} de ${TOTAL}` : null);
 

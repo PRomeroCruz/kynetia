@@ -197,18 +197,31 @@ test('sesión en curso: marcar serie pone el descanso y «serie hecha» marca la
   assert.equal(draft.ex[0].sets[0].ok, false); // no cambia la sesión original
 });
 
-test('guía de comidas: reparte calorías y proteína del día', async () => {
-  const { mealPlan } = await import('../src/lib/mealplan.js');
-  const t = { k: 2600, p: 160, c: 300, f: 70 };
-  const plan = mealPlan(t, 'definir', '2026-12-02');
-  assert.equal(plan.length, 5);
-  const k = plan.reduce((a, m) => a + m.kcal, 0);
-  const p = plan.reduce((a, m) => a + m.p, 0);
-  assert.ok(Math.abs(k - t.k) / t.k < 0.12, `kcal ${k}`);
-  assert.ok(Math.abs(p - t.p) / t.p < 0.2, `prot ${p}`);
-  assert.ok(plan.every((m) => m.items.every((x) => x.g >= 5 && x.g % 5 === 0)));
-  // Cambia de plato de un día a otro
-  assert.notDeepEqual(mealPlan(t, 'definir', '2026-12-03').map((m) => m.name), plan.map((m) => m.name));
+test('asistente de dieta: calorías, comidas y filtros', async () => {
+  const { generateDiet, rerollMeal } = await import('../src/lib/dietplan.js');
+  const o = { kcal: 2600, comidas: 5, enfoque: 'proteina', semilla: 3 };
+  const plan = generateDiet(o);
+  assert.equal(plan.meals.length, 5);
+  assert.ok(Math.abs(plan.total.k - 2600) / 2600 < 0.12, `kcal ${plan.total.k}`);
+  assert.ok(plan.meals.every((m) => m.items.every((x) => x.g >= 5 && x.g % 5 === 0)));
+  const vegan = generateDiet({ ...o, dieta: 'vegana', alergias: ['soja'], evitar: 'garbanzos' });
+  const names = vegan.meals.flatMap((m) => m.items.map((x) => x.n)).join(' ');
+  assert.doesNotMatch(names, /Pollo|Atún|Huevo|Leche|Yogur|Tofu|Garbanzos/, names);
+  const other = rerollMeal(plan, 2, o, 99);
+  assert.notEqual(other.meals[2].n, plan.meals[2].n, 'cambiar plato da otro distinto');
+});
+
+test('asistente de entrenamiento: días, lesiones y material', async () => {
+  const { generateTraining } = await import('../src/lib/trainplan.js');
+  const { EXERCISES } = await import('../src/data/exercises.js');
+  const r = generateTraining({ objetivo: 'fuerza', dias: 4, minutos: 60, material: ['gym'], lesiones: ['hombro'] });
+  assert.equal(r.days.length, 4);
+  const all = r.days.flatMap((d) => d.items.map((x) => x.n));
+  assert.ok(all.every((n) => EXERCISES[n]), 'solo ejercicios de la biblioteca');
+  assert.ok(!all.some((n) => /Press (banca|militar|de hombros|Arnold)/.test(n)), 'nada que cargue el hombro');
+  const casa = generateTraining({ objetivo: 'resistencia', dias: 3, minutos: 40, material: ['bw'] });
+  assert.ok(casa.days.every((d) => d.items.length >= 3 && d.min <= 45));
+  assert.ok(!casa.days.flatMap((d) => d.items.map((x) => x.n)).some((n) => /barra|máquina|polea/i.test(n)));
 });
 
 test('alimentos: hay pimientos y Nocilla, sin nombres repetidos', async () => {
@@ -386,4 +399,25 @@ test('descanso: el de la rutina manda, luego el guardado y luego el recomendado'
   const d = newDraft('L', []);
   d.ex.push({ n: 'Plancha', reps: '', rest: 20, sets: [{ kg: null, r: null, ok: false }] });
   assert.equal(toggleSetIn(d, 0, 0, 1000).rest.total, 20);
+});
+
+test('plan corto comprimido: empieza en Base y acaba en la semana de la prueba', async () => {
+  const d = await import('../src/lib/dates.js');
+  const { phaseOf } = await import('../src/lib/plan.js');
+  d.setEvent({ tipo: '10k', nombre: '10K', fecha: '2027-02-14' }, '2026-12-03');
+  const weeks = Array.from({ length: d.TOTAL }, (_, i) => d.progWeek(d.OFFSET + i + 1));
+  assert.equal(weeks[0], 1, 'la semana 1 es la 1 del plan base (Base)');
+  assert.equal(weeks.at(-1), 20);
+  assert.equal(weeks.at(-2), 19);
+  assert.ok(weeks.every((w, i) => i === 0 || w > weeks[i - 1]), 'siempre avanza');
+  assert.equal(phaseOf(d.OFFSET + 1).n.includes('Hyrox'), false);
+  d.setEvent(null);
+});
+
+test('otros deportes en el plan y en la misión', async () => {
+  const { generatePlan } = await import('../src/lib/generator.js');
+  const p = generatePlan({ gym: true, days: 3, run: false, hyrox: false, swim: false, other: true, otherSport: 'padel', otherDays: 2 });
+  assert.equal(p.template.filter((t) => t.other === 'padel').length, 2);
+  const { activityKcal } = await import('../src/data/sports.js');
+  assert.ok(activityKcal({ s: 'futbol', min: 90 }, 75) > 700);
 });

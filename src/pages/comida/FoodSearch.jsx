@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useStore } from '../../store/StoreContext.jsx';
 import { addDays, today } from '../../lib/dates.js';
-import { allFoods, findFood, portion, recentFoods } from '../../lib/nutrition.js';
+import { allFoods, findFood, portion, recentFoods, unitOf } from '../../lib/nutrition.js';
 import { toNum } from '../../lib/training.js';
 
 const EMPTY_CUSTOM = { n: '', k: '', p: '', c: '', f: '', g: '100' };
@@ -120,7 +120,7 @@ export default function FoodSearch({ meal, onAdd }) {
                   if (food) onAdd({ n: food.n, g: x.g, ...portion(food, x.g) });
                 }}
               >
-                {x.n} · {x.g} g
+                {x.n} · {x.g} {unitOf(x.n)}
               </button>
             ))}
           </div>
@@ -163,11 +163,11 @@ export default function FoodSearch({ meal, onAdd }) {
           <div className="full">
             <b>{picked.n}</b>{' '}
             <span className="mute small">
-              {picked.k} kcal · P {picked.p.toLocaleString('es-ES')} · H {picked.c.toLocaleString('es-ES')} · G {picked.f.toLocaleString('es-ES')} por 100 g
+              {picked.k} kcal · P {picked.p.toLocaleString('es-ES')} · H {picked.c.toLocaleString('es-ES')} · G {picked.f.toLocaleString('es-ES')} por 100 {unitOf(picked.n)}
             </span>
           </div>
           <label>
-            Gramos
+            {unitOf(picked.n) === 'ml' ? 'Mililitros' : 'Gramos'}
             <input inputMode="decimal" value={grams} onChange={(e) => setGrams(e.target.value)} />
           </label>
           <button className="btn primary">Añadir a {meal}</button>

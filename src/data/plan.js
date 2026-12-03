@@ -47,5 +47,3 @@ HX:{n:'Hyrox · estaciones',hyrox:true,ex:[['Peso muerto',3,'5'],['Zancadas con 
 export const LEGACY_ROUTINES = {
 A:{n:'Pierna',ex:[]},B:{n:'Empuje',ex:[]},C:{n:'Brazos + hombro + core',ex:[]},D:{n:'Torso',ex:[]},E:{n:'Hyrox estaciones',ex:[]}};
 
-/* Natación suave de recuperación (poca: una vez por semana) */
-export const SWIM = "Natación suave 20-30' (recuperación)";

@@ -1,10 +1,10 @@
+import { otherName } from '../data/sports.js';
 import { useState } from 'react';
-import { DELOAD, KM_PLAN, PHASES } from '../data/plan.js';
 import PlanWizard from './plan/PlanWizard.jsx';
 import EventPicker from '../components/EventPicker.jsx';
 import { useStore } from '../store/StoreContext.jsx';
 import { SPLITS, PRIORITIES } from '../lib/generator.js';
-import { DEFAULT_TEMPLATE, dayPlan, phaseOf, planRoutines, routineName } from '../lib/plan.js';
+import { DEFAULT_TEMPLATE, dayPlan, isDeload, kmPlan, phaseOf, planPhases, planRoutines, routineName, weekText } from '../lib/plan.js';
 import { DAY_NAMES, DEFAULT_EVENT, EVENT, HYROX_DATE, OFFSET, PLAN_START, TOTAL, addDays, formatLong, formatShort, today, weekOf, weekStart } from '../lib/dates.js';
 
 export default function Plan() {
@@ -27,7 +27,10 @@ export default function Plan() {
   // Tus semanas: si la prueba está cerca, el plan es más corto (semana 1 = esta semana)
   const weeks = Array.from({ length: TOTAL }, (_, i) => OFFSET + i + 1);
   const uw = (w) => w - OFFSET;
-  const phases = PHASES.map((p, i) => ({ ...p, i, a2: Math.max(p.a, OFFSET + 1) - OFFSET, b2: p.b - OFFSET })).filter((p) => p.b2 >= 1);
+  const phases = planPhases();
+  const cu = uw(current); // tu semana actual (1…TOTAL)
+  const phaseNow = phases.find((p) => cu >= p.from && cu <= p.to);
+  const phaseIdx = (w) => phases.find((p) => uw(w) >= p.from && uw(w) <= p.to)?.i ?? 0;
 
   return (
     <div className="page">
@@ -94,13 +97,14 @@ export default function Plan() {
         </div>
         <div className="wiz-week compact-week">
           {template.map((t, i) => (
-            <div key={DAY_NAMES[i]} className={t.gym || t.run || t.swim || t.bike ? '' : 'day-off'}>
+            <div key={DAY_NAMES[i]} className={t.gym || t.run || t.swim || t.bike || t.other ? '' : 'day-off'}>
               <b>{DAY_NAMES[i]}</b>
               {t.gym && <span className="wiz-gym">{routines[t.gym]?.n}</span>}
               {t.run && <span className="wiz-run">{t.run === 'sat' ? (cfg && !cfg.hyrox ? 'Tirada larga' : 'Larga / rondas') : 'Carrera'}</span>}
               {t.bike && <span className="wiz-bike">{t.bike === 'long' ? 'Bici larga' : 'Bici'}</span>}
               {t.swim && <span className="wiz-swim">Natación</span>}
-              {!t.gym && !t.run && !t.swim && !t.bike && <span className="mute">Descanso</span>}
+              {t.other && <span className="wiz-other">{otherName(t.other)}</span>}
+              {!t.gym && !t.run && !t.swim && !t.bike && !t.other && <span className="mute">Descanso</span>}
             </div>
           ))}
         </div>
@@ -114,42 +118,60 @@ export default function Plan() {
       </section>
 
       <section className="card">
-        <h2>Tus {TOTAL} semanas</h2>
-        <div className="plan-track" role="group" aria-label={`Semana ${uw(current)} de ${TOTAL}`} style={{ gridTemplateColumns: `repeat(${TOTAL}, 1fr)` }}>
+        <div className="row between plan-weeks-head">
+          <div>
+            <h2 className="no-margin">Tus {TOTAL} semanas</h2>
+            <p className="mute small no-margin">Cada bloque es una semana. El color es la fase; el punto, una semana de descarga (menos volumen para recuperar).</p>
+          </div>
+        </div>
+
+        {/* Esta semana, explicada */}
+        {cu >= 1 && cu <= TOTAL && phaseNow && (
+          <div className="plan-now">
+            <span className={`plan-now-badge ph${phaseNow.i}`}>{cu}</span>
+            <div className="grow">
+              <p className="eyebrow no-margin">
+                Estás en la semana {cu} de {TOTAL} · fase {phaseNow.n} ({cu - phaseNow.from + 1} de {phaseNow.to - phaseNow.from + 1})
+              </p>
+              <b>{weekText(current)}</b>
+              <p className="mute small no-margin">
+                {isDeload(current) ? 'Semana de descarga: haz una serie menos por ejercicio y corre suave. ' : ''}
+                {phaseNow.tip}
+              </p>
+            </div>
+          </div>
+        )}
+        {cu < 1 && <p className="note">Tu plan empieza el {formatLong(PLAN_START)}. Hasta entonces, entrena como en la semana 1.</p>}
+
+        <div className="plan-track" role="group" aria-label={`Semana ${cu} de ${TOTAL}`} style={{ gridTemplateColumns: `repeat(${TOTAL}, 1fr)` }}>
           {weeks.map((w) => {
-            const pi = PHASES.findIndex((p) => w >= p.a && w <= p.b);
+            const pi = phaseIdx(w);
             return (
               <span
                 key={w}
-                className={`ph${pi} ${w < current ? 'past' : ''} ${w === current ? 'now' : ''} ${DELOAD.includes(w) ? 'deload' : ''}`}
-                title={`Semana ${uw(w)} · ${PHASES[pi].n}${DELOAD.includes(w) ? ' · descarga' : ''}`}
+                className={`ph${pi} ${w < current ? 'past' : ''} ${w === current ? 'now' : ''} ${isDeload(w) ? 'deload' : ''}`}
+                title={`Semana ${uw(w)} · ${phaseOf(w)?.n || ''}${isDeload(w) ? ' · descarga' : ''}`}
               >
                 {w === current && <i className="you">Estás aquí</i>}
+                <em className="wk-tick">{uw(w)}</em>
               </span>
             );
           })}
         </div>
-        <div className="phase-list">
+        <div className="phase-list" style={{ gridTemplateColumns: `repeat(${phases.length}, minmax(0, 1fr))` }}>
           {phases.map((p) => {
-            const on = current >= p.a && current <= p.b;
+            const on = cu >= p.from && cu <= p.to;
             return (
-              <div key={p.n} className={on ? 'on' : ''}>
+              <div key={`${p.n}${p.from}`} className={on ? 'on' : ''}>
                 <span className={`dot ph${p.i}`} />
                 <span className="grow">
                   <b>{p.n}</b>
-                  <small className="mute block">
-                    Semana{p.b2 > p.a2 ? `s ${p.a2}-${p.b2}` : ` ${p.a2}`}
-                  </small>
+                  <small className="mute block">{p.to > p.from ? `Semanas ${p.from}-${p.to}` : `Semana ${p.from}`}</small>
                 </span>
               </div>
             );
           })}
         </div>
-        {phaseOf(Math.min(20, Math.max(1, current))) && (
-          <p className="phase-tip">
-            <b>{phaseOf(Math.min(20, Math.max(1, current))).n}:</b> {phaseOf(Math.min(20, Math.max(1, current))).tip}
-          </p>
-        )}
 
         {weeks.map((w) => (
           <details key={w} className={`week-row ${w === current ? 'is-now' : ''} ${w < current ? 'is-past' : ''}`} open={w === current}>
@@ -161,11 +183,11 @@ export default function Plan() {
                   {w === current && <em>Ahora</em>}
                 </b>
                 <small>
-                  {formatShort(weekStart(w))} · {phaseOf(w).n}
-                  {DELOAD.includes(w) ? ' · descarga' : ''}
+                  {formatShort(weekStart(w))} · {phaseOf(w)?.n}
+                  {isDeload(w) ? ' · descarga' : ''}
                 </small>
               </span>
-              {KM_PLAN[w] > 0 && <span className="wk-km">{KM_PLAN[w]} km</span>}
+              {kmPlan(w) > 0 && weekText(w).includes('carrera') && <span className="wk-km">{kmPlan(w)} km</span>}
             </summary>
             <div className="week-days">
               {DAY_NAMES.map((name, i) => {
@@ -179,6 +201,7 @@ export default function Plan() {
                     {p.run && <span className="run">{p.run}</span>}
                     {p.bike && <span className="bike">{p.bike}</span>}
                     {p.swim && <span className="swim">{p.swim}</span>}
+                    {p.other && <span className="other">{p.other}</span>}
                     {p.note && <small className="mute">{p.note}</small>}
                   </div>
                 );

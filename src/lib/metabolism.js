@@ -1,6 +1,7 @@
+import { activityKcal } from '../data/sports.js';
+import { kmPlan } from './plan.js';
 import { addDays, diffDays, today, weekOf } from './dates.js';
 import { currentWeight, dayFood, dayTotal } from './nutrition.js';
-import { KM_PLAN } from '../data/plan.js';
 
 /* =========================================================
    Metabolismo
@@ -42,7 +43,7 @@ function avgSteps(state, end) {
   return { value: vals.length >= 3 ? vals.reduce((a, b) => a + b, 0) / vals.length : state.settings.pasosObj, real: vals.length >= 3 };
 }
 
-/* Gasto medio diario del entrenamiento (gimnasio, carrera, bici y natación) */
+/* Gasto medio diario del entrenamiento (gimnasio, carrera, bici, natación y otros deportes) */
 function avgTraining(state, end, peso) {
   const from = addDays(end, -13);
   const inWin = (list = []) => list.filter((x) => x.d >= from && x.d <= end);
@@ -50,18 +51,19 @@ function avgTraining(state, end, peso) {
   const runs = inWin(state.runs);
   const rides = inWin(state.rides);
   const swims = inWin(state.swims);
+  const acts = inWin(state.activities);
   const k = peso / 80;
-  if (gym.length + runs.length + rides.length + swims.length >= 3) {
+  if (gym.length + runs.length + rides.length + swims.length + acts.length >= 3) {
     const gymKcal = gym.reduce((a, w) => a + Math.min(90, (w.dur || 3600) / 60) * 5.5 * k, 0);
     const runKcal = runs.reduce((a, r) => a + (r.km ? r.km * peso : (r.min || 0) * 11 * k), 0);
     // Bici ≈ 8 kcal/min a ritmo medio (o 0,3 kcal por kg y km); natación ≈ 9 kcal/min (o 0,27 kcal por metro a 80 kg)
     const bikeKcal = rides.reduce((a, r) => a + (r.min ? r.min * 8 * k : (r.km || 0) * 0.3 * peso), 0);
     const swimKcal = swims.reduce((a, r) => a + (r.min ? r.min * 9 * k : (r.m || 0) * 0.27 * k), 0);
-    return { value: (gymKcal + runKcal + bikeKcal + swimKcal) / 14, real: true };
+    const otherKcal = acts.reduce((a, x) => a + activityKcal(x, peso), 0);
+    return { value: (gymKcal + runKcal + bikeKcal + swimKcal + otherKcal) / 14, real: true };
   }
   // Sin registros: lo que marca tu plan (sus días de gimnasio + los km de la semana)
-  const w = Math.min(20, Math.max(1, weekOf(end)));
-  const km = KM_PLAN[w] ?? 12;
+  const km = kmPlan(weekOf(end)) ?? 12;
   const gymDays = state.plan?.template ? state.plan.template.filter((t) => t.gym).length : 6;
   const runs0 = state.plan?.template ? state.plan.template.some((t) => t.run) : true;
   return { value: (gymDays * 60 * 5.5 * k + (runs0 ? km * peso : 0)) / 7, real: false };

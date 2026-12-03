@@ -1,11 +1,11 @@
-import { EVENT, HYROX_DATE, START, addDays, diffDays, mondayOf, today, weekOf, weekStart } from './dates.js';
+import { kmPlan } from './plan.js';
+import { EVENT, HYROX_DATE, START, addDays, diffDays, mondayOf, today, weekLabel, weekOf, weekStart } from './dates.js';
 import { targets } from './metabolism.js';
 import { dayTotal } from './nutrition.js';
 import { STATIONS } from '../data/hyrox.js';
 import { dayScore, hasData, streaks } from './mission.js';
 import { e1rm, exInfo, mmss, sessionVolume } from './training.js';
 import { currentWeight } from './nutrition.js';
-import { KM_PLAN } from '../data/plan.js';
 import { DEFAULT_CONFIG } from './generator.js';
 
 /* =========================================================
@@ -38,7 +38,7 @@ export function lastWeeks(state, n) {
   for (let i = n - 1; i >= 0; i -= 1) {
     const week = w - i;
     const from = weekStart(week);
-    out.push({ ...weekStats(state, from), week, planKm: week >= 1 && week <= 20 ? KM_PLAN[week] : null });
+    out.push({ ...weekStats(state, from), week, planKm: weekLabel(week) ? kmPlan(week) : null });
   }
   return out;
 }
@@ -454,5 +454,3 @@ export function badges(state) {
   return list.map(([id, name, desc, done, icon]) => ({ id, name, desc, done, icon }));
 }
 
-/* Días que faltan para el HYROX y semana del plan */
-export const countdown = () => ({ days: Math.max(0, diffDays(today(), HYROX_DATE)), week: weekOf(today()) });

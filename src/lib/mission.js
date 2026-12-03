@@ -1,3 +1,4 @@
+import { otherName } from '../data/sports.js';
 import { dayPlan, routine, routineName } from './plan.js';
 import { addDays, dowOf, today, weekOf } from './dates.js';
 import { dayTotal } from './nutrition.js';
@@ -36,6 +37,7 @@ export function dayItems(state, d) {
     items.push({ key: 'run', label: 'Carrera', detail: plan.run, done });
   }
   if (plan.bike) items.push({ key: 'bike', label: 'Bici', detail: plan.bike, done: !!h.bikeDone || (state.rides || []).some((x) => x.d === d) });
+  if (plan.other) items.push({ key: 'other', label: otherName(plan.otherKey), detail: plan.other.split(' · ')[1] || plan.other, done: !!h.otherDone || (state.activities || []).some((x) => x.d === d) });
   if (plan.swim) items.push({ key: 'swim', label: 'Natación', detail: plan.swim.replace('Natación ', ''), done: !!h.swimDone || (state.swims || []).some((x) => x.d === d) });
   // Lo que no quieras contar (pasos, agua, sueño, peso, creatina) se quita en Perfil → Preferencias
   if (s.pasos !== false) items.push({
@@ -58,10 +60,15 @@ export function dayItems(state, d) {
   });
   if (s.creatina !== false) items.push({ key: 'crea', label: 'Creatina', detail: '3-5 g', done: !!h.crea });
   const t = targets(state);
-  if (t) {
+  // Comida: una sola línea con calorías y proteína (cumplida si llegas a las dos)
+  if (t && s.comida !== false) {
     const tot = dayTotal(state, d);
-    items.push({ key: 'prot', label: 'Proteína', detail: `${Math.round(tot.p)} / ${t.p} g`, done: tot.p >= t.p * 0.9 });
-    items.push({ key: 'kcal', label: 'Calorías', detail: `${fmt(Math.round(tot.k))} / ${fmt(t.k)} kcal`, done: tot.k >= t.k * 0.9 && tot.k <= t.k * 1.15 });
+    items.push({
+      key: 'comida',
+      label: 'Comida',
+      detail: `${fmt(Math.round(tot.k))} / ${fmt(t.k)} kcal · ${Math.round(tot.p)} / ${t.p} g de proteína`,
+      done: tot.p >= t.p * 0.9 && tot.k >= t.k * 0.9 && tot.k <= t.k * 1.15
+    });
   }
   if (s.peso !== false && WEIGH_DAYS.includes(dw)) {
     const done = state.body.some((b) => b.d === d && b.peso != null);
@@ -109,14 +116,3 @@ export function streaks(state) {
   return { current: run, best };
 }
 
-/* Consejo según cómo te encuentras */
-export function moodAdvice(h) {
-  if (h.energia == null && h.agujetas == null) return '';
-  if ((h.sueno != null && h.sueno < 6.5) || (h.energia != null && h.energia <= 2))
-    return 'Día de cumplir, no de batir récords: mantén los pesos de la última vez o quita una serie, y corre muy suave.';
-  if (h.agujetas >= 4)
-    return 'Agujetas fuertes: calienta 10 minutos más de lo normal. Si toca carrera, que sea muy suave.';
-  if (h.energia >= 4 && (h.sueno ?? 8) >= 7.5)
-    return 'Estás a tope: hoy es buen día para intentar superar tu última sesión.';
-  return 'Día normal: sigue el plan tal cual y céntrate en la técnica.';
-}

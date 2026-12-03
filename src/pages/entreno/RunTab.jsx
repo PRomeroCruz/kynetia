@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { useStore } from '../../store/StoreContext.jsx';
-import { KM_PLAN } from '../../data/plan.js';
-import { dayPlan, sportsOf } from '../../lib/plan.js';
-import { DAY_NAMES, addDays, dowOf, formatShort, today, weekOf, weekStart } from '../../lib/dates.js';
+import { dayPlan, kmPlan, sportsOf } from '../../lib/plan.js';
+import { DAY_NAMES, addDays, dowOf, formatShort, today, weekLabel, weekOf, weekStart } from '../../lib/dates.js';
 import { nf, pace, toNum } from '../../lib/training.js';
 import HistoryList from '../../components/HistoryList.jsx';
+import IntervalBuilder, { blockText, draftFrom, emptyDraft } from '../../components/IntervalBuilder.jsx';
 
 const TYPES = ['Suave', 'Correr/andar', 'Series', 'Tempo', 'Larga', 'Rondas Hyrox', 'Competición'];
 const EMPTY = { d: today(), t: 'Suave', km: '', min: '', rpe: '', nota: '' };
@@ -12,8 +12,27 @@ const EMPTY = { d: today(), t: 'Suave', km: '', min: '', rpe: '', nota: '' };
 export default function RunTab() {
   const { state, addItem, removeItem, notify } = useStore();
   const [form, setForm] = useState(EMPTY);
+  const [draft, setDraft] = useState(emptyDraft);
+  const repeat = (x) => {
+    setDraft(draftFrom(x));
+    document.getElementById('bloques-run')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+  const setsExtra = (x) =>
+    x.sets?.length ? (
+      <details className="swim-hist-sets">
+        <summary>{x.sets.length} bloques</summary>
+        <ul>
+          {x.sets.map((st, i) => (
+            <li key={i}>{blockText(st)}</li>
+          ))}
+        </ul>
+        <button type="button" className="btn small-btn ghost" onClick={() => repeat(x)}>
+          Repetir esta sesión
+        </button>
+      </details>
+    ) : null;
   const d = today();
-  const w = Math.min(20, Math.max(1, weekOf(d)));
+  const w = weekOf(d); // semana interna (fechas y plan del día)
   const todayPlan = dayPlan(weekOf(d), dowOf(d));
   const from = weekStart(w);
   const to = addDays(from, 6);
@@ -38,6 +57,7 @@ export default function RunTab() {
   return (
     <>
       <div className="sport-layout">
+        <div className="sport-main">
         <section className="card">
           <h2>Apuntar carrera</h2>
           {todayPlan.run && (
@@ -77,15 +97,17 @@ export default function RunTab() {
             <button className="btn primary full">Guardar carrera</button>
           </form>
         </section>
+        <IntervalBuilder sport="run" draft={draft} setDraft={setDraft} />
+        </div>
 
         <div className="sport-side">
           <section className="card">
-            <h2>Semana {w}</h2>
+            <h2>{weekLabel(w) || 'Esta semana'}</h2>
             <p className="big-km">
-              {nf(km)} <small>/ {KM_PLAN[w]} km aprox.</small>
+              {nf(km)} <small>/ {kmPlan(w)} km aprox.</small>
             </p>
             <div className="progress">
-              <i style={{ width: `${Math.min(100, (km / KM_PLAN[w]) * 100)}%` }} />
+              <i style={{ width: `${Math.min(100, (km / (kmPlan(w) || 1)) * 100)}%` }} />
             </div>
             <ul className="plain-list">
               {DAY_NAMES.map((name, i) => {
@@ -111,9 +133,10 @@ export default function RunTab() {
               items={runs.map((r) => ({
                 id: r.id,
                 d: r.d,
-                title: r.t,
+                title: r.name || r.t,
                 stats: [r.km != null && `${nf(r.km)} km`, r.min != null && `${nf(r.min)} min`, pace(r.km, r.min), r.rpe != null && `esfuerzo ${r.rpe}/10`],
-                note: r.nota
+                note: r.nota,
+                extra: setsExtra(r)
               }))}
             />
           </section>

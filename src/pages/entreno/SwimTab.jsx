@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useStore } from '../../store/StoreContext.jsx';
 import { dayPlan } from '../../lib/plan.js';
-import { DAY_NAMES, addDays, dowOf, today, weekOf, weekStart } from '../../lib/dates.js';
+import { DAY_NAMES, addDays, dowOf, progWeek, today, weekLabel, weekOf, weekStart } from '../../lib/dates.js';
 import { nf } from '../../lib/training.js';
 import HistoryList from '../../components/HistoryList.jsx';
 import SwimBuilder, { newSet, pace100 } from '../../components/SwimBuilder.jsx';
@@ -16,7 +16,7 @@ export default function SwimTab() {
   const d = today();
   const todayPlan = dayPlan(weekOf(d), dowOf(d));
   const swims = [...(state.swims || [])].sort((a, b) => (a.d < b.d ? 1 : -1));
-  const w = Math.min(20, Math.max(1, weekOf(d)));
+  const w = weekOf(d); // semana interna (fechas y plan del día)
   const from = weekStart(w);
   const to = addDays(from, 6);
   const weekM = swims.filter((s) => s.d >= from && s.d <= to).reduce((a, s) => a + (s.m || 0), 0);
@@ -29,7 +29,7 @@ export default function SwimTab() {
   const upcoming = Array.from({ length: 14 }, (_, i) => addDays(d, i)).find((dd, i) => (i > 0 || !doneToday) && dayPlan(weekOf(dd), dowOf(dd)).swimK);
   const nextDay = upcoming || d;
   const nextP = dayPlan(weekOf(nextDay), dowOf(nextDay));
-  const workout = planSwim(Math.min(20, Math.max(1, weekOf(nextDay))), nextP.swimK || 1, level, focus);
+  const workout = planSwim(Math.min(20, Math.max(1, progWeek(weekOf(nextDay)))), nextP.swimK || 1, level, focus);
   const whenLabel = nextDay === d ? 'Hoy toca' : nextDay === addDays(d, 1) ? 'Mañana toca' : `El ${DAY_FULL[dowOf(nextDay)]} toca`;
   const drills = drillsIn(workout);
 
@@ -110,7 +110,7 @@ export default function SwimTab() {
 
       <div className="sport-side">
         <section className="card">
-          <h2>Semana {w}</h2>
+          <h2>{weekLabel(w) || 'Esta semana'}</h2>
           <p className="big-km">
             {nf(weekM)} <small>m esta semana · {nf(total / 1000)} km en total</small>
           </p>

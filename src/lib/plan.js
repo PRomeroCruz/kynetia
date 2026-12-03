@@ -1,6 +1,7 @@
-import { DELOAD, LEGACY_ROUTINES, PHASES, ROUTINES, RUNS } from '../data/plan.js';
+import { otherName, otherSession } from '../data/sports.js';
+import { DELOAD, KM_PLAN, LEGACY_ROUTINES, PHASES, ROUTINES, RUNS } from '../data/plan.js';
 import { swimLevel, swimSession } from './swim.js';
-import { EVENT, addDays, setEvent, weekStart } from './dates.js';
+import { EVENT, OFFSET, TOTAL, addDays, progWeek, setEvent, weekStart } from './dates.js';
 
 /* Consejo de cada fase según el deporte principal del usuario (HYROX > carrera > bici > natación > gimnasio) */
 const TIPS = {
@@ -45,8 +46,13 @@ const PHASE_NAME = {
 const mainSport = () => (active.hyrox ? 'hyrox' : ['run', 'bike', 'swim', 'gym'].find((k) => active.sports.includes(k)) || 'gym');
 
 /* Fase de una semana, con nombre y consejo de tu deporte principal */
+/* ¿Semana de descarga? y kilómetros previstos (con el plan comprimido si es corto) */
+export const isDeload = (w) => DELOAD.includes(progWeek(w));
+export const kmPlan = (w) => KM_PLAN[Math.min(20, Math.max(1, progWeek(w)))] ?? null;
+
 export function phaseOf(w) {
-  const p = PHASES.find((x) => w >= x.a && w <= x.b) || null;
+  const pw = progWeek(w);
+  const p = PHASES.find((x) => pw >= x.a && pw <= x.b) || null;
   if (!p) return p;
   const sport = mainSport();
   if (sport === 'hyrox') return p;
@@ -88,7 +94,8 @@ export function setActivePlan(state) {
     swaps: state?.daySwaps || {},
     sports: sportsOf(state),
     swimLevel: swimLevel(state?.swims),
-    swimFocus: state?.settings?.swimFocus || ''
+    swimFocus: state?.settings?.swimFocus || '',
+    otherSport: p?.config?.otherSport || 'otro'
   };
 }
 
@@ -131,7 +138,7 @@ export function bikeSession(w, slot) {
 }
 
 /* Deportes de cada usuario: los que eligió, o los de su plan */
-export const SPORTS = { gym: 'Gimnasio', run: 'Correr', bike: 'Ciclismo', swim: 'Natación', hyrox: 'HYROX' };
+export const SPORTS = { gym: 'Gimnasio', run: 'Correr', bike: 'Ciclismo', swim: 'Natación', hyrox: 'HYROX', other: 'Otro deporte' };
 export function sportsOf(state) {
   const chosen = state?.settings?.deportes;
   if (Array.isArray(chosen) && chosen.length) return chosen;
@@ -142,7 +149,7 @@ export function sportsOf(state) {
 
 /* Lo que toca según la plantilla, sin tener en cuenta los días cambiados */
 function basePlan(w, dw) {
-  const out = { gym: null, run: null, swim: null, swimK: null, bike: null, note: '' };
+  const out = { gym: null, run: null, swim: null, swimK: null, bike: null, other: null, otherKey: null, note: '' };
   if (w < 1 || w > 20) return out;
   const runs = RUNS[w];
 
@@ -169,6 +176,10 @@ function basePlan(w, dw) {
     out.swim = swimSession(w, out.swimK, active.swimLevel, active.swimFocus);
   }
   if (t.bike) out.bike = bikeSession(w, t.bike);
+  if (t.other) {
+    out.otherKey = t.other;
+    out.other = otherSession(t.other);
+  }
   if (t.run in RUN_SLOT) out.run = runText(runs[RUN_SLOT[t.run]]);
   if (t.run === 'sat') {
     if (active.hyrox && runs[2]) {
@@ -179,7 +190,7 @@ function basePlan(w, dw) {
       }
     } else out.run = runText(runs[3]);
   }
-  if (!out.gym && !out.run && !out.swim && !out.bike) out.note = 'Descanso';
+  if (!out.gym && !out.run && !out.swim && !out.bike && !out.other) out.note = 'Descanso';
 
   if (DELOAD.includes(w) && out.gym) out.note = 'Semana de descarga: una serie menos por ejercicio.';
   else if (w >= 13 && w <= 19 && out.gym) out.note = 'Fase específica: una serie menos por ejercicio.';
@@ -192,15 +203,52 @@ function basePlan(w, dw) {
  * @param {number} dw día de la semana (0 = lunes)
  */
 export function dayPlan(w, dw) {
+  // Semana del plan base que toca (si tu plan es más corto, comprimido)
+  const p = progWeek(w);
   // Antes de empezar: como la semana 1. Después de la prueba: mantenimiento (como la 8)
-  if (w < 1) return { ...basePlan(1, dw), note: 'Pretemporada: aún no ha empezado tu plan.' };
-  if (w > 20) return { ...basePlan(8, dw), note: 'Mantenimiento: prueba terminada. Crea un plan nuevo con tu próxima prueba.' };
-  if (w >= 1 && w <= 20) {
-    const other = active.swaps[addDays(weekStart(w), dw)];
-    if (other) {
-      const odw = (7 + Math.round((new Date(`${other}T12:00`) - new Date(`${weekStart(w)}T12:00`)) / 86400000)) % 7;
-      return { ...basePlan(w, odw), moved: true };
-    }
+  if (p < 1) return { ...basePlan(1, dw), note: 'Pretemporada: aún no ha empezado tu plan.' };
+  if (p > 20) return { ...basePlan(8, dw), note: 'Mantenimiento: prueba terminada. Crea un plan nuevo con tu próxima prueba.' };
+  const other = active.swaps[addDays(weekStart(w), dw)];
+  if (other) {
+    const odw = (7 + Math.round((new Date(`${other}T12:00`) - new Date(`${weekStart(w)}T12:00`)) / 86400000)) % 7;
+    return { ...basePlan(p, odw), moved: true };
   }
-  return basePlan(w, dw);
+  return basePlan(p, dw);
+}
+
+/* Las fases de TU plan, en tus semanas (1…TOTAL): [{ i, n, tip, from, to }] */
+export function planPhases() {
+  const out = [];
+  for (let u = 1; u <= TOTAL; u += 1) {
+    const w = OFFSET + u;
+    const ph = phaseOf(w);
+    const i = PHASES.findIndex((x) => x.a <= progWeek(w) && progWeek(w) <= x.b);
+    const last = out[out.length - 1];
+    if (last && last.i === i) last.to = u;
+    else out.push({ i, n: ph?.n || '', tip: ph?.tip || '', from: u, to: u });
+  }
+  return out;
+}
+
+/* Lo que tiene una semana: sesiones de cada deporte y km de carrera previstos */
+export function weekSummary(w) {
+  const days = Array.from({ length: 7 }, (_, i) => dayPlan(w, i));
+  const n = (k) => days.filter((p) => p[k] && p[k] !== 'Descanso' && p[k] !== '—').length;
+  const out = { gym: n('gym'), run: n('run'), bike: n('bike'), swim: n('swim'), other: n('other'), km: n('run') ? kmPlan(w) : null };
+  out.sessions = out.gym + out.run + out.bike + out.swim + out.other;
+  out.rest = days.filter((p) => !p.gym && !(p.run && p.run !== 'Descanso' && p.run !== '—') && !p.bike && !p.swim && !p.other).length;
+  return out;
+}
+
+/* Texto corto de la semana: «4 sesiones: 2 de gimnasio, 2 de carrera (18 km) · 3 días de descanso» */
+export function weekText(w) {
+  const s = weekSummary(w);
+  const parts = [
+    s.gym && `${s.gym} de gimnasio`,
+    s.run && `${s.run} de carrera${s.km ? ` (${s.km} km)` : ''}`,
+    s.bike && `${s.bike} de bici`,
+    s.swim && `${s.swim} de natación`,
+    s.other && `${s.other} de ${otherName(active.otherSport).toLowerCase()}`
+  ].filter(Boolean);
+  return `${s.sessions} ${s.sessions === 1 ? 'sesión' : 'sesiones'}${parts.length ? `: ${parts.join(', ')}` : ''} · ${s.rest} ${s.rest === 1 ? 'día' : 'días'} de descanso`;
 }

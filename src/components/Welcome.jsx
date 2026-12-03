@@ -27,7 +27,7 @@ export default function Welcome({ route }) {
   const { user } = useAccount();
   const s = state.settings;
   const [step, setStep] = useState(0);
-  const [form, setForm] = useState({ nombre: s.nombre || user?.name || '', objetivo: s.objetivo || 'volumen', peso: '', altura: s.altura || '', edad: s.edad || '', sexo: s.sexo || 'h', evento: { tipo: 'ninguna', nombre: '', fecha: '' }, pesoMeta: '', tiempoMeta: '', deportes: ['gym'], dias: { days: 4, runDays: 3, bikeDays: 2, swimDays: 1, hyroxDays: 1 } });
+  const [form, setForm] = useState({ nombre: s.nombre || user?.name || '', objetivo: s.objetivo || 'volumen', peso: '', altura: s.altura || '', edad: s.edad || '', sexo: s.sexo || 'h', evento: { tipo: 'ninguna', nombre: '', fecha: '' }, pesoMeta: '', tiempoMeta: '', deportes: ['gym'], dias: { days: 4, runDays: 3, bikeDays: 2, swimDays: 1, hyroxDays: 1, otherDays: 2, otherSport: 'padel' } });
 
   if (s.onboarded || !user || route === 'acceso' || hasData(state)) return null;
 
@@ -73,7 +73,8 @@ export default function Welcome({ route }) {
       run: dep.includes('run'),
       bike: dep.includes('bike'),
       swim: dep.includes('swim'),
-      hyrox: dep.includes('hyrox')
+      hyrox: dep.includes('hyrox'),
+      other: dep.includes('other')
     });
     setState((st) => ({ ...st, plan, daySwaps: {}, settings: { ...st.settings, deportes: dep } }));
     notify(form.nombre.trim() ? `¡Vamos, ${form.nombre.trim()}!` : '¡Vamos allá!');

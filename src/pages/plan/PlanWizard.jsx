@@ -1,3 +1,4 @@
+import { otherName } from '../../data/sports.js';
 import { useState } from 'react';
 import { useStore } from '../../store/StoreContext.jsx';
 import { DEFAULT_CONFIG, PRIORITIES, SPLITS, generatePlan } from '../../lib/generator.js';
@@ -9,7 +10,8 @@ export const SPORT_CHOICES = [
   ['run', 'Correr', 'Rodajes, series y una tirada larga'],
   ['bike', 'Ciclismo', 'Rodaje, intervalos y una salida larga'],
   ['swim', 'Natación', 'Técnica, series y nado continuo'],
-  ['hyrox', 'HYROX', 'Estaciones y rondas de carrera + estación']
+  ['hyrox', 'HYROX', 'Estaciones y rondas de carrera + estación'],
+  ['other', 'Otro deporte', 'Pádel, fútbol, tenis, escalada, yoga…']
 ];
 
 const runLabel = (t, cfg) => (t === 'sat' ? (cfg.hyrox ? 'Larga / rondas' : 'Tirada larga') : t === 'b' ? 'Carrera · series' : 'Carrera suave');
@@ -89,13 +91,14 @@ export default function PlanWizard({ onClose }) {
       <p className="mute">Así queda. Puedes cambiar días sueltos más tarde desde Entreno.</p>
       <div className="wiz-week">
         {preview.template.map((t, i) => (
-          <div key={DAY_NAMES[i]} className={t.gym || t.run || t.swim || t.bike ? '' : 'day-off'}>
+          <div key={DAY_NAMES[i]} className={t.gym || t.run || t.swim || t.bike || t.other ? '' : 'day-off'}>
             <b>{DAY_NAMES[i]}</b>
             {t.gym && <span className="wiz-gym">{preview.routines[t.gym].n}</span>}
             {t.run && <span className="wiz-run">{runLabel(t.run, cfg)}</span>}
             {t.bike && <span className="wiz-bike">{bikeLabel[t.bike]}</span>}
             {t.swim && <span className="wiz-swim">Natación</span>}
-            {!t.gym && !t.run && !t.swim && !t.bike && <span className="mute">Descanso</span>}
+            {t.other && <span className="wiz-other">{otherName(t.other)}</span>}
+            {!t.gym && !t.run && !t.swim && !t.bike && !t.other && <span className="mute">Descanso</span>}
           </div>
         ))}
       </div>

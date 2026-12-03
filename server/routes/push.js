@@ -82,6 +82,7 @@ export function todayLine(state, d = today()) {
   if (p.run && p.run !== 'Descanso' && p.run !== '—') parts.push(`Carrera: ${p.run}`);
   if (p.bike) parts.push(`Bici: ${p.bike}`);
   if (p.swim) parts.push(p.swim);
+  if (p.other) parts.push(p.other);
   return parts;
 }
 
