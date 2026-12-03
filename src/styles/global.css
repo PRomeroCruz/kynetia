@@ -9610,3 +9610,50 @@ button.day.sel {
     gap: 18px;
   }
 }
+
+/* Acceso: aviso legal en dos líneas limpias y ventajas en tres columnas iguales */
+.auth-legal {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  text-align: center;
+}
+.auth-legal a {
+  white-space: nowrap;
+}
+.auth-perks {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.auth-perks li {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 4px;
+  padding: 12px 6px;
+  text-align: center;
+  border-radius: 14px;
+  background: rgb(255 255 255 / 0.02);
+  border: 1px solid var(--line);
+}
+.auth-perk-ico {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin-bottom: 4px;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.auth-perks b {
+  color: var(--ink);
+  font-size: 12.5px;
+  line-height: 1.25;
+}
+.auth-perks small {
+  color: var(--mute);
+  font-size: 11.5px;
+  line-height: 1.3;
+}

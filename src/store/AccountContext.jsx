@@ -29,6 +29,17 @@ const writeMeta = (m) => {
 const hasLocalData = (s) =>
   s.workouts.length + s.runs.length + s.body.length + Object.keys(s.food).length + Object.keys(s.habits).length + s.hyroxTests.length > 0;
 
+/* Pestañas recordadas (Perfil, Entreno, Progreso…): al cerrar sesión o entrar se vuelve a empezar desde la primera */
+function clearRemembered() {
+  try {
+    Object.keys(sessionStorage)
+      .filter((k) => k.startsWith('kynetia-') && k !== 'kynetia-chunk-reload')
+      .forEach((k) => sessionStorage.removeItem(k));
+  } catch {
+    /* sin sessionStorage */
+  }
+}
+
 export function AccountProvider({ children }) {
   const { state, importData, resetData, updateSettings, notify } = useStore();
   const [user, setUser] = useState(null);
@@ -258,6 +269,7 @@ export function AccountProvider({ children }) {
   const login = useCallback(
     async (email, password) => {
       const r = await api('/auth/login', { method: 'POST', body: { email, password } });
+      clearRemembered();
       setServer('ok');
       await link(r.user);
       return r.user;
@@ -268,6 +280,7 @@ export function AccountProvider({ children }) {
   const register = useCallback(
     async (name, email, password) => {
       const r = await api('/auth/register', { method: 'POST', body: { name, email, password } });
+      clearRemembered();
       setServer('ok');
       await link(r.user);
       return r.user;
@@ -283,6 +296,7 @@ export function AccountProvider({ children }) {
     if (readMeta().dirty) throw new Error('Hay cambios sin subir y no hay conexión. Conéctate y vuelve a intentarlo.');
     await api('/auth/logout', { method: 'POST' }).catch(() => {});
     writeMeta({});
+    clearRemembered();
     skip.current = true;
     resetData();
     setUser(null);

@@ -1,7 +1,7 @@
 {
   "name": "kynetia",
   "private": true,
-  "version": "1.9.9",
+  "version": "1.9.10",
   "description": "Kynetia: planifica, registra y sigue tu entrenamiento. Entrena. Registra. Evoluciona.",
   "type": "module",
   "scripts": {

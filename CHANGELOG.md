@@ -1,5 +1,9 @@
 # Cambios
 
+## 1.9.10 · 3 dic 2026
+- Acceso: sin la frase bajo el lema; el aviso legal en dos líneas limpias («Privacidad y aviso legal» ya no se parte); las ventajas, en tres tarjetas iguales con icono, título y una línea. El correo ya no se escribe con mayúscula inicial en el móvil.
+- Al cerrar sesión o entrar, las pestañas recordadas (Perfil, Entreno, Progreso…) vuelven a la primera: Perfil abre en «Resumen».
+
 ## 1.9.9 · 3 dic 2026
 - Pantalla negra al volver a la app (iPhone): la app se abre al momento con la sesión guardada y la comprueba por detrás; las peticiones se cortan a los 12 s si la red no responde; el service worker abre la copia guardada si la red tarda más de 4 s; si falta una pieza de una versión anterior (tras publicar), recarga sola una vez; y si algo falla, sale una pantalla con «Volver a cargar» en vez de negro.
 - Dioses: en lugar de figuras, medallas con el símbolo clásico de cada uno (rayo, tridente, lechuza, maza, lira, escudo y lanza, arco y luna, caduceo, corona de laurel, martillo y yunque, diadema, bidente) en línea dorada sobre bronce, con el aro exterior girando muy despacio.

@@ -6,9 +6,9 @@ import { useAccount } from '../store/AccountContext.jsx';
 import { useStore } from '../store/StoreContext.jsx';
 
 const PERKS = [
-  ['calendario', 'Móvil y ordenador, siempre iguales'],
-  ['escudo', 'Copia segura en la nube'],
-  ['progreso', 'Entrenos, comida y progreso']
+  ['calendario', 'Móvil y ordenador', 'siempre iguales'],
+  ['escudo', 'Copia en la nube', 'nunca pierdes nada'],
+  ['progreso', 'Todo en un sitio', 'entreno y comida']
 ];
 
 export default function Acceso() {
@@ -63,7 +63,6 @@ export default function Acceso() {
         <h1 className="auth-title">
           Entrena. Registra. <em>Evoluciona.</em>
         </h1>
-        <p className="auth-sub">Tu entreno, tu comida y tu progreso en un solo sitio.</p>
       </header>
 
       <section className="auth-card card">
@@ -134,7 +133,7 @@ export default function Acceso() {
                 {mode !== 'reset' && (
                   <label>
                     Correo
-                    <input type="email" value={form.email} onChange={set('email')} autoComplete="email" required />
+                    <input type="email" value={form.email} onChange={set('email')} autoComplete="email" autoCapitalize="none" spellCheck={false} inputMode="email" required />
                   </label>
                 )}
                 {mode !== 'forgot' && (
@@ -183,17 +182,21 @@ export default function Acceso() {
                 )}
               </form>
             )}
-            <p className="skip-link">
-              Para usar Kynetia necesitas una cuenta. Es gratis y tus datos quedan guardados en la nube. · <a href="#privacidad">Privacidad y aviso legal</a>
+            <p className="skip-link auth-legal">
+              Es gratis y tus datos se guardan en la nube.
+              <a href="#privacidad">Privacidad y aviso legal</a>
             </p>
           </>
         )}
       </section>
       <ul className="auth-perks">
-        {PERKS.map(([icon, text]) => (
-          <li key={text}>
-            <Icon name={icon} size={15} />
-            {text}
+        {PERKS.map(([icon, title, text]) => (
+          <li key={title}>
+            <span className="auth-perk-ico">
+              <Icon name={icon} size={17} />
+            </span>
+            <b>{title}</b>
+            <small>{text}</small>
           </li>
         ))}
       </ul>
