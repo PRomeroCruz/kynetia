@@ -5,7 +5,7 @@
      y se actualizan por detrás.
    Sube VERSION cuando cambies este archivo.
    ========================================================= */
-const VERSION = 'kynetia-v7';
+const VERSION = 'kynetia-v8';
 const CORE = ['/', '/index.html', '/manifest.webmanifest', '/kynetia.svg', '/kynetia-192.png', '/kynetia-512.png'];
 
 self.addEventListener('install', (event) => {
@@ -31,15 +31,18 @@ self.addEventListener('fetch', (event) => {
   if (sameOrigin && url.pathname.startsWith('/api')) return; // la API siempre va a la red
 
   // Navegación: red primero, caché si no hay conexión
+  // Si la red no contesta en 4 s (móvil recién despertado), se abre la copia guardada
   if (request.mode === 'navigate') {
+    const net = fetch(request).then((res) => {
+      if (res.ok) {
+        const copy = res.clone();
+        caches.open(VERSION).then((c) => c.put('/index.html', copy));
+      }
+      return res;
+    });
+    const slow = new Promise((resolve) => setTimeout(resolve, 4000)).then(() => caches.match('/index.html'));
     event.respondWith(
-      fetch(request)
-        .then((res) => {
-          const copy = res.clone();
-          caches.open(VERSION).then((c) => c.put('/index.html', copy));
-          return res;
-        })
-        .catch(() => caches.match('/index.html'))
+      Promise.race([net.catch(() => caches.match('/index.html')), slow.then((hit) => hit || net)]).then((r) => r || net)
     );
     return;
   }

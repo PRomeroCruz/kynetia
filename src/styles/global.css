@@ -9384,32 +9384,6 @@ button.day.sel {
 .main.auth-main {
   padding-top: calc(env(safe-area-inset-top) + 18px);
 }
-/* Estatua de Nike junto al lema (solo en pantallas anchas) */
-.auth-statue {
-  display: none;
-}
-@media (min-width: 900px) {
-  .auth-side {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 190px;
-    column-gap: 8px;
-    align-content: center;
-  }
-  .auth-side > :not(.auth-statue) {
-    grid-column: 1;
-  }
-  .auth-statue {
-    display: block;
-    grid-column: 2;
-    grid-row: 1 / span 3;
-    align-self: center;
-    width: 190px;
-    height: 276px;
-    margin-left: -10px;
-    filter: drop-shadow(0 18px 40px rgb(var(--accent-rgb) / 0.18));
-  }
-}
-
 /* Franja «Entrenando en tu iPhone»: fija bajo la cabecera y con fondo opaco (no se transparenta lo de debajo) */
 .live-strip {
   background:
@@ -9433,4 +9407,206 @@ button.day.sel {
 .ex-picker-search:focus-within {
   border-color: var(--accent-line);
   box-shadow: 0 0 0 3px rgb(var(--accent-rgb) / 0.12);
+}
+
+/* Pantalla de «algo ha fallado» (nunca negro) */
+.crash {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: calc(env(safe-area-inset-top) + 24px) 20px 24px;
+  background: radial-gradient(60% 50% at 50% 0%, rgb(var(--accent-rgb) / 0.12), transparent 70%), var(--bg);
+  color: var(--ink);
+  text-align: center;
+}
+.crash-card {
+  max-width: 380px;
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+}
+.crash-mark {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #f7e6b6, var(--accent));
+  color: #15110a;
+  font: 800 26px/1 var(--font-title);
+}
+.crash h1 {
+  margin: 6px 0 0;
+  font: 700 24px/1.2 var(--font-title);
+}
+.crash p {
+  margin: 0 0 8px;
+  color: var(--mute);
+}
+
+/* Medallas de los dioses */
+.god-medal .m-ring {
+  fill:none;
+  stroke:url(#mg);
+  stroke-width:1.5;
+}
+.god-medal .m-ring2 {
+  fill:none;
+  stroke:url(#mg);
+  stroke-width:1.2;
+}
+.god-medal .m-ring3 {
+  fill:none;
+  stroke:#e2bf7a;
+  stroke-opacity:.18;
+  stroke-width:1;
+}
+.god-medal .m-disc {
+  fill:url(#md);
+}
+.god-medal .m-ticks path {
+  stroke:#e2bf7a;
+  stroke-opacity:.45;
+  stroke-width:1.2;
+}
+.god-medal .m-sym .l {
+  fill:none;
+  stroke:url(#mg);
+  stroke-width:4;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+.god-medal .m-sym .l.t {
+  stroke-width:2.4;
+}
+.god-medal .m-sym .f {
+  fill:url(#mg);
+}
+.god-medal {
+  display: block;
+  overflow: visible;
+  filter: drop-shadow(0 16px 36px rgb(0 0 0 / 0.55)) drop-shadow(0 0 28px rgb(var(--accent-rgb) / 0.12));
+}
+.god-medal .m-ticks {
+  transform-origin: 100px 100px;
+  animation: m-spin 90s linear infinite;
+}
+.god-medal .m-sym {
+  animation: m-sym-in 0.8s var(--ease) both;
+  transform-origin: 100px 100px;
+}
+@keyframes m-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes m-sym-in {
+  from {
+    opacity: 0;
+    transform: scale(0.86);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .god-medal .m-ticks,
+  .god-medal .m-sym {
+    animation: none;
+  }
+}
+
+/* =========================================================
+   Acceso (v1.9.9): una sola columna centrada, sin dibujos.
+   Logo pequeño, lema, tarjeta del formulario y tres ventajas.
+   ========================================================= */
+.main.auth-main {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(60% 40% at 50% 0%, rgb(var(--accent-rgb) / 0.13), transparent 70%),
+    radial-gradient(40% 30% at 50% 100%, rgb(var(--accent-rgb) / 0.06), transparent 70%);
+}
+.auth {
+  display: grid;
+  grid-template-columns: minmax(0, 420px);
+  justify-content: center;
+  align-content: center;
+  gap: 22px;
+  min-height: auto;
+  padding: 24px 0 32px;
+}
+.auth-head {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 10px;
+  animation: enter 0.6s var(--ease) backwards;
+}
+.auth-head .brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 6px;
+  text-decoration: none;
+}
+.auth-head .wordmark {
+  font-size: 24px;
+}
+.auth-head .auth-title {
+  margin: 0;
+  font: 600 clamp(30px, 6vw, 40px) / 1.12 var(--font-display);
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+.auth-head .auth-title em {
+  font-style: italic;
+  font-weight: 500;
+  background: linear-gradient(100deg, #f7e6b6, var(--accent) 60%, #b88a3e);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.auth-sub {
+  margin: 0;
+  color: var(--mute);
+  font-size: 15px;
+}
+.auth .auth-card {
+  padding: 26px;
+  border-radius: 22px;
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.035), rgb(255 255 255 / 0.01)), var(--card);
+  border: 1px solid var(--line);
+  box-shadow: 0 30px 60px -30px rgb(0 0 0 / 0.8), inset 0 1px 0 rgb(var(--accent-rgb) / 0.12);
+  animation: enter 0.6s var(--ease) 0.08s backwards;
+}
+.auth-perks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 18px;
+  color: var(--mute);
+  font-size: 13px;
+  animation: enter 0.6s var(--ease) 0.16s backwards;
+}
+.auth-perks li {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.auth-perks svg {
+  color: var(--accent);
+}
+@media (max-width: 899px) {
+  .auth .auth-card {
+    padding: 20px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+  }
+  .auth {
+    padding: 8px 0 24px;
+    gap: 18px;
+  }
 }

@@ -1,5 +1,10 @@
 # Cambios
 
+## 1.9.9 · 3 dic 2026
+- Pantalla negra al volver a la app (iPhone): la app se abre al momento con la sesión guardada y la comprueba por detrás; las peticiones se cortan a los 12 s si la red no responde; el service worker abre la copia guardada si la red tarda más de 4 s; si falta una pieza de una versión anterior (tras publicar), recarga sola una vez; y si algo falla, sale una pantalla con «Volver a cargar» en vez de negro.
+- Dioses: en lugar de figuras, medallas con el símbolo clásico de cada uno (rayo, tridente, lechuza, maza, lira, escudo y lanza, arco y luna, caduceo, corona de laurel, martillo y yunque, diadema, bidente) en línea dorada sobre bronce, con el aro exterior girando muy despacio.
+- Acceso rediseñado: una sola columna centrada, sin dibujos: logo pequeño, lema con «Evoluciona.» en cursiva dorada, tarjeta del formulario y tres ventajas debajo.
+
 ## 1.9.8 · 3 dic 2026
 - Sincronización en 1-3 s: un único «pulso» (`GET /api/live`, que ahora devuelve también la versión de tus datos) cada 4 s con la app a la vista (15 s si la ventana está detrás). Los cambios se suben a los 0,7 s.
 - Acceso: fuera el águila; en el ordenador, estatua de Nike (la victoria) junto al lema, con el estilo de los dioses de Hoy. En el móvil, sin emblema.

@@ -129,10 +129,20 @@ export function AccountProvider({ children }) {
   );
 
   // ¿Hay servidor y sesión abierta?
+  // Si este dispositivo ya tenía sesión, la app se abre al momento con ella (sin esperar a la red,
+  // que en el iPhone tarda al despertar) y la sesión se comprueba por detrás.
   useEffect(() => {
+    const saved = readMeta();
+    const optimistic = !!(saved.user && saved.userId === saved.user.id);
+    if (optimistic) {
+      setUser(saved.user);
+      setServer('ok');
+    }
     api('/auth/me')
       .then((r) => {
         if (r.user) return link(r.user).catch(() => {}).finally(() => setServer('ok'));
+        // La sesión caducó en el servidor: se vuelve a pedir entrar (los datos se quedan en el dispositivo)
+        setUser(null);
         setServer('ok');
       })
       .catch((e) => {
@@ -142,7 +152,7 @@ export function AccountProvider({ children }) {
           setUser(meta.user);
           setSync({ status: 'offline', at: null });
           setServer('offline');
-        } else setServer(e.offline ? 'offline' : 'none');
+        } else if (!optimistic) setServer(e.offline ? 'offline' : 'none');
       });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

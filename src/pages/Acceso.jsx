@@ -1,15 +1,14 @@
 import { useEffect, useState } from 'react';
 import { api } from '../lib/api.js';
-import GodStatue, { GODS } from '../components/GodStatue.jsx';
 import Logo from '../components/Logo.jsx';
 import Icon from '../components/Icon.jsx';
 import { useAccount } from '../store/AccountContext.jsx';
 import { useStore } from '../store/StoreContext.jsx';
 
 const PERKS = [
-  ['calendario', 'Tus datos en el móvil y en el ordenador, siempre iguales'],
-  ['escudo', 'Copia segura en la nube: si cambias de móvil, no pierdes nada'],
-  ['progreso', 'Tus entrenos, comidas y progreso, sincronizados solos']
+  ['calendario', 'Móvil y ordenador, siempre iguales'],
+  ['escudo', 'Copia segura en la nube'],
+  ['progreso', 'Entrenos, comida y progreso']
 ];
 
 export default function Acceso() {
@@ -56,26 +55,16 @@ export default function Acceso() {
 
   return (
     <div className="auth">
-      <aside className="auth-side">
+      <header className="auth-head">
         <a className="brand" href="#hoy">
-          <Logo size={52} />
+          <Logo size={40} />
           <span className="wordmark">Kynetia</span>
         </a>
-        <h1 className="auth-title">Entrena. Registra. Evoluciona.</h1>
-        <div className="auth-statue" aria-hidden="true">
-          <GodStatue god={GODS.find((g) => g.id === 'nike')} size="100%" />
-        </div>
-        <ul className="perks">
-          {PERKS.map(([icon, text]) => (
-            <li key={text}>
-              <span className="pal-icon">
-                <Icon name={icon} size={16} />
-              </span>
-              {text}
-            </li>
-          ))}
-        </ul>
-      </aside>
+        <h1 className="auth-title">
+          Entrena. Registra. <em>Evoluciona.</em>
+        </h1>
+        <p className="auth-sub">Tu entreno, tu comida y tu progreso en un solo sitio.</p>
+      </header>
 
       <section className="auth-card card">
         {user ? (
@@ -200,6 +189,14 @@ export default function Acceso() {
           </>
         )}
       </section>
+      <ul className="auth-perks">
+        {PERKS.map(([icon, text]) => (
+          <li key={text}>
+            <Icon name={icon} size={15} />
+            {text}
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

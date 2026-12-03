@@ -24,7 +24,7 @@ import { reminders } from '../lib/reminders.js';
 import Confetti from '../components/Confetti.jsx';
 import { goalProgress } from '../lib/progress.js';
 import Emblem from '../components/Emblem.jsx';
-import GodStatue, { GODS } from '../components/GodStatue.jsx';
+import GodMedal, { GODS } from '../components/GodMedal.jsx';
 import { LESSONS, lessonIndex } from '../data/lessons.js';
 import { useWorkout } from '../store/WorkoutContext.jsx';
 import WeeklyCard from '../components/WeeklyCard.jsx';
@@ -430,7 +430,7 @@ function Lesson({ side = false, fixed = false }) {
     <section className={`card lesson ${side ? 'lesson-side' : ''} ${fixed ? 'lesson-fixed' : ''}`} aria-label="Lección de los antiguos">
       <div className="lesson-hero" aria-hidden="true">
         <div className="lesson-coin" key={i}>
-          <GodStatue god={god} size="100%" />
+          <GodMedal god={god} size="100%" />
         </div>
         {side && (
           <div className="lesson-god" key={`g${i}`}>

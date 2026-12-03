@@ -11,20 +11,27 @@ export class ApiError extends Error {
   }
 }
 
-export async function api(path, { method = 'GET', body } = {}) {
+export async function api(path, { method = 'GET', body, timeout = 12000 } = {}) {
   let res;
+  // Si la red no responde (p. ej. el móvil recién despertado), se corta a los 12 s en vez de esperar sin fin
+  const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const t = ctrl && setTimeout(() => ctrl.abort(), timeout);
   try {
     res = await fetch(`/api${path}`, {
       method,
       credentials: 'same-origin',
+      cache: 'no-store',
+      signal: ctrl?.signal,
       headers: body ? { 'Content-Type': 'application/json' } : undefined,
       body: body ? JSON.stringify(body) : undefined
     });
   } catch {
+    clearTimeout(t);
     const e = new ApiError('Sin conexión con el servidor.', 0);
     e.offline = true;
     throw e;
   }
+  clearTimeout(t);
   const type = res.headers.get('content-type') || '';
   if (!type.includes('application/json')) {
     // Sin API detrás (p. ej. `vite preview` o un hosting sin servidor)
