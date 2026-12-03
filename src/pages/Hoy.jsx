@@ -24,7 +24,7 @@ import { reminders } from '../lib/reminders.js';
 import Confetti from '../components/Confetti.jsx';
 import { goalProgress } from '../lib/progress.js';
 import Emblem from '../components/Emblem.jsx';
-import GodCoin, { GODS } from '../components/GodCoin.jsx';
+import GodStatue, { GODS } from '../components/GodStatue.jsx';
 import { LESSONS, lessonIndex } from '../data/lessons.js';
 import { useWorkout } from '../store/WorkoutContext.jsx';
 import { currentMeal, templateMacros, templatesOf } from '../lib/nutrition.js';
@@ -418,7 +418,7 @@ function Lesson({ side = false, fixed = false }) {
     <section className={`card lesson ${side ? 'lesson-side' : ''} ${fixed ? 'lesson-fixed' : ''}`} aria-label="Lección de los antiguos">
       <div className="lesson-hero" aria-hidden="true">
         <div className="lesson-coin" key={i}>
-          <GodCoin god={god} size="100%" />
+          <GodStatue god={god} size="100%" />
         </div>
         {side && (
           <div className="lesson-god" key={`g${i}`}>
@@ -441,10 +441,12 @@ function Lesson({ side = false, fixed = false }) {
           </span>
         </div>
         <figure className="lesson-fig" key={`q${i}`}>
+          <span className="lesson-mark" aria-hidden="true">“</span>
           <blockquote>{l.q}</blockquote>
           <figcaption>
             <span className="lesson-rule" aria-hidden="true" />
-            {l.a}
+            <span className="lesson-author">{l.a}</span>
+            <span className="lesson-rule" aria-hidden="true" />
           </figcaption>
         </figure>
         <div className="lesson-apply" key={`a${i}`}>

@@ -8818,3 +8818,158 @@ button.day.sel {
 .god-coin .gc-edge {
   fill: url(#gc-rim);
 }
+
+/* Estatua del dios (columna de la lección) */
+.god-statue .st-disc {
+  fill:#e2bf7a;
+  opacity:.05;
+}
+.god-statue .st-ring {
+  fill:none;
+  stroke:#e2bf7a;
+  stroke-opacity:.35;
+  stroke-width:1.2;
+}
+.god-statue .st-halo rect {
+  fill:#e2bf7a;
+  opacity:.14;
+}
+.god-statue .st-body path,.god-statue .st-body circle {
+  fill:url(#st-gold);
+}
+.god-statue .st-hair,.god-statue .st-beard {
+  fill:url(#st-gold);
+}
+.god-statue .st-staff {
+  fill:none;
+  stroke:url(#st-gold);
+  stroke-width:4;
+  stroke-linecap:round;
+}
+.god-statue .st-staff.thin {
+  stroke-width:3.5;
+  stroke-linejoin:round;
+}
+.god-statue .st-attr {
+  fill:url(#st-gold);
+  stroke:#14100a;
+  stroke-width:1.2;
+}
+.god-statue .st-base {
+  fill:url(#st-gold);
+}
+.god-statue .st-knots circle {
+  fill:#14100a;
+  opacity:.5;
+}
+.god-statue .st-cut path {
+  fill:none;
+  stroke:#14100a;
+  stroke-opacity:.55;
+  stroke-width:1.6;
+  stroke-linecap:round;
+}
+.god-statue {
+  display: block;
+  overflow: visible;
+}
+.god-statue .st-wrap {
+  animation: st-rise 1s var(--ease) both;
+}
+.god-statue .st-halo {
+  animation: ga-fade 1.2s ease 0.2s both;
+}
+@keyframes st-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .god-statue .st-wrap,
+  .god-statue .st-halo {
+    animation: none;
+  }
+}
+
+/* La estatua en el panel: a todo el alto del panel */
+.lesson-coin {
+  aspect-ratio: 200 / 290;
+}
+.lesson-side .lesson-coin {
+  width: auto;
+  height: 330px;
+  aspect-ratio: 200 / 290;
+}
+@media (min-width: 761px) {
+  .lesson:not(.lesson-side) .lesson-coin {
+    right: 50%;
+    translate: 50% 0;
+  }
+}
+
+/* La frase: centrada, con comilla grande, cursiva y autor entre filetes */
+.lesson .lesson-fig {
+  text-align: center;
+  margin-top: 6px;
+}
+.lesson .lesson-fig::before {
+  content: none;
+}
+.lesson-mark {
+  display: block;
+  height: 38px;
+  font: 600 72px/1 var(--font-display);
+  color: var(--accent);
+  opacity: 0.85;
+}
+.lesson .lesson-fig blockquote {
+  font: italic 400 clamp(21px, 2.1vw, 28px) / 1.38 var(--font-display);
+  letter-spacing: 0;
+  color: var(--ink);
+  text-wrap: balance;
+}
+.lesson-side .lesson-fig blockquote {
+  font-size: 22px;
+}
+.lesson .lesson-fig figcaption {
+  justify-content: center;
+  gap: 12px;
+  margin-top: 16px;
+  font-size: 11.5px;
+  letter-spacing: 0.24em;
+}
+.lesson .lesson-rule {
+  width: 34px;
+  background: linear-gradient(90deg, transparent, var(--accent));
+}
+.lesson .lesson-fig figcaption .lesson-rule:last-child {
+  background: linear-gradient(90deg, var(--accent), transparent);
+}
+.lesson .lesson-top {
+  justify-content: center;
+  gap: 14px;
+}
+.lesson-side .lesson-top {
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.lesson .lesson-apply,
+.lesson .lesson-nav {
+  margin-left: auto;
+  margin-right: auto;
+}
+.lesson .lesson-nav,
+.lesson .lesson-apply {
+  width: 100%;
+}
+.lesson .lesson-top {
+  flex-wrap: wrap;
+}
+@media (max-width: 760px) {
+  .lesson .lesson-god-tag {
+    width: 100%;
+    justify-content: center;
+  }
+}
