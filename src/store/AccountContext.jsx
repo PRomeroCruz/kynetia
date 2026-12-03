@@ -167,7 +167,7 @@ export function AccountProvider({ children }) {
     return () => window.removeEventListener('storage', onStorage);
   }, []);
 
-  // Cada cambio local se sube 1,5 s después
+  // Cada cambio local se sube casi al momento (0,7 s, para agrupar varios toques seguidos)
   useEffect(() => {
     if (skip.current) {
       skip.current = false;
@@ -177,37 +177,55 @@ export function AccountProvider({ children }) {
     if (!meta.userId) return;
     writeMeta({ ...meta, dirty: true });
     clearTimeout(timer.current);
-    timer.current = setTimeout(() => push(), 1500);
+    timer.current = setTimeout(() => push(), 700);
   }, [state, push]);
 
-  // Al volver a la app, al recuperar la conexión y, mientras está a la vista, cada 20 s:
-  // así lo que apuntas en el móvil aparece solo en el ordenador (y al revés) sin recargar
+  // «Pulso»: mientras la app está a la vista pregunta al servidor cada 4 s (15 s si la ventana
+  // está detrás de otra) si hay datos nuevos o un entreno en marcha en otro dispositivo.
+  // Así lo que haces en el móvil aparece en el ordenador en unos segundos, sin recargar.
+  const [remoteLive, setRemoteLive] = useState(null);
   useEffect(() => {
-    if (!user) return undefined;
+    if (!user) {
+      setRemoteLive(null);
+      return undefined;
+    }
+    let alive = true;
+    let timerId;
     let retry;
+    let fails = 0;
+    const beat = async () => {
+      clearTimeout(timerId);
+      if (document.visibilityState === 'visible') {
+        try {
+          const r = await api('/live');
+          fails = 0;
+          if (!alive) return;
+          setRemoteLive(r.live || null);
+          if ((r.version || 0) > (readMeta().version || 0) && !busy.current) pull();
+        } catch {
+          fails += 1;
+        }
+      }
+      if (!alive) return;
+      // Si el servidor falla, se espera más antes de volver a preguntar
+      const base = document.hasFocus() ? 4000 : 15000;
+      timerId = setTimeout(beat, fails ? Math.min(60000, base * 2 ** fails) : base);
+    };
     const refresh = () => {
       if (document.visibilityState !== 'visible') return;
-      pull();
+      beat();
       // En el iPhone, al volver de segundo plano la red tarda un momento: segundo intento
       clearTimeout(retry);
       retry = setTimeout(pull, 2500);
     };
-    const check = async () => {
-      if (document.visibilityState !== 'visible' || busy.current) return;
-      try {
-        const r = await api('/data/version');
-        if (r.version > (readMeta().version || 0)) pull();
-      } catch {
-        /* sin conexión: se intenta en la siguiente vuelta */
-      }
-    };
-    const every = setInterval(check, 20000);
+    beat();
     document.addEventListener('visibilitychange', refresh);
     window.addEventListener('focus', refresh);
     window.addEventListener('pageshow', refresh);
     window.addEventListener('online', refresh);
     return () => {
-      clearInterval(every);
+      alive = false;
+      clearTimeout(timerId);
       clearTimeout(retry);
       document.removeEventListener('visibilitychange', refresh);
       window.removeEventListener('focus', refresh);
@@ -301,8 +319,8 @@ export function AccountProvider({ children }) {
   );
 
   const value = useMemo(
-    () => ({ user, server, sync, conflict, login, register, resetPassword, logout, resolveConflict, syncNow: () => (readMeta().dirty ? push() : pull()), changeName, changePassword, deleteAccount }),
-    [user, server, sync, conflict, login, register, resetPassword, logout, resolveConflict, push, pull, changeName, changePassword, deleteAccount]
+    () => ({ user, server, sync, conflict, remoteLive, login, register, resetPassword, logout, resolveConflict, syncNow: () => (readMeta().dirty ? push() : pull()), changeName, changePassword, deleteAccount }),
+    [user, server, sync, conflict, remoteLive, login, register, resetPassword, logout, resolveConflict, push, pull, changeName, changePassword, deleteAccount]
   );
 
   return <AccountContext.Provider value={value}>{children}</AccountContext.Provider>;

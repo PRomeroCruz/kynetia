@@ -1,5 +1,10 @@
 # Cambios
 
+## 1.9.8 · 3 dic 2026
+- Sincronización en 1-3 s: un único «pulso» (`GET /api/live`, que ahora devuelve también la versión de tus datos) cada 4 s con la app a la vista (15 s si la ventana está detrás). Los cambios se suben a los 0,7 s.
+- Acceso: fuera el águila; en el ordenador, estatua de Nike (la victoria) junto al lema, con el estilo de los dioses de Hoy. En el móvil, sin emblema.
+- «Añadir ejercicio»: el buscador ya no muestra un segundo recuadro amarillo por dentro al escribir.
+
 ## 1.9.7 · 3 dic 2026
 - Sincronización automática: lo que apuntas en un dispositivo aparece solo en el otro, sin recargar (comprueba cada 20 s si hay cambios con `GET /api/data/version`, y también al volver a la app o a la ventana).
 - Versiones nuevas: al publicar, la app se actualiza sola la siguiente vez que la abres (también en el iPhone).

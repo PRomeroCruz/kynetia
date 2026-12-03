@@ -25,9 +25,9 @@ async function swReg() {
 }
 
 export function WorkoutProvider({ children }) {
-  const { user } = useAccount();
+  const account = useAccount();
+  const { user } = account;
   const [draft, setDraft] = useLocalState('kynetia-draft', null);
-  const [remote, setRemote] = useState(null); // sesión abierta en otro dispositivo
   const [serverAlarm, setServerAlarm] = useState(false); // el servidor avisará al acabar el descanso
   const draftRef = useRef(draft);
   draftRef.current = draft;
@@ -56,35 +56,8 @@ export function WorkoutProvider({ children }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [summary, user?.id]);
 
-  // ¿Estás entrenando en otro dispositivo? (se mira al abrir, al volver y cada 30 s)
-  useEffect(() => {
-    if (!user || draft) {
-      setRemote(null);
-      return undefined;
-    }
-    let alive = true;
-    let fails = 0;
-    const look = () => {
-      // Si el servidor falla varias veces seguidas, deja de preguntar hasta la próxima vez que abras la app
-      if (document.visibilityState !== 'visible' || fails >= 3) return;
-      api('/live')
-        .then((r) => {
-          fails = 0;
-          if (alive) setRemote(r.live);
-        })
-        .catch(() => {
-          fails += 1;
-        });
-    };
-    look();
-    const id = setInterval(look, 30000);
-    document.addEventListener('visibilitychange', look);
-    return () => {
-      alive = false;
-      clearInterval(id);
-      document.removeEventListener('visibilitychange', look);
-    };
-  }, [user, draft]);
+  // ¿Estás entrenando en otro dispositivo? Lo trae el «pulso» de la cuenta (cada pocos segundos)
+  const remote = draft ? null : account.remoteLive;
 
   // Botón «Serie hecha» de la notificación (Android)
   useEffect(() => {

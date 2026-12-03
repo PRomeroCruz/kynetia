@@ -60,12 +60,15 @@ router.get(
   '/',
   requireUser,
   handle(async (req, res) => {
+    // Una sola consulta para el «pulso» de los dispositivos: sesión en directo + versión de los datos
     const { rows } = await query(
-      `SELECT data, updated_at FROM live_sessions
-        WHERE user_id = $1 AND data IS NOT NULL AND updated_at > now() - interval '${STALE_HOURS} hours'`,
+      `SELECT l.data, l.updated_at, (SELECT version FROM user_data WHERE user_id = $1) AS version
+         FROM (SELECT 1) one
+         LEFT JOIN live_sessions l
+           ON l.user_id = $1 AND l.data IS NOT NULL AND l.updated_at > now() - interval '${STALE_HOURS} hours'`,
       [req.user.id]
     );
-    res.json({ live: rows[0]?.data || null, updatedAt: rows[0]?.updated_at || null });
+    res.json({ live: rows[0]?.data || null, updatedAt: rows[0]?.updated_at || null, version: rows[0]?.version || 0 });
   })
 );
 

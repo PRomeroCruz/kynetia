@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api } from '../lib/api.js';
-import Aquila from '../components/Aquila.jsx';
+import GodStatue, { GODS } from '../components/GodStatue.jsx';
 import Logo from '../components/Logo.jsx';
 import Icon from '../components/Icon.jsx';
 import { useAccount } from '../store/AccountContext.jsx';
@@ -57,12 +57,14 @@ export default function Acceso() {
   return (
     <div className="auth">
       <aside className="auth-side">
-        <Aquila size={150} className="auth-emblem" />
         <a className="brand" href="#hoy">
           <Logo size={52} />
           <span className="wordmark">Kynetia</span>
         </a>
         <h1 className="auth-title">Entrena. Registra. Evoluciona.</h1>
+        <div className="auth-statue" aria-hidden="true">
+          <GodStatue god={GODS.find((g) => g.id === 'nike')} size="100%" />
+        </div>
         <ul className="perks">
           {PERKS.map(([icon, text]) => (
             <li key={text}>
