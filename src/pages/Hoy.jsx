@@ -1,6 +1,5 @@
 import CountUp from '../components/CountUp.jsx';
 import { useEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
 import Ring from '../components/Ring.jsx';
 import { useStore } from '../store/StoreContext.jsx';
 import { dayPlan, phaseOf } from '../lib/plan.js';
@@ -260,12 +259,13 @@ export default function Hoy() {
   );
 
   // En pantallas anchas la lección va en una columna a la izquierda, a todo el alto
-  if (layout === 'gutter') return (
-    <>
-      {createPortal(<Lesson side fixed />, document.body)}
-      {page}
-    </>
-  );
+  if (layout === 'gutter')
+    return (
+      <div className="hoy-gutter">
+        <Lesson side fixed />
+        {page}
+      </div>
+    );
   if (layout === 'split')
     return (
       <div className="hoy-split">

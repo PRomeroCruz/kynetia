@@ -4,7 +4,8 @@
 - Hoy: puedes ir a días anteriores (flechas o tocando un día de la semana, hasta 30 días atrás) y completar lo que se te olvidó: agua, pasos, sueño, creatina, peso, energía, marcas de entreno y comida de ese día. La racha se recalcula.
 - Perfil: la foto se cambia o se elimina tocando el círculo; fuera «Editar perfil» y «Quitar foto».
 - Ajustes · Cuerpo: Altura, Edad y Grasa en una fila y «Sexo» como selector Hombre / Mujer que siempre se lee entero.
-- Lección: en el ordenador sale en una columna vertical a la izquierda, a todo el alto de la pantalla (moneda, dios, frase, «Para hoy» y flechas). En pantallas muy anchas va en el hueco libre de la izquierda y se queda fija al bajar; en el móvil, como tarjeta.
+- Lección: en el ordenador sale en una columna vertical a la izquierda, a todo el alto de la pantalla (moneda, dios, frase, «Para hoy» y flechas). En pantallas muy anchas va en el hueco libre de la izquierda; se mueve con la página como el resto de tarjetas. En el móvil, como tarjeta.
+- Moneda nueva: busto dorado de perfil con corona de laurel, rizos y barba sobre bronce oscuro, con el rayo de Zeus, el tridente de Poseidón o la maza de Heracles detrás.
 
 ## 1.9.4 · 2 dic 2026
 - Lección de los antiguos: panel izquierdo a todo el alto con una moneda griega (perfil de Zeus, Heracles o Poseidón) que se acuña al aparecer y un brillo que la recorre.

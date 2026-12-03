@@ -8695,7 +8695,7 @@ button.day.sel {
   position: relative;
   inset: auto;
   translate: none;
-  width: min(100%, 230px);
+  width: min(100%, 260px);
   aspect-ratio: 1;
 }
 .lesson-side .lesson-god {
@@ -8733,4 +8733,88 @@ button.day.sel {
   left: 0;
   right: 0;
   bottom: 0;
+}
+
+/* v1.9.5b · La lección se mueve con la página, como el resto de tarjetas (nada flotante) */
+.lesson.lesson-side {
+  position: relative;
+  top: auto;
+  height: auto;
+  align-self: stretch;
+  overflow: hidden;
+}
+.hoy-split {
+  align-items: stretch;
+}
+.hoy-gutter {
+  position: relative;
+}
+.lesson.lesson-side.lesson-fixed {
+  --g: calc((100vw - 1240px) / 2 + 4vw);
+  --w: min(360px, calc(var(--g) - 48px));
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: auto;
+  right: calc(100% + 24px);
+  width: var(--w);
+  height: auto;
+}
+
+/* Moneda nueva: busto dorado sobre bronce oscuro */
+.god-coin .gc-beads circle {
+  fill: #e2bf7a;
+  opacity: 0.55;
+}
+.god-coin .gc-bust path {
+  fill: url(#gc-gold);
+}
+.god-coin .gc-cut path {
+  fill: none;
+  stroke: #3a2a10;
+  stroke-opacity: 0.75;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.god-coin .gc-laurel path {
+  fill: #3a2a10;
+  fill-opacity: 0.7;
+}
+.god-coin .gc-laurel .gc-band {
+  fill: none;
+  stroke: #3a2a10;
+  stroke-opacity: 0.6;
+  stroke-width: 2;
+}
+.god-coin .gc-attr {
+  fill: url(#gc-gold);
+  opacity: 0.3;
+}
+.god-coin .gc-attr.is-line {
+  fill: none;
+  stroke: url(#gc-gold);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.god-coin .gc-figure {
+  animation: gc-rise 1s var(--ease) both;
+}
+@keyframes gc-rise {
+  from {
+    opacity: 0;
+    transform: translate(6px, 18px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(6px, 6px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .god-coin .gc-figure {
+    animation: none;
+  }
+}
+.god-coin .gc-edge {
+  fill: url(#gc-rim);
 }
