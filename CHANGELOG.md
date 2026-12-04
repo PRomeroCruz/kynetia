@@ -1,5 +1,15 @@
 # Cambios
 
+## 1.20.0 · 4 dic 2026
+- **«Pésate en ayunas» te lleva a pesarte**: abre Progreso → Cuerpo y metabolismo, baja hasta Peso y deja el cursor en la casilla (también desde la notificación). Nuevo atajo `#pesar`.
+- **Asistente de dieta en el móvil**: arreglado el desplegable que se quedaba abierto. Era porque cada opción estaba dentro de una etiqueta `<label>` y el toque «rebotaba» al botón y volvía a abrirlo (el de entreno no usaba `<label>`, por eso iba bien). Corregido en el asistente y en el selector para todos los casos.
+- **Hoy**: el sueño cuenta como hecho al apuntarlo (aunque no llegues a tus horas) y el peso enseña «Registrado» como el resto: círculo y etiqueta ya van siempre a la par.
+- **Retos en Hoy**: una línea con cómo vas en cada reto en marcha («Vas ganando a Antonio: 12 km a 8 · quedan 3 días»).
+- **Lista de la compra** en el asistente de dieta: lo de ese día para 1, 3 o 7 días, sumado por alimento y con botón para copiarla.
+- **Avisos en hora de España todo el año**: cada aviso tiene una tarea de invierno y otra de verano y solo envía la que cae en su hora (9, 17 y 20 h).
+- **Informe para imprimir**: siempre en blanco, con tema oscuro o claro, y sin el asistente ni la lengüeta.
+- **Pruebas de la API para amigos, retos y privacidad** dentro de `tests/api.test.js`.
+
 ## 1.19.0 · 4 dic 2026
 - **Hoy**: los deportes del día llevan botón («Entrenar» en gimnasio, «Registrar» en el resto) que te lleva a apuntarlo; al registrarlo pasa solo a «Registrado».
 - **Claves para conseguirlo** (Metabolismo): pestañas con los tres objetivos (Definir, Mantener y Volumen limpio), tus números para cada uno (calorías, proteína y ritmo semanal en kilos) y sus cinco claves en lista.

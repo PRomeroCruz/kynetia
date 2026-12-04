@@ -18,7 +18,7 @@ export function reminders(state, now = new Date()) {
   const out = [];
 
   if (s.peso !== false && WEIGH_DAYS.includes(dowOf(d)) && hour >= 7 && hour < 13 && !state.body.some((b) => b.d === d && b.peso != null))
-    out.push({ key: 'peso', icon: 'balanza', title: 'Toca pesarte', text: 'En ayunas y después del baño. Tarda 10 segundos.', href: '#hoy' });
+    out.push({ key: 'peso', icon: 'balanza', title: 'Toca pesarte', text: 'En ayunas y después del baño. Tarda 10 segundos.', href: '#pesar' });
 
   if (plan.gym && hour >= 17 && !h.gymDone && !state.workouts.some((w) => w.d === d))
     out.push({ key: 'gym', icon: 'pesa', title: `Te falta el gimnasio`, text: `Hoy toca ${plan.gym} · ${routineName(plan.gym)}.`, href: '#entreno' });

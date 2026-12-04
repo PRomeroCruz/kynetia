@@ -43,7 +43,8 @@ export default function CenterPicker({ value, options, onChange, label = 'Elegir
           </span>
         </button>
         {open && (
-          <div className="pick-drop" role="listbox" aria-label={title}>
+          // preventDefault: si el selector está dentro de un <label>, el toque en una opción no debe «rebotar» al botón y reabrirlo
+          <div className="pick-drop" role="listbox" aria-label={title} onClick={(e) => e.preventDefault()}>
             {options.length > 10 && <input type="search" className="sport-pick-search" placeholder="Buscar…" aria-label="Buscar" value={q} onChange={(e) => setQ(e.target.value)} />}
             {shown.map(([v, n, e]) => (
               <button key={v} type="button" role="option" aria-selected={v === value} className={v === value ? 'on' : ''} onClick={() => pick(v)}>
@@ -64,7 +65,16 @@ export default function CenterPicker({ value, options, onChange, label = 'Elegir
         </span>
       </button>
       {open && (
-        <div className="sport-pick-modal" role="dialog" aria-modal="true" aria-label={title} onClick={(e) => e.target === e.currentTarget && setOpen(false)}>
+        <div
+          className="sport-pick-modal"
+          role="dialog"
+          aria-modal="true"
+          aria-label={title}
+          onClick={(e) => {
+            e.preventDefault(); // dentro de un <label>, que el toque no reabra la ventana
+            if (e.target === e.currentTarget) setOpen(false);
+          }}
+        >
           <div className="sport-pick-box">
             <div className="row between">
               <h2 className="no-margin">{title}</h2>

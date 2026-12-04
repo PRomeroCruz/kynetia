@@ -71,3 +71,14 @@
   .iv-target { grid-template-columns: 1fr; }
 }
 .wiz-other, .week-days .other { color: #f08a6c; font-weight: 600; }
+
+/* Hoy: tus retos en marcha */
+.chl-strip { display: grid; gap: 8px; padding: 14px 18px; color: var(--ink); text-decoration: none; }
+.chl-strip:hover { border-color: var(--accent-line); }
+.chl-strip ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.chl-strip li { display: grid; grid-template-columns: minmax(170px, auto) 1fr auto; gap: 12px; align-items: baseline; }
+.chl-strip li b { font-size: 14.5px; }
+.chl-strip li b.win { color: var(--g1); }
+.chl-strip li span { color: var(--mute); font-size: 13.5px; }
+.chl-strip li small { color: var(--mute); font-size: 12px; font-weight: 600; white-space: nowrap; }
+@media (max-width: 640px) { .chl-strip li { grid-template-columns: 1fr auto; } .chl-strip li span { grid-column: 1 / -1; grid-row: 2; } }

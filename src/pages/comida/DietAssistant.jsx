@@ -5,7 +5,7 @@ import { addDays, formatLong, today } from '../../lib/dates.js';
 import { unitOf } from '../../lib/nutrition.js';
 import AssistDock from '../../components/AssistDock.jsx';
 import Select from '../../components/Select.jsx';
-import { ALLERGENS, BUDGETS, DIETS, FOCUS, TIMES, generateDiet, rerollMeal } from '../../lib/dietplan.js';
+import { ALLERGENS, BUDGETS, DIETS, FOCUS, TIMES, generateDiet, rerollMeal, shoppingList } from '../../lib/dietplan.js';
 
 const fmt = (n) => Math.round(n).toLocaleString('es-ES');
 const label = (n) => n.replace(' (ml)', '');
@@ -25,6 +25,7 @@ export default function DietAssistant({ onSent }) {
   const [seed, setSeed] = useState(() => Date.now() % 100000);
   const [day, setDay] = useState(today());
   const [view, setView] = useState(false);
+  const [shopDays, setShopDays] = useState(7);
   const set = (k, v) => setO((x) => ({ ...x, [k]: v }));
   const toggleAllergen = (a) => set('alergias', o.alergias.includes(a) ? o.alergias.filter((x) => x !== a) : [...o.alergias, a]);
 
@@ -70,8 +71,8 @@ export default function DietAssistant({ onSent }) {
               ))}
             </div>
           </div>
-          <label>
-            Prioridad
+          <div className="diet-field">
+            <span>Prioridad</span>
             <Select inline title="Prioridad" value={o.enfoque} onChange={(e) => set('enfoque', e.target.value)}>
               {Object.entries(FOCUS).map(([k, f]) => (
                 <option key={k} value={k}>
@@ -79,9 +80,9 @@ export default function DietAssistant({ onSent }) {
                 </option>
               ))}
             </Select>
-          </label>
-          <label>
-            Tipo de alimentación
+          </div>
+          <div className="diet-field">
+            <span>Tipo de alimentación</span>
             <Select inline title="Tipo de alimentación" value={o.dieta} onChange={(e) => set('dieta', e.target.value)}>
               {Object.entries(DIETS).map(([k, f]) => (
                 <option key={k} value={k}>
@@ -89,9 +90,9 @@ export default function DietAssistant({ onSent }) {
                 </option>
               ))}
             </Select>
-          </label>
-          <label>
-            Tiempo para cocinar
+          </div>
+          <div className="diet-field">
+            <span>Tiempo para cocinar</span>
             <Select inline title="Tiempo para cocinar" value={o.tiempo} onChange={(e) => set('tiempo', e.target.value)}>
               {Object.entries(TIMES).map(([k, [n]]) => (
                 <option key={k} value={k}>
@@ -99,9 +100,9 @@ export default function DietAssistant({ onSent }) {
                 </option>
               ))}
             </Select>
-          </label>
-          <label>
-            Presupuesto
+          </div>
+          <div className="diet-field">
+            <span>Presupuesto</span>
             <Select inline title="Presupuesto" value={o.presupuesto} onChange={(e) => set('presupuesto', e.target.value)}>
               {Object.entries(BUDGETS).map(([k, [n]]) => (
                 <option key={k} value={k}>
@@ -109,7 +110,7 @@ export default function DietAssistant({ onSent }) {
                 </option>
               ))}
             </Select>
-          </label>
+          </div>
           <div className="diet-field">
             <span>Alergias o intolerancias</span>
             <div className="chip-pick">
@@ -187,18 +188,53 @@ export default function DietAssistant({ onSent }) {
           </ol>
 
           <div className="diet-send">
-            <label>
-              Pasarla a mi diario de
+            <div className="diet-field">
+              <span>Pasarla a mi diario de</span>
               <Select inline title="Pasarla a mi diario de" value={day} onChange={(e) => setDay(e.target.value)}>
                 <option value={today()}>Hoy</option>
                 <option value={addDays(today(), 1)}>Mañana</option>
                 <option value={addDays(today(), 2)}>Pasado mañana</option>
               </Select>
-            </label>
+            </div>
             <button type="button" className="btn primary" onClick={send}>
               Pasar a mi diario
             </button>
             <small className="mute">Quedan como «previstas»: las marcas con ✓ cuando te las comes, o cambias un alimento por otro.</small>
+          </div>
+
+          {/* Lista de la compra para repetir este día varios días */}
+          <div className="diet-shop">
+            <div className="row between">
+              <div>
+                <p className="eyebrow no-margin">Lista de la compra</p>
+                <small className="mute">Si repites este día:</small>
+              </div>
+              <div className="chl-days diet-shop-days" role="radiogroup" aria-label="Días">
+                {[1, 3, 7].map((n) => (
+                  <button key={n} type="button" role="radio" aria-checked={shopDays === n} className={shopDays === n ? 'on' : ''} onClick={() => setShopDays(n)}>
+                    {n === 1 ? '1 día' : `${n} días`}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <ul className="diet-shop-list">
+              {shoppingList(plan, shopDays).map((x) => (
+                <li key={x.n}>
+                  <span>{x.n}</span>
+                  <b>{x.amount}</b>
+                </li>
+              ))}
+            </ul>
+            <button
+              type="button"
+              className="btn ghost small-btn"
+              onClick={() => {
+                const txt = `Lista de la compra (${shopDays} ${shopDays === 1 ? 'día' : 'días'})\n` + shoppingList(plan, shopDays).map((x) => `- ${x.n}: ${x.amount}`).join('\n');
+                navigator.clipboard?.writeText(txt).then(() => notify('Lista copiada: pégala en tus notas o en WhatsApp'), () => notify('No se ha podido copiar'));
+              }}
+            >
+              Copiar la lista
+            </button>
           </div>
         </section>
   );

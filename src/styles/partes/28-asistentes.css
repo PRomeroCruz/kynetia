@@ -252,3 +252,14 @@ input, textarea, select, [contenteditable='true'] { -webkit-user-select: text; u
 :root[data-theme='light'] .pick-drop button:hover { background: rgb(0 0 0 / 0.04); }
 .pick-drop .sport-pick-search { margin: 0 0 4px; }
 .sport-pick-modal { z-index: 110; }
+
+/* Lista de la compra del asistente de dieta */
+.diet-shop { display: grid; gap: 10px; margin-top: 16px; padding: 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--card-2); }
+.diet-shop .row { gap: 10px; flex-wrap: wrap; }
+.diet-shop-days { grid-template-columns: repeat(3, minmax(70px, 1fr)); }
+.diet-shop-days button { min-height: 38px; font-size: 13px; }
+.diet-shop-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 18px; }
+.diet-shop-list li { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+.diet-shop-list b { white-space: nowrap; }
+.diet-shop > .btn { justify-self: start; }
+@media (max-width: 600px) { .diet-shop-list { grid-template-columns: 1fr; } }

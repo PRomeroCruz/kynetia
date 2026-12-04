@@ -30,6 +30,7 @@ import { readiness, targetOfDay } from '../lib/readiness.js';
 import { nextQuote, quotePool } from '../data/quotes.js';
 import { useWorkout } from '../store/WorkoutContext.jsx';
 import WeeklyCard from '../components/WeeklyCard.jsx';
+import ChallengeStrip from '../components/ChallengeStrip.jsx';
 import { weeklySummary } from '../lib/weekly.js';
 import { currentMeal, templateMacros, templatesOf } from '../lib/nutrition.js';
 
@@ -90,6 +91,7 @@ export default function Hoy() {
       {party > 0 && <Confetti key={party} />}
 
       <NextStep items={todayItems} />
+      <ChallengeStrip />
 
       {/* Cabecera: tu prueba, cuántos días quedan y cómo vas en el plan. Solo lo importante. */}
       <section className="card hero hero-lite">
@@ -291,7 +293,7 @@ function NextStep({ items }) {
   const hour = new Date().getHours();
   const weigh = items.find((i) => i.key === 'peso' && !i.done);
   const pick = weigh && hour < 11
-    ? { icon: 'balanza', small: 'Lo primero del día', b: 'Pésate en ayunas', href: '#progreso', cta: 'Apuntar' }
+    ? { icon: 'balanza', small: 'Lo primero del día', b: 'Pésate en ayunas', href: '#pesar', cta: 'Pesarme' }
     : sport
       ? { icon: sport.key === 'gym' ? 'pesa' : sport.key === 'bike' ? 'bici' : sport.key === 'swim' ? 'gota' : sport.key === 'other' ? 'fuego' : 'ruta', small: 'Lo siguiente', b: `${sport.label}${sport.key === 'gym' ? '' : `: ${sport.detail}`}`, href: '#entreno', tab: SPORT_TAB[sport.key], cta: sport.key === 'gym' ? 'Empezar' : 'Apuntar' }
       : null;
@@ -513,7 +515,7 @@ function MissionAction({ item, d, isToday, h, setHabit, setWeight, notify, onSha
     case 'pasos':
     case 'peso': {
       const isSteps = item.key === 'pasos';
-      if (!isSteps && item.done) return null;
+      if (!isSteps && item.done) return <span className="pill ok">Registrado</span>;
       const submit = (e) => {
         e.preventDefault();
         const n = parseFloat(String(value).replace(',', '.'));

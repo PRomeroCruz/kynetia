@@ -87,6 +87,18 @@ export default function Metabolismo() {
   }
 
   const toAjustes = () => sessionStorage.setItem('kynetia-perfil-tab', 'ajustes');
+
+  // Desde Hoy («Pésate en ayunas»): baja hasta el peso y deja el cursor puesto
+  useEffect(() => {
+    if (sessionStorage.getItem('kynetia-focus') !== 'peso') return undefined;
+    const t = setTimeout(() => {
+      sessionStorage.removeItem('kynetia-focus'); // se borra al usarlo (si el efecto se repite, no se pierde)
+      const box = document.getElementById('pesar');
+      box?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      box?.querySelector('input')?.focus({ preventScroll: true });
+    }, 350);
+    return () => clearTimeout(t);
+  }, []);
   const source = { real: 'Calculado con tu metabolismo real', formula: 'Estimado con tus datos y tu actividad', peso: 'Aproximado: completa tus datos para afinarlo' };
 
   return (
@@ -221,7 +233,7 @@ export default function Metabolismo() {
       </div>
 
       {/* Peso */}
-      <section className="card">
+      <section className="card" id="pesar">
         <div className="row between">
           <h2 className="no-margin">Peso</h2>
           <form className="weigh-form" onSubmit={saveWeight}>

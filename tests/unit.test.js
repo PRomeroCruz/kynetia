@@ -450,3 +450,11 @@ test('logros: solo los de tus deportes', async () => {
   assert.ok(!ids.includes('k5') && !ids.includes('hyrox') && !ids.includes('primera'), ids.join());
   assert.ok(ids.includes('r7'), 'los generales salen siempre');
 });
+
+test('lista de la compra del asistente de dieta', async () => {
+  const { shoppingList } = await import('../src/lib/dietplan.js');
+  const plan = { meals: [{ items: [{ n: 'Arroz', g: 80 }, { n: 'Leche (ml)', g: 300 }] }, { items: [{ n: 'Arroz', g: 100 }] }] };
+  const l = shoppingList(plan, 7);
+  assert.deepEqual(l.map((x) => [x.n, x.amount]), [['Arroz', '1,3 kg'], ['Leche', '2,1 l']]);
+  assert.equal(shoppingList(plan, 1)[0].amount, '180 g');
+});

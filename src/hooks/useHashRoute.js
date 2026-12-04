@@ -6,7 +6,14 @@ import { useEffect, useState } from 'react';
  */
 export function useHashRoute(validRoutes, fallback) {
   const read = () => {
-    const hash = window.location.hash.slice(1);
+    let hash = window.location.hash.slice(1);
+    // Atajo «#pesar» (desde Hoy y desde la notificación): Progreso → Cuerpo y metabolismo → Peso
+    if (hash === 'pesar') {
+      sessionStorage.setItem('kynetia-prog-tab', 'cuerpo');
+      sessionStorage.setItem('kynetia-focus', 'peso');
+      window.history.replaceState(null, '', '#progreso');
+      hash = 'progreso';
+    }
     return validRoutes.includes(hash) ? hash : fallback;
   };
 

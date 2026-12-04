@@ -105,7 +105,10 @@
 }
 
 @media print {
-  :root {
+  /* Igual con tema oscuro que con claro: el papel siempre blanco */
+  :root,
+  :root[data-theme='light'],
+  :root[data-theme='dark'] {
     --bg: #fff;
     --card: #fff;
     --card-2: #f6f3ec;
@@ -135,7 +138,12 @@
   .no-print,
   .toast,
   .offline-pill,
-  .chart-tip {
+  .chart-tip,
+  .assist-tab,
+  .assist-dock,
+  .assist-banner,
+  .assist-ready,
+  .ptr {
     display: none !important;
   }
   .main {

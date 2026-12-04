@@ -56,7 +56,8 @@ export function dayItems(state, d) {
     key: 'sueno',
     label: 'Sueño',
     detail: `${h.sueno != null ? fmt(h.sueno) : '—'} / ${fmt(s.suenoObj)} h`,
-    done: (h.sueno ?? 0) >= s.suenoObj
+    // Se apunta una vez y queda registrado: cuenta como hecho aunque no llegues a tu objetivo de horas
+    done: h.sueno != null
   });
   if (s.creatina !== false) items.push({ key: 'crea', label: 'Creatina', detail: '3-5 g', done: !!h.crea });
   const t = targets(state);

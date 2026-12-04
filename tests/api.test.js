@@ -76,3 +76,47 @@ test('bloqueo tras 5 intentos fallidos', { skip }, async () => {
   [s] = await call('c', 'POST', '/api/auth/login', { email: 'ana@test.com', password: 'malmalmal' });
   assert.equal(s, 429);
 });
+
+test('amigos: retos con marcador y privacidad por deporte', { skip }, async () => {
+  const d = new Date().toLocaleDateString('sv-SE');
+  let [s, j] = await call('d', 'POST', '/api/auth/register', { email: 'dani@test.com', password: 'danidani1', name: 'Dani' });
+  await call('a', 'PUT', '/api/data', { data: { settings: { deportes: ['run'] }, runs: [{ id: 'r1', d, km: 10, min: 50 }] }, baseVersion: 0, force: true });
+  await call('d', 'PUT', '/api/data', { data: { settings: { deportes: ['run'] }, runs: [{ id: 'r2', d, km: 4, min: 20 }] }, baseVersion: 0, force: true });
+  // Amistad: Ana invita con el código de Dani y Dani acepta
+  [s, j] = await call('d', 'GET', '/api/friends');
+  await call('a', 'POST', '/api/friends', { to: j.code });
+  [s, j] = await call('d', 'GET', '/api/friends');
+  [s] = await call('d', 'POST', `/api/friends/${j.incoming[0].id}/accept`);
+  assert.equal(s, 200);
+  [s, j] = await call('a', 'GET', '/api/friends');
+  const dani = j.friends[0].id;
+
+  [s] = await call('a', 'POST', '/api/friends/challenges', { to: dani, metric: 'runKm', days: 7 });
+  assert.equal(s, 201, 'Ana reta a Dani');
+  [s] = await call('a', 'POST', '/api/friends/challenges', { to: dani, metric: 'inventado', days: 7 });
+  assert.equal(s, 400, 'reto que no existe');
+  [s] = await call('a', 'POST', '/api/friends/challenges', { to: dani, metric: 'runKm', days: 5 });
+  assert.equal(s, 400, 'duración no permitida');
+  [s] = await call('b', 'POST', '/api/friends/challenges', { to: dani, metric: 'sessions', days: 3 });
+  assert.equal(s, 403, 'solo se reta a los amigos');
+
+  [s, j] = await call('a', 'GET', '/api/friends');
+  assert.equal(j.challenges[0].me, 10, 'marcador de Ana');
+  assert.equal(j.challenges[0].them, 4, 'marcador de Dani');
+  [s, j] = await call('d', 'GET', '/api/friends');
+  assert.equal(j.challenges[0].me, 4, 'Dani ve su parte');
+  [s, j] = await call('d', 'GET', '/api/live');
+  assert.equal(j.friends.challenges.length, 1, 'el pulso en directo avisa del reto');
+
+  // Privacidad: si Dani oculta la carrera, Ana deja de verla
+  await call('d', 'PUT', '/api/data', { data: { settings: { deportes: ['run'], ocultarAmigos: ['run'] }, runs: [{ id: 'r2', d, km: 4, min: 20 }] }, baseVersion: 0, force: true });
+  [s, j] = await call('a', 'GET', '/api/friends');
+  assert.equal(j.friends[0].stats.run, null);
+  assert.deepEqual(j.friends[0].stats.sports, []);
+
+  // Cualquiera de los dos puede quitar el reto
+  const id = j.challenges[0].id;
+  [s] = await call('d', 'DELETE', `/api/friends/challenges/${id}`);
+  [s, j] = await call('a', 'GET', '/api/friends');
+  assert.equal(j.challenges.length, 0);
+});

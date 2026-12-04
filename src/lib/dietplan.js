@@ -173,3 +173,17 @@ export function rerollMeal(plan, i, o, seed) {
   const meals = plan.meals.map((x, j) => (j === i ? next : x));
   return { ...plan, meals, total: totalOf(meals) };
 }
+
+/* Lista de la compra: lo de un día por el número de días, sumado por alimento y en kg / l si pasa de 1000 */
+export function shoppingList(plan, days = 7) {
+  const tot = {};
+  (plan?.meals || []).forEach((m) => (m.items || []).forEach((x) => (tot[x.n] = (tot[x.n] || 0) + (Number(x.g) || 0) * days)));
+  return Object.entries(tot)
+    .map(([n, g]) => {
+      const ml = /\(ml\)/i.test(n);
+      const name = n.replace(' (ml)', '');
+      const amount = g >= 1000 ? `${(Math.round(g / 100) / 10).toLocaleString('es-ES')} ${ml ? 'l' : 'kg'}` : `${Math.round(g / 10) * 10} ${ml ? 'ml' : 'g'}`;
+      return { n: name, g, amount };
+    })
+    .sort((a, b) => a.n.localeCompare(b.n, 'es'));
+}

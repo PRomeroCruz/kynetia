@@ -105,11 +105,20 @@ function checkCron(req) {
 }
 
 /**
+ * Cada aviso tiene dos tareas en vercel.json (una hora UTC de invierno y otra de verano).
+ * Solo envía la que cae en la hora de España que toca; la otra no hace nada.
+ * (?force=1 lo salta, para las pruebas.)
+ */
+const madridHour = () => Number(new Intl.DateTimeFormat('es-ES', { timeZone: 'Europe/Madrid', hour: 'numeric', hourCycle: 'h23' }).format(new Date()));
+const offHour = (req, hour) => req.query?.force !== '1' && madridHour() !== hour;
+
+/**
  * Por la mañana (Vercel Cron): «Hoy toca…» a todos los que tienen entreno en el plan,
  * aunque no hayan abierto la app. Los días de descanso no se manda nada.
  */
 export const cronMorning = handle(async (req, res) => {
   checkCron(req);
+  if (offHour(req, 9)) return res.json({ skipped: true, hora: madridHour() });
   if (!pushConfigured()) return res.json({ users: 0, sent: 0, note: 'push sin configurar' });
   const rows = await subscribers();
   let sent = 0;
@@ -139,6 +148,7 @@ export const cronMorning = handle(async (req, res) => {
  */
 export const cron = handle(async (req, res) => {
   checkCron(req);
+  if (offHour(req, 17)) return res.json({ skipped: true, hora: madridHour() });
   if (!pushConfigured()) return res.json({ users: 0, sent: 0, note: 'push sin configurar' });
   const rows = await subscribers();
   let sent = 0;
@@ -173,6 +183,7 @@ function pendingSessions(state, d = today()) {
  */
 export const cronEvening = handle(async (req, res) => {
   checkCron(req);
+  if (offHour(req, 20)) return res.json({ skipped: true, hora: madridHour() });
   if (!pushConfigured()) return res.json({ users: 0, sent: 0, note: 'push sin configurar' });
   const rows = await subscribers();
   let sent = 0;
