@@ -1,5 +1,14 @@
 # Cambios
 
+## 1.16.0 · 4 dic 2026
+- **Asistentes siempre a mano**: ya no están escondidos en una pestaña. En pantallas muy anchas el formulario queda fijo en el margen izquierdo; en el resto, una lengüeta fija en el borde izquierdo (o un aviso arriba en el móvil) lo abre en un panel lateral. El resultado sale en una ventana centrada y, si la cierras sin guardar, queda el aviso «Tu rutina está lista». Al guardar: «Tu entrenamiento ya está puesto». Igual con el de dieta en Comida. Desde Hoy hay acceso directo a los dos.
+- **Figuras de los ejercicios revisadas**: 32 animaciones nuevas (elevación de piernas tumbado, crunch, dead bug, bird dog, rueda abdominal, colgado, russian twist, puente/hip thrust, flexiones, fondos, dominadas, saltos, salto al cajón, carrera, comba, mountain climbers, kettlebell swing, thruster, elevación frontal, pájaros, encogimientos, remo al mentón, abductores, aductores, bici de aire, plancha lateral, pullover, remo invertido, cargada, Pallof y patada de glúteo). Ningún ejercicio cae ya en una figura por defecto.
+- **Semana de gimnasio a lo ancho** debajo de lo que toca hoy, más grande y con el nombre de cada deporte del día (Gimnasio P2, Carrera, Natación, Pádel…) en lugar de símbolos.
+- **Editar del historial abre el editor completo** en natación, carrera, bici y otros deportes (series o bloques como al apuntar). Si una sesión se apuntó sin bloques, se crea uno con sus totales.
+- **Selectores en el centro de la pantalla** (con buscador si la lista es larga): ejercicio de Fuerza en Progreso, objetivos y asistente.
+- Fuera los emoticonos de toda la app (deportes, asistentes y avisos).
+- Nuevo texto de «Sobre Kynetia» en Perfil.
+
 ## 1.15.1 · 4 dic 2026
 - «Tirar para actualizar» ya no se dispara con el rebote normal del iPhone: hace falta un gesto claro hacia abajo. El aviso sale debajo de la cabecera (no detrás) y nunca se queda puesto (como mucho 5 s).
 - No se puede seleccionar ni copiar el texto de la app (sí lo que escribes en los campos).

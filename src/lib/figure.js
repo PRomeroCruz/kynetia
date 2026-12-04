@@ -22,14 +22,14 @@ function skelSide(p){
   return {hip,k1,a1,t1,k2,a2,t2,sh,hd,e1,h1,e2,h2,td};
 }
 function skelFront(p){
-  const cx=120,hy=p.sit?150:118,sy=hy-50;
+  const cx=120,hy=p.sit?150:118,sy=hy-50-(p.lift||0);
   const S={hd:[cx,sy-18],sh:[cx,sy],hip:[cx,hy],arms:[],legs:[]};
   for(const s of [-1,1]){
     const sh=[cx+s*16,sy+2];
     const u=p.abs?dd(p.ua):[s*dd(p.ua)[0],dd(p.ua)[1]],f=p.abs?dd(p.fa):[s*dd(p.fa)[0],dd(p.fa)[1]];
     const e=add(sh,u,FL.ua),h=add(e,f,FL.fa);S.arms.push([sh,e,h]);
     const hp=[cx+s*9,hy];
-    if(p.sit){const k=[cx+s*24,hy+4],a=[cx+s*24,hy+46];S.legs.push([hp,k,a,[a[0]+s*8,a[1]+2]])}
+    if(p.sit){const kx=p.kx??24,k=[cx+s*kx,hy+4],a=[cx+s*Math.max(14,kx-4),hy+46];S.legs.push([hp,k,a,[a[0]+s*8,a[1]+2]])}
     else{const k=[cx+s*12,hy+43],a=[cx+s*15,hy+84];S.legs.push([hp,k,a,[a[0]+s*9,a[1]+2]])}
   }
   return S;
@@ -96,7 +96,50 @@ export const PAT={
  facepull:{fr:[{...SIDE,x:105,t:-6,ua:100,fa:100},{...SIDE,x:105,t:-8,ua:92,fa:205}],ex:k=>cable([228,58],k.h1)},
  row:{scene:rect(62,160,56,9)+L([182,168],[182,205],6,1,'var(--eq)'),
    fr:[{r:'hip',x:90,y:152,th:80,sh:55,t:15,ua:95,fa:95},{r:'hip',x:90,y:152,th:80,sh:55,t:-8,ua:-35,fa:75}],ex:k=>cable([228,150],k.h1)},
- plank:{fr:[{r:'toe',x:40,y:204,f:0,th:-82,sh:-82,t:82,ua:0,fa:90},{r:'toe',x:40,y:204,f:0,th:-80,sh:-82,t:80,ua:0,fa:90}]},
+ plank:{fr:[{r:'toe',x:40,y:204,f:0,th:-82,sh:-82,t:82,ua:0,fa:90},{r:'toe',x:40,y:204,f:0,th:-77,sh:-77,t:77,ua:0,fa:90}]},
+ // Tumbado boca arriba: el cuerpo hacia la izquierda (t:-90), cadera en el suelo
+ legraise:{fr:[{r:'hip',x:130,y:196,th:88,sh:88,f:180,t:-90,ua:90,fa:90},{r:'hip',x:130,y:196,th:178,sh:178,f:270,t:-90,ua:90,fa:90}]},
+ crunch:{fr:[{r:'hip',x:125,y:196,th:145,sh:30,f:90,t:-90,ua:-150,fa:-60},{r:'hip',x:125,y:196,th:145,sh:30,f:90,t:-58,ua:-150,fa:-60}]},
+ deadbug:{fr:[{r:'hip',x:130,y:196,th:178,sh:90,th2:178,sh2:90,t:-90,ua:180,fa:180,ua2:180,fa2:180},{r:'hip',x:130,y:196,th:178,sh:90,th2:110,sh2:110,f2:200,t:-90,ua:180,fa:180,ua2:-100,fa2:-95}]},
+ birddog:{fr:[{r:'hip',x:140,y:150,th:0,sh:90,f:0,th2:0,sh2:90,f2:0,t:-90,ua:0,fa:0,ua2:0,fa2:0},{r:'hip',x:140,y:150,th:0,sh:90,f:0,th2:92,sh2:92,f2:180,t:-90,ua:0,fa:0,ua2:-92,fa2:-92}]},
+ abwheel:{fr:[{r:'hip',x:125,y:162,th:-8,sh:90,f:0,t:-45,ua:-10,fa:-10},{r:'hip',x:118,y:172,th:-35,sh:90,f:0,t:-75,ua:-60,fa:-60}],ex:k=>`<circle cx="${k.h1[0].toFixed(1)}" cy="${(k.h1[1]).toFixed(1)}" r="9" fill="none" stroke="var(--eq2)" stroke-width="4"/>`},
+ hangraise:{scene:L([70,26],[170,26],5,1,'var(--eq2)'),fr:[{r:'hip',x:120,y:142,th:0,sh:0,t:0,ua:180,fa:180},{r:'hip',x:120,y:142,th:-95,sh:-20,t:8,ua:178,fa:180}]},
+ twist:{front:1,seq:true,fr:[{abs:1,sit:1,ua:60,fa:20},{abs:1,sit:1,ua:-60,fa:-20},{abs:1,sit:1,ua:60,fa:20}]},
+ // Puente de glúteo / hip thrust: la cadera sube y baja con los pies en el suelo
+ bridge:{fr:[{r:'hip',x:120,y:190,th:140,sh:20,f:90,t:-95,ua:-40,fa:-80},{r:'hip',x:122,y:164,th:110,sh:0,f:90,t:-110,ua:-40,fa:-80}],ex:k=>plate([k.hip[0],k.hip[1]-10],11)},
+ pushup:{fr:[{r:'toe',x:40,y:204,f:0,th:-75,sh:-75,t:75,ua:0,fa:0},{r:'toe',x:40,y:204,f:0,th:-84,sh:-84,t:84,ua:-45,fa:50}]},
+ dips:{scene:L([70,116],[175,116],6,1,'var(--eq2)')+rect(78,116,6,88)+rect(160,116,6,88),fr:[{r:'hip',x:120,y:108,th:20,sh:-70,f:20,t:5,ua:0,fa:0},{r:'hip',x:120,y:128,th:20,sh:-70,f:20,t:18,ua:-75,fa:45}]},
+ pullup:{scene:L([60,32],[180,32],5,1,'var(--eq2)'),fr:[{r:'hip',x:120,y:142,th:8,sh:-15,t:0,ua:178,fa:178},{r:'hip',x:120,y:106,th:8,sh:-15,t:-4,ua:200,fa:100}]},
+ // Saltos: del cuarto de sentadilla al aire
+ jump:{seq:true,fr:[{r:'hip',x:118,y:122,th:0,sh:0,t:0,ua:0,fa:0},{r:'hip',x:118,y:150,th:80,sh:-30,t:40,ua:-50,fa:-50},{r:'hip',x:118,y:96,th:5,sh:5,f:60,t:0,ua:160,fa:165},{r:'hip',x:118,y:150,th:80,sh:-30,t:40,ua:30,fa:30},{r:'hip',x:118,y:122,th:0,sh:0,t:0,ua:0,fa:0}]},
+ boxjump:{scene:rect(150,170,64,34,'var(--eq)',4),seq:true,fr:[{r:'hip',x:96,y:122,th:0,sh:0,t:0,ua:0,fa:0},{r:'hip',x:96,y:150,th:80,sh:-30,t:40,ua:-50,fa:-50},{r:'hip',x:140,y:96,th:60,sh:-20,f:90,t:20,ua:150,fa:150},{r:'hip',x:172,y:114,th:70,sh:-35,t:35,ua:60,fa:60},{r:'hip',x:172,y:88,th:0,sh:0,t:0,ua:0,fa:0}]},
+ hop:{fr:[{r:'hip',x:118,y:120,th:12,sh:-8,th2:-30,sh2:-110,f2:0,t:6,ua:-30,fa:40,ua2:30,fa2:90},{r:'hip',x:122,y:96,th:5,sh:5,f:60,th2:-30,sh2:-110,f2:0,t:4,ua:30,fa:90,ua2:-30,fa2:40}]},
+ run:{fr:[{r:'hip',x:118,y:116,th:-35,sh:-20,th2:40,sh2:-60,f2:20,t:10,ua:40,fa:120,ua2:-40,fa2:40},{r:'hip',x:118,y:112,th:70,sh:-10,th2:-30,sh2:-100,f2:0,t:10,ua:-40,fa:40,ua2:40,fa2:120}]},
+ rope:{fr:[{r:'hip',x:118,y:118,th:2,sh:0,f:70,t:0,ua:20,fa:60},{r:'hip',x:118,y:106,th:2,sh:0,f:40,t:0,ua:25,fa:70}],ex:k=>`<path d="M${k.h1[0].toFixed(1)} ${k.h1[1].toFixed(1)} Q ${(k.h1[0]+40).toFixed(1)} ${(k.a1[1]+12).toFixed(1)} ${(k.h1[0]-20).toFixed(1)} ${(k.a1[1]+8).toFixed(1)}" fill="none" stroke="var(--eq2)" stroke-width="2"/>`},
+ climber:{fr:[{r:'toe',x:40,y:204,f:0,th:-78,sh:-78,th2:-140,sh2:-40,f2:0,t:78,ua:0,fa:0},{r:'toe',x:40,y:204,f:0,th:-140,sh:-40,th2:-78,sh2:-78,f2:0,t:78,ua:0,fa:0}]},
+ swing:{eq:'kb',fr:[{r:'hip',x:110,y:128,th:25,sh:-15,t:62,ua:-25,fa:-25},{r:'hip',x:116,y:118,th:2,sh:-2,t:0,ua:95,fa:95}]},
+ thruster:{eq:'bar',fr:[{r:'hip',x:112,y:162,th:88,sh:-32,t:30,ua:155,fa:40},{r:'hip',x:116,y:122,th:2,sh:-2,t:0,ua:172,fa:175}]},
+ // Hombro y trapecio
+ frontraise:{eq:'db',fr:[{...SIDE,ua:-4,fa:-4},{...SIDE,t:-3,ua:92,fa:94}]},
+ reardelt:{eq:'db',fr:[{...SIDE,th:22,sh:-6,t:68,ua:4,fa:4,ua2:-4,fa2:-4},{...SIDE,th:22,sh:-6,t:68,ua:48,fa:52,ua2:-48,fa2:-52}]},
+ shrug:{front:1,eq:'db',fr:[{ua:4,fa:2,lift:0},{ua:4,fa:2,lift:8}]},
+ uprow:{front:1,eq:'bar',fr:[{ua:4,fa:-6},{ua:105,fa:-120}]},
+ // Máquinas de abductores y aductores (vista de frente, sentado)
+ abduct:{front:1,sit:1,scene:rect(84,146,72,10)+rect(116,156,8,48),fr:[{sit:1,kx:16,ua:22,fa:8},{sit:1,kx:42,ua:22,fa:8}]},
+ adduct:{front:1,sit:1,scene:rect(84,146,72,10)+rect(116,156,8,48),fr:[{sit:1,kx:42,ua:22,fa:8},{sit:1,kx:16,ua:22,fa:8}]},
+ // Bici de aire: piernas pedaleando y brazos empujando
+ airbike:{scene:rect(96,138,30,8,'var(--eq2)',3)+L([111,146],[124,204],6,1,'var(--eq)')+`<circle cx="186" cy="168" r="30" fill="none" stroke="var(--eq)" stroke-width="6"/>`+L([150,96],[186,168],6,1,'var(--eq)'),
+   fr:[{r:'hip',x:110,y:132,th:50,sh:-5,f:90,th2:105,sh2:40,f2:90,t:18,ua:70,fa:62,ua2:40,fa2:90},{r:'hip',x:110,y:132,th:105,sh:40,f:90,th2:50,sh2:-5,f2:90,t:18,ua:40,fa:90,ua2:70,fa2:62}]},
+ sideplank:{fr:[{r:'toe',x:40,y:204,f:0,th:-68,sh:-74,t:76,ua:0,fa:90,ua2:150,fa2:150},{r:'toe',x:40,y:204,f:0,th:-78,sh:-78,t:78,ua:0,fa:90,ua2:180,fa2:180}]},
+ pullover:{eq:'db',scene:rect(38,156,104,9)+rect(50,165,6,39)+rect(126,165,6,39),
+   fr:[{r:'hip',x:120,y:150,th:75,sh:10,t:-90,ua:178,fa:178},{r:'hip',x:120,y:150,th:75,sh:10,t:-90,ua:-100,fa:-100}]},
+ // Remo invertido: cuerpo recto bajo la barra, sube el pecho hacia ella
+ invrow:{scene:L([28,84],[112,84],5,1,'var(--eq2)')+rect(30,84,6,120)+rect(104,84,6,120),
+   fr:[{r:'toe',x:200,y:204,f:180,th:65,sh:65,t:-65,ua:180,fa:180},{r:'toe',x:200,y:204,f:180,th:50,sh:50,t:-50,ua:-120,fa:160}]},
+ // Cargada: del suelo a los hombros
+ clean:{eq:'bar',seq:true,fr:[{...SIDE,th:80,sh:-25,t:60},{...SIDE,th:20,sh:-8,t:20},{...SIDE,r:'toe',x:132,y:203,f:55,th:0,sh:0,t:-4,ua:40,fa:120},{...SIDE,th:40,sh:-18,t:10,ua:100,fa:200},{...SIDE,ua:100,fa:205}]},
+ pallof:{fr:[{...SIDE,x:126,ua:40,fa:160},{...SIDE,x:126,ua:90,fa:90}],ex:k=>cable([12,112],k.h1)},
+ kickback:{fr:[{...SIDE,x:126,t:24,th2:0,sh2:0,f2:90,ua:60,fa:90},{...SIDE,x:126,t:30,th2:-48,sh2:-40,f2:30,ua:60,fa:90}],ex:k=>cable([14,196],k.a2)+rect(170,70,8,134,'var(--eq)',2)},
  ski:{scene:rect(170,14,10,190,'var(--eq)',3),
    fr:[{...SIDE,x:112,ua:170,fa:170},{...SIDE,x:112,th:40,sh:-20,t:45,ua:-25,fa:-25}],ex:k=>cable([175,24],k.h1)},
  sled:{scene:rect(198,150,38,48,'var(--eq)',4),

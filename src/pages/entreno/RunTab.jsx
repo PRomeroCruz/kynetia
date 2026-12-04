@@ -10,7 +10,7 @@ const TYPES = ['Suave', 'Correr/andar', 'Series', 'Tempo', 'Larga', 'Rondas Hyro
 const EMPTY = { d: today(), t: 'Suave', km: '', min: '', rpe: '', nota: '' };
 
 export default function RunTab() {
-  const { state, addItem, removeItem, updateItem, notify } = useStore();
+  const { state, addItem, removeItem, notify } = useStore();
   const [form, setForm] = useState(EMPTY);
   const [draft, setDraft] = useState(emptyDraft);
   const repeat = (x, edit = false) => {
@@ -27,9 +27,6 @@ export default function RunTab() {
           ))}
         </ul>
         <div className="row">
-          <button type="button" className="btn small-btn ghost" onClick={() => repeat(x, true)}>
-            Editar bloques
-          </button>
           <button type="button" className="btn small-btn ghost" onClick={() => repeat(x)}>
             Repetir esta sesión
           </button>
@@ -135,15 +132,7 @@ export default function RunTab() {
             <HistoryList
               empty="Aún no hay carreras."
               onRemove={(id) => removeItem('runs', id)}
-              onEdit={(id, patch) => updateItem('runs', id, patch)}
-              fields={[
-                { k: 'd', label: 'Fecha', type: 'date' },
-                { k: 'name', label: 'Nombre', type: 'text' },
-                { k: 'km', label: 'Km', type: 'num' },
-                { k: 'min', label: 'Minutos', type: 'num' },
-                { k: 'rpe', label: 'Esfuerzo (1-10)', type: 'num' },
-                { k: 'nota', label: 'Nota', type: 'text' }
-              ]}
+              onEditFull={(x) => repeat(x, true)}
               items={runs.map((r) => ({
                 raw: r,
                 id: r.id,

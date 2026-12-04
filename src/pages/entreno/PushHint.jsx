@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { pushSupport, subscribePush } from '../../lib/push.js';
+import Icon from '../../components/Icon.jsx';
 import { useStore } from '../../store/StoreContext.jsx';
 
 /* Propone activar el aviso de fin de descanso (llega con el móvil bloqueado) */
@@ -51,7 +52,9 @@ export default function PushHint() {
 
   return (
     <div className="push-hint">
-      <span aria-hidden="true">🔔</span>
+      <span className="push-hint-ico" aria-hidden="true">
+        <Icon name="cronometro" size={20} />
+      </span>
       <div className="grow">
         {mode === 'install' ? (
           <>

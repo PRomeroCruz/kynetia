@@ -5,7 +5,7 @@ import { DAY_NAMES, addDays, dowOf, today, weekLabel, weekOf, weekStart } from '
 import { nf, toNum } from '../../lib/training.js';
 import { currentWeight } from '../../lib/nutrition.js';
 import HistoryList from '../../components/HistoryList.jsx';
-import SportPicker from '../../components/SportPicker.jsx';
+import CenterPicker from '../../components/CenterPicker.jsx';
 import { OTHER_SPORTS, activityKcal, otherName } from '../../data/sports.js';
 
 /* Otros deportes: pádel, fútbol, tenis, escalada, yoga… (los del plan y cualquier otro) */
@@ -28,20 +28,29 @@ export default function OtherTab() {
     e.preventDefault();
     const min = toNum(form.min);
     if (!min) return notify('Pon cuántos minutos has hecho');
-    addItem('activities', { d: form.d || d, s: form.s, min, km: toNum(form.km), rpe: toNum(form.rpe), nota: form.nota.trim() });
-    notify(`${otherName(form.s)} guardado · unas ${activityKcal({ s: form.s, min, rpe: toNum(form.rpe) }, kg)} kcal`);
-    setForm({ ...form, min: '', km: '', rpe: '', nota: '' });
+    const data = { d: form.d || d, s: form.s, min, km: toNum(form.km), rpe: toNum(form.rpe), nota: form.nota.trim() };
+    if (form.editId) updateItem('activities', form.editId, data);
+    else addItem('activities', data);
+    notify(form.editId ? 'Sesión actualizada' : `${otherName(form.s)} guardado · unas ${activityKcal({ s: form.s, min, rpe: toNum(form.rpe) }, kg)} kcal`);
+    setForm({ d, s: form.s, min: '', km: '', rpe: '', nota: '' });
+  }
+
+  /* Editar del historial: la sesión entera vuelve al formulario de la izquierda */
+  function edit(a) {
+    const str = (v) => (v == null ? '' : String(v));
+    setForm({ editId: a.id, d: a.d, s: a.s, min: str(a.min), km: str(a.km), rpe: str(a.rpe), nota: a.nota || '' });
+    document.getElementById('apuntar-otro')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   return (
     <div className="sport-layout">
-      <section className="card">
-        <h2>Apuntar otro deporte</h2>
+      <section className="card" id="apuntar-otro">
+        <h2>{form.editId ? 'Editar sesión' : 'Apuntar otro deporte'}</h2>
         <p className="note">{todayPlan.other ? <>Hoy toca: <b>{todayPlan.other}</b></> : 'Pádel, fútbol, tenis, escalada, yoga… Apunta cualquier actividad: cuenta para tu semana y tu gasto de calorías.'}</p>
         <form className="form form-grid" onSubmit={submit}>
           <div className="full other-sport-pick">
             <span>Deporte</span>
-            <SportPicker value={form.s} options={Object.entries(OTHER_SPORTS).map(([k, o]) => [k, o.n, o.e])} onChange={(v) => setForm({ ...form, s: v })} />
+            <CenterPicker value={form.s} options={Object.entries(OTHER_SPORTS).map(([k, o]) => [k, o.n, o.tip])} onChange={(v) => setForm({ ...form, s: v })} label="Deporte" title="¿Qué deporte has hecho?" />
           </div>
           <label>
             Fecha
@@ -63,7 +72,12 @@ export default function OtherTab() {
             Notas
             <input placeholder="Cómo fue" value={form.nota} onChange={set('nota')} maxLength={120} />
           </label>
-          <button className="btn primary full">Guardar</button>
+          {form.editId && (
+            <button type="button" className="btn ghost" onClick={() => setForm({ d, s: form.s, min: '', km: '', rpe: '', nota: '' })}>
+              Cancelar
+            </button>
+          )}
+          <button className={`btn primary ${form.editId ? '' : 'full'}`}>{form.editId ? 'Guardar cambios' : 'Guardar'}</button>
         </form>
       </section>
 
@@ -93,15 +107,7 @@ export default function OtherTab() {
           <HistoryList
             empty="Aún no has apuntado ninguna actividad."
             onRemove={(id) => removeItem('activities', id)}
-            onEdit={(id, patch) => updateItem('activities', id, patch)}
-            fields={[
-              { k: 'd', label: 'Fecha', type: 'date' },
-              { k: 's', label: 'Deporte', type: 'select', options: Object.entries(OTHER_SPORTS).map(([k, o]) => [k, o.n]) },
-              { k: 'min', label: 'Minutos', type: 'num' },
-              { k: 'rpe', label: 'Esfuerzo (1-10)', type: 'num' },
-              { k: 'km', label: 'Km', type: 'num' },
-              { k: 'nota', label: 'Nota', type: 'text' }
-            ]}
+            onEditFull={edit}
             items={list.slice(0, 40).map((a) => ({
               raw: a,
               id: a.id,

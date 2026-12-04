@@ -10,7 +10,7 @@ import { DRILLS, FOCUS, SWIM_STYLES, drillsIn, planSwim, setText, setsSummary, s
 const DAY_FULL = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
 
 export default function SwimTab() {
-  const { state, removeItem, updateItem, updateSettings } = useStore();
+  const { state, removeItem, updateSettings } = useStore();
   const [draft, setDraft] = useState(() => ({ name: '', sets: [newSet()] }));
   const [open, setOpen] = useState(null);
   const d = today();
@@ -38,7 +38,7 @@ export default function SwimTab() {
     document.getElementById('apuntar-natacion')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
   const repeat = (x, edit = false) => {
-    setDraft({ name: x.name || '', sets: x.sets.map((s) => newSet(s)), ...(edit ? { editId: x.id, d: x.d, min: x.min, nota: x.nota } : {}) });
+    setDraft({ name: x.name || '', sets: x.sets?.length ? x.sets.map((s) => newSet(s)) : [newSet({ dist: x.m || 1000, style: SWIM_STYLES.includes(x.t) ? x.t : 'Crol' })], ...(edit ? { editId: x.id, d: x.d, min: x.min, nota: x.nota } : {}) });
     document.getElementById('apuntar-natacion')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
@@ -135,15 +135,7 @@ export default function SwimTab() {
             <HistoryList
               empty="Aún no has apuntado natación."
               onRemove={(id) => removeItem('swims', id)}
-              onEdit={(id, patch) => updateItem('swims', id, patch)}
-              fields={[
-                { k: 'd', label: 'Fecha', type: 'date' },
-                { k: 'name', label: 'Nombre', type: 'text' },
-                { k: 'm', label: 'Metros', type: 'num' },
-                { k: 'min', label: 'Minutos', type: 'num' },
-                { k: 't', label: 'Estilo', type: 'select', options: [...SWIM_STYLES, 'Mixto'].map((x) => [x, x]) },
-                { k: 'nota', label: 'Nota', type: 'text' }
-              ]}
+              onEditFull={(x) => repeat(x, true)}
               items={swims.map((x) => ({
                 raw: x,
                 id: x.id,
@@ -160,9 +152,6 @@ export default function SwimTab() {
                       ))}
                     </ul>
                     <div className="row">
-                      <button type="button" className="btn small-btn ghost" onClick={() => repeat(x, true)}>
-                        Editar series
-                      </button>
                       <button type="button" className="btn small-btn ghost" onClick={() => repeat(x)}>
                         Repetir esta sesión
                       </button>

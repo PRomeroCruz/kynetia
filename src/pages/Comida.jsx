@@ -38,13 +38,6 @@ export default function Comida() {
   });
   const [tool, setTool] = useState('mine');
   const [meal, setMeal] = useState(currentMeal());
-  // Siempre se abre en tu diario; solo el botón «Ver guía» de Hoy la abre directamente en la guía (una vez)
-  const [view, setView] = useState(() => {
-    const v = sessionStorage.getItem('kynetia-food-open');
-    sessionStorage.removeItem('kynetia-food-open');
-    return v === 'asistente' ? 'asistente' : 'diario';
-  });
-  const changeView = setView;
 
   const [swap, setSwap] = useState(null);
   const patchFood = (id, patch) => setState((s) => ({ ...s, food: { ...s.food, [d]: (s.food[d] || []).map((x) => (x.id === id ? { ...x, ...patch } : x)) } }));
@@ -113,35 +106,10 @@ export default function Comida() {
   ];
   const isToday = d === today();
 
-  const tabs = (
-    <div className="tabs" role="tablist" aria-label="Comida">
-      {[
-        ['diario', 'Mi diario'],
-        ['asistente', 'Asistente de dieta']
-      ].map(([id, l]) => (
-        <button key={id} role="tab" type="button" aria-selected={view === id} className={view === id ? 'on' : ''} onClick={() => changeView(id)}>
-          {l}
-        </button>
-      ))}
-    </div>
-  );
-
-  if (view === 'asistente')
-    return (
-      <div className="page">
-        {tabs}
-        <DietAssistant
-          onSent={(day) => {
-            setD(day);
-            setView('diario');
-          }}
-        />
-      </div>
-    );
 
   return (
     <div className="page">
-      {tabs}
+      <DietAssistant onSent={(day) => setD(day)} />
       {/* Resumen del día */}
       <section className="card food-summary">
         <div className="day-nav">

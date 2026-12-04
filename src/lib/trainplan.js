@@ -102,14 +102,14 @@ export const LEVELS = { principiante: 'Principiante', intermedio: 'Intermedio', 
 export const EQUIP = { gym: 'Gimnasio completo', db: 'Solo mancuernas', kb: 'Kettlebell', bw: 'Peso corporal (en casa)', band: 'Gomas elásticas' };
 export const INJURIES = { rodilla: 'Rodilla', hombro: 'Hombro', espalda: 'Espalda baja', muneca: 'Muñeca', tobillo: 'Tobillo' };
 export const FOR_SPORT = {
-  gym: { n: 'Solo gimnasio', extra: [] },
-  run: { n: 'Correr', extra: ['lunge', 'calf', 'core'], tip: 'Para correr: trabajo a una pierna, gemelo y core para una zancada estable y menos lesiones.' },
-  bike: { n: 'Ciclismo', extra: ['squat', 'hinge', 'core'], tip: 'Para la bici: cuádriceps y glúteo fuertes y espalda resistente para aguantar la postura.' },
-  swim: { n: 'Natación', extra: ['pullV', 'pullH', 'core'], tip: 'Para nadar: espalda, hombro sano (face pull) y core para una brazada potente.' },
-  hyrox: { n: 'HYROX', extra: ['carry', 'cond', 'lunge'], tip: 'Para HYROX: piernas resistentes, agarre (farmer carry) y trabajo cansado.' },
-  raqueta: { n: 'Pádel o tenis', extra: ['agility', 'core', 'pullH'], tip: 'Para raqueta: pies rápidos, rotación de tronco y hombro estable.' },
-  equipo: { n: 'Fútbol o deportes de equipo', extra: ['agility', 'plyo', 'lunge'], tip: 'Para deportes de equipo: sprints, cambios de dirección y fuerza en una pierna.' },
-  combate: { n: 'Combate', extra: ['plyo', 'core', 'cond'], tip: 'Para combate: potencia, core fuerte y aguantar el ritmo de los asaltos.' }
+  gym: { n: 'Solo gimnasio', d: 'Fuerza y músculo', extra: [] },
+  run: { n: 'Correr', d: 'Rutinas + sesiones de carrera', extra: ['lunge', 'calf', 'core'], tip: 'Para correr: trabajo a una pierna, gemelo y core para una zancada estable y menos lesiones.' },
+  bike: { n: 'Ciclismo', d: 'Rutinas + salidas en bici', extra: ['squat', 'hinge', 'core'], tip: 'Para la bici: cuádriceps y glúteo fuertes y espalda resistente para aguantar la postura.' },
+  swim: { n: 'Natación', d: 'Rutinas + sesiones de piscina', extra: ['pullV', 'pullH', 'core'], tip: 'Para nadar: espalda, hombro sano (face pull) y core para una brazada potente.' },
+  hyrox: { n: 'HYROX', d: 'Rutinas + carrera y estaciones', extra: ['carry', 'cond', 'lunge'], tip: 'Para HYROX: piernas resistentes, agarre (farmer carry) y trabajo cansado.' },
+  raqueta: { n: 'Pádel o tenis', d: 'Rutinas para raqueta', extra: ['agility', 'core', 'pullH'], tip: 'Para raqueta: pies rápidos, rotación de tronco y hombro estable.' },
+  equipo: { n: 'Fútbol o deportes de equipo', d: 'Rutinas para deportes de equipo', extra: ['agility', 'plyo', 'lunge'], tip: 'Para deportes de equipo: sprints, cambios de dirección y fuerza en una pierna.' },
+  combate: { n: 'Combate', d: 'Rutinas para combate', extra: ['plyo', 'core', 'cond'], tip: 'Para combate: potencia, core fuerte y aguantar el ritmo de los asaltos.' }
 };
 
 const DAY_TYPES = {

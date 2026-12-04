@@ -3,6 +3,7 @@ import { useStore } from '../../store/StoreContext.jsx';
 import { targets } from '../../lib/metabolism.js';
 import { addDays, formatLong, today } from '../../lib/dates.js';
 import { unitOf } from '../../lib/nutrition.js';
+import AssistDock from '../../components/AssistDock.jsx';
 import { ALLERGENS, BUDGETS, DIETS, FOCUS, TIMES, generateDiet, rerollMeal } from '../../lib/dietplan.js';
 
 const fmt = (n) => Math.round(n).toLocaleString('es-ES');
@@ -22,6 +23,7 @@ export default function DietAssistant({ onSent }) {
   const [plan, setPlan] = useState(null);
   const [seed, setSeed] = useState(() => Date.now() % 100000);
   const [day, setDay] = useState(today());
+  const [view, setView] = useState(false);
   const set = (k, v) => setO((x) => ({ ...x, [k]: v }));
   const toggleAllergen = (a) => set('alergias', o.alergias.includes(a) ? o.alergias.filter((x) => x !== a) : [...o.alergias, a]);
 
@@ -30,6 +32,7 @@ export default function DietAssistant({ onSent }) {
     updateSettings({ dietPrefs: prefs });
     setSeed(nextSeed);
     setPlan(generateDiet({ ...o, semilla: nextSeed }));
+    setView(true);
   }
 
   function send() {
@@ -37,14 +40,15 @@ export default function DietAssistant({ onSent }) {
     const items = plan.meals.flatMap((m) => m.items.map((x) => ({ id: `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`, ...x, m: m.meal, src: 'plan', planned: true })));
     setState((s) => ({ ...s, food: { ...s.food, [day]: [...(s.food[day] || []).filter((x) => !x.planned), ...items] } }));
     notify(`Dieta pasada a tu diario (${day === today() ? 'hoy' : formatLong(day)}): marca cada cosa cuando te la comas`);
+    setPlan(null);
+    setView(false);
     onSent?.(day);
   }
 
   const pct = (v) => (plan ? Math.round(((v || 0) / (plan.total.k || 1)) * 100) : 0);
 
-  return (
-    <div className="assist-layout">
-      <aside className="card assist-panel">
+  const panel = (
+    <>
         <p className="eyebrow">Asistente de dieta</p>
         <h2 className="no-margin">Tu dieta a medida</h2>
         <p className="mute small">Dime cómo quieres comer y te preparo un día completo con los gramos de cada cosa. Funciona con reglas de nutrición deportiva y tu base de alimentos (no usa ninguna IA externa).</p>
@@ -123,19 +127,16 @@ export default function DietAssistant({ onSent }) {
         <button type="button" className="btn primary diet-go" onClick={() => make(seed)}>
           {plan ? 'Volver a generar con estos datos' : 'Generar mi dieta'}
         </button>
-      </aside>
+        {plan && !view && (
+          <button type="button" className="btn ghost diet-go" onClick={() => setView(true)}>
+            Ver la última propuesta
+          </button>
+        )}
+    </>
+  );
 
-      {!plan && (
-        <section className="card diet-result assist-result">
-          <div className="assist-empty">
-            <span aria-hidden="true">🥗</span>
-            <h2>Aquí aparecerá tu día de comidas</h2>
-            <p className="mute">Elige a la izquierda cómo quieres comer y pulsa «Generar mi dieta». Verás cada comida con los gramos, y podrás pasarla a tu diario.</p>
-          </div>
-        </section>
-      )}
-      {plan && (
-        <section className="card diet-result assist-result">
+  const result = plan && (
+        <section className="diet-result">
           <div className="row between diet-result-head">
             <div>
               <p className="eyebrow no-margin">Tu día de comidas</p>
@@ -199,7 +200,20 @@ export default function DietAssistant({ onSent }) {
             <small className="mute">Quedan como «previstas»: las marcas con ✓ cuando te las comes, o cambias un alimento por otro.</small>
           </div>
         </section>
-      )}
-    </div>
+  );
+
+  return (
+    <AssistDock
+      id="diet"
+      label="Asistente de dieta"
+      cta="Crear mi dieta"
+      intro="Dime cómo quieres comer y te preparo el día con los gramos."
+      panel={panel}
+      result={result}
+      ready={!!plan}
+      readyText="Tu dieta está lista"
+      view={view}
+      setView={setView}
+    />
   );
 }

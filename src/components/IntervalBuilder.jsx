@@ -276,4 +276,11 @@ export default function IntervalBuilder({ sport = 'run', draft, setDraft }) {
 }
 
 export const emptyDraft = () => ({ name: '', blocks: [newBlock()] });
-export const draftFrom = (x, edit = false) => ({ name: x.name || '', blocks: (x.sets || []).map((s) => newBlock(s)), ...(edit ? { editId: x.id, d: x.d, min: x.min, km: x.km, nota: x.nota } : {}) });
+// Si la sesión se apuntó sin bloques, se crea uno con sus totales para poder editarla igual
+const blocksOf = (x) => {
+  if (x.sets?.length) return x.sets.map((s) => newBlock(s));
+  const intensity = INTENSITIES.includes(x.t) ? x.t : 'Suave';
+  if (x.km) return [b(1, x.km, 'km', intensity)];
+  return [b(1, x.min || 30, 'min', intensity)];
+};
+export const draftFrom = (x, edit = false) => ({ name: x.name || '', blocks: blocksOf(x), ...(edit ? { editId: x.id, d: x.d, min: x.min, km: x.km, nota: x.nota } : {}) });

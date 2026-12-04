@@ -10,6 +10,7 @@ import { useStore } from '../store/StoreContext.jsx';
 import { EVENT, HYROX_DATE, addDays, diffDays, formatShort, today } from '../lib/dates.js';
 import { badges, calendar, lastWeeks, liftHistory, loggedLifts } from '../lib/progress.js';
 import { trend, weights } from '../lib/metabolism.js';
+import CenterPicker from '../components/CenterPicker.jsx';
 import { nf } from '../lib/training.js';
 
 const RANGES = [
@@ -130,11 +131,7 @@ function Resumen() {
           <div className="row between">
             <h2 className="no-margin">Fuerza</h2>
             {lifts.length > 0 && (
-              <select className="compact-select" value={chosen} onChange={(e) => setLift(e.target.value)} aria-label="Ejercicio">
-                {lifts.map((n) => (
-                  <option key={n}>{n}</option>
-                ))}
-              </select>
+              <CenterPicker compact list value={chosen} options={lifts.map((n) => [n, n])} onChange={setLift} label="Ejercicio" title="Elige el ejercicio" />
             )}
           </div>
           {chosen ? (

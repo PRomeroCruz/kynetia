@@ -14,6 +14,7 @@ const DOW = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
  * fields + onEdit: para editar cada registro ahí mismo.
  *   fields: [{ k, label, type: 'date' | 'num' | 'text' | 'select' | 'time', options?: [[valor, texto]] }]
  *   onEdit(id, cambios)
+ * onEditFull(registro): en vez del formulario sencillo abre el editor completo (series o bloques).
  */
 const toTime = (sec) => (sec == null ? '' : `${Math.floor(sec / 60)}:${String(Math.round(sec % 60)).padStart(2, '0')}`);
 const fromTime = (t) => {
@@ -72,7 +73,7 @@ function EditForm({ x, fields, onSave, onCancel }) {
   );
 }
 
-export default function HistoryList({ items, onRemove, onEdit, fields, empty = 'Aún no hay nada apuntado.', limit = 30 }) {
+export default function HistoryList({ items, onRemove, onEdit, onEditFull, fields, empty = 'Aún no hay nada apuntado.', limit = 30 }) {
   const ask = useConfirm();
   const [all, setAll] = useState(false);
   const [editing, setEditing] = useState(null);
@@ -109,7 +110,12 @@ export default function HistoryList({ items, onRemove, onEdit, fields, empty = '
                   </p>
                 )}
                 {x.extra}
-                {onEdit && fields && editing !== x.id && (
+                {onEditFull && (
+                  <button type="button" className="chip-btn hist-toggle" onClick={() => onEditFull(x.raw || x)}>
+                    Editar sesión
+                  </button>
+                )}
+                {!onEditFull && onEdit && fields && editing !== x.id && (
                   <button type="button" className="chip-btn hist-toggle" onClick={() => setEditing(x.id)}>
                     Editar
                   </button>

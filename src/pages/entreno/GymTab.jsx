@@ -1,4 +1,4 @@
-import { OTHER_SPORTS, otherName } from '../../data/sports.js';
+import { otherName } from '../../data/sports.js';
 import { useState } from 'react';
 import Workout from './Workout.jsx';
 import Icon from '../../components/Icon.jsx';
@@ -212,8 +212,14 @@ function TodayCard({ state, plan, onStart }) {
   const days = DAY_NAMES.map((name, i) => {
     const day = addDays(from, i);
     const p = dayPlan(week, i);
-    // Un símbolo por deporte: 🏃 carrera, 🚴 bici, 🏊 natación y el del otro deporte (🎾 pádel…)
-    const marks = [p.run && p.run !== 'Descanso' && p.run !== '—' && ['🏃', 'Carrera'], p.bike && ['🚴', 'Bici'], p.swim && ['🏊', 'Natación'], p.other && [OTHER_SPORTS[p.otherKey]?.e || '✨', otherName(p.otherKey)]].filter(Boolean);
+    // Una etiqueta de texto por deporte del día (cada uno con su color)
+    const marks = [
+      p.gym && ['gym', `Gimnasio ${p.gym}`],
+      p.run && p.run !== 'Descanso' && p.run !== '—' && ['run', 'Carrera'],
+      p.bike && ['bike', 'Bici'],
+      p.swim && ['swim', 'Natación'],
+      p.other && ['other', otherName(p.otherKey)]
+    ].filter(Boolean);
     return { name, day, gym: p.gym, marks, moved: p.moved, done: state.workouts.some((w) => w.d === day), isToday: day === d };
   });
   const planned = days.filter((x) => x.gym).length;
@@ -300,7 +306,7 @@ function TodayCard({ state, plan, onStart }) {
   }
 
   return (
-    <section className="card today-card">
+    <section className="card today-card stacked">
       <div className="today-main">{body}</div>
       <div className="week-strip" role="img" aria-label={`Esta semana: ${doneWeek} de ${planned} sesiones`}>
         <div className="row between">
@@ -324,17 +330,22 @@ function TodayCard({ state, plan, onStart }) {
                 className={`${x.done ? 'done' : ''} ${x.isToday ? 'now' : ''} ${x.gym ? '' : 'off'} ${pickDay === x.day ? 'picked' : ''} ${x.moved ? 'moved' : ''}`}
                 onClick={() => tapDay(x)}
               >
-                <small>{x.name}</small>
-                <b>{x.done ? '✓' : x.gym || (x.marks.length ? '' : '·')}</b>
-                {x.marks.length > 0 && (
-                  <i className="strip-extras" title={x.marks.map((m) => m[1]).join(' + ')}>
-                    {x.marks.map((m) => (
-                      <em key={m[1]} aria-label={m[1]}>
-                        {m[0]}
-                      </em>
-                    ))}
-                  </i>
-                )}
+                <span className="strip-head">
+                  <small>{x.name}</small>
+                  <b>{Number(x.day.slice(8))}</b>
+                  {x.done && <em className="strip-ok">Hecho</em>}
+                </span>
+                <span className="strip-tags">
+                  {x.marks.length ? (
+                    x.marks.map(([k, n]) => (
+                      <i key={k} className={`strip-tag t-${k}`}>
+                        {n}
+                      </i>
+                    ))
+                  ) : (
+                    <i className="strip-tag t-rest">Descanso</i>
+                  )}
+                </span>
               </button>
             );
           })}

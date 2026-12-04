@@ -106,7 +106,8 @@ test('un usuario nuevo usa la app de principio a fin', { timeout: 120000 }, asyn
 
   // 6. Comida abre
   await page.goto(`${URL}#comida`);
-  await page.getByRole('tab', { name: 'Mi diario' }).waitFor();
+  await page.getByRole('heading', { name: 'Diario' }).waitFor();
+  await page.getByRole('button', { name: 'Abrir Asistente de dieta' }).waitFor({ state: 'attached' });
 
   // 7. Los datos se guardan en el servidor: cerrar sesión y volver a entrar
   await page.waitForTimeout(1500);

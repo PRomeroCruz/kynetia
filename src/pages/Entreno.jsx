@@ -17,7 +17,6 @@ const TABS = [
   ['swim', 'Natación', (s, st) => s.includes('swim') || (st.swims || []).length],
   ['hyrox', 'Hyrox', (s, st) => s.includes('hyrox') || st.hyroxTests.length || st.hyroxSims.length],
   ['otros', 'Otros deportes', () => true],
-  ['asistente', 'Asistente', () => true],
   ['ejercicios', 'Ejercicios', (s) => s.includes('gym')]
 ];
 
@@ -34,6 +33,7 @@ export default function Entreno() {
 
   return (
     <div className="page">
+      <TrainAssistant onStarted={() => setTab('gym')} />
       <div className="tabs" role="tablist" aria-label="Tipo de entreno">
         {tabs.map(([id, label]) => (
           <button key={id} role="tab" type="button" aria-selected={current === id} className={current === id ? 'on' : ''} onClick={() => setTab(id)}>
@@ -47,7 +47,6 @@ export default function Entreno() {
       {current === 'hyrox' && <HyroxTab />}
       {current === 'swim' && <SwimTab />}
       {current === 'otros' && <OtherTab />}
-      {current === 'asistente' && <TrainAssistant onStarted={() => setTab('gym')} />}
       {current === 'ejercicios' && <Ejercicios embedded />}
     </div>
   );

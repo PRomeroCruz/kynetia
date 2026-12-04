@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { useStore } from '../../store/StoreContext.jsx';
 import { useWorkout } from '../../store/WorkoutContext.jsx';
 import { useGuide } from '../../components/Guide.jsx';
-import SportPicker from '../../components/SportPicker.jsx';
+import CenterPicker from '../../components/CenterPicker.jsx';
+import AssistDock from '../../components/AssistDock.jsx';
 import { SPORT_CFG, blockText, blocksTotals } from '../../components/IntervalBuilder.jsx';
 import { EQUIP, FOR_SPORT, GOALS_T, INJURIES, LEVELS, generateTraining, toRoutine } from '../../lib/trainplan.js';
 import { FOCUS as SWIM_FOCUS, focusWorkout, setText } from '../../lib/swim.js';
@@ -11,7 +12,6 @@ import { nf } from '../../lib/training.js';
 import { uid } from '../../lib/id.js';
 
 const DEFAULTS = { objetivo: 'hipertrofia', nivel: 'intermedio', dias: 3, minutos: 60, material: ['gym'], lesiones: [], deporte: 'gym', diasDeporte: 3 };
-const SPORT_EMOJI = { gym: '🏋️', run: '🏃', bike: '🚴', swim: '🏊', hyrox: '🔥', raqueta: '🎾', equipo: '⚽', combate: '🥊' };
 // Deportes con sesiones propias además del gimnasio
 const OWN = { swim: 'natación', run: 'carrera', bike: 'bici', hyrox: 'carrera' };
 const SWIM_BY_GOAL = { explosividad: ['velocidad', 'tecnica', 'fuerza'], agilidad: ['velocidad', 'tecnica'], resistencia: ['resistencia', 'tecnica', 'velocidad'], grasa: ['resistencia', 'velocidad', 'tecnica'], fuerza: ['fuerza', 'tecnica', 'resistencia'], hipertrofia: ['fuerza', 'tecnica', 'resistencia'], salud: ['tecnica', 'resistencia'] };
@@ -53,6 +53,7 @@ export default function TrainAssistant({ onStarted }) {
   const [o, setO] = useState(() => ({ ...DEFAULTS, ...(state.settings.trainPrefs || {}) }));
   const [plan, setPlan] = useState(null);
   const [saved, setSaved] = useState(null);
+  const [view, setView] = useState(false);
   const set = (k, v) => setO((x) => ({ ...x, [k]: v }));
   const toggle = (k, v) => set(k, o[k].includes(v) ? o[k].filter((x) => x !== v) : [...o[k], v]);
   const own = OWN[o.deporte];
@@ -63,6 +64,7 @@ export default function TrainAssistant({ onStarted }) {
     const adapted = o.deporte !== 'gym' ? ` (adaptado a ${FOR_SPORT[o.deporte].n.toLowerCase()})` : '';
     setPlan({ ...gym, days: gym.days.map((d) => ({ ...d, name: `${d.name}${adapted}` })), sport: own ? sportSessions(o) : [] });
     setSaved(null);
+    setView(true);
   }
 
   function save() {
@@ -78,7 +80,7 @@ export default function TrainAssistant({ onStarted }) {
       return { ...s, settings, customRoutines: [...(s.customRoutines || []), ...routines] };
     });
     setSaved(routines.map((r) => r.id));
-    notify(`Guardado: ${routines.length} rutinas de gimnasio${plan.sport.length ? ` y ${plan.sport.length} sesiones de ${own} (en sus plantillas)` : ''}`);
+    notify(`Tu entrenamiento ya está puesto: ${routines.length} rutinas en Gimnasio${plan.sport.length ? ` y ${plan.sport.length} sesiones de ${own} en sus plantillas` : ''}`);
     return routines;
   }
 
@@ -86,6 +88,7 @@ export default function TrainAssistant({ onStarted }) {
     const ids = saved || save().map((r) => r.id);
     const list = [...(state.customRoutines || []), ...plan.days.map((d, i) => ({ id: ids[i], ...toRoutine(plan.title, d) }))];
     setDraft(newDraft(ids[0], state.workouts, list, {}, state.settings?.restPrefs));
+    setView(false);
     onStarted?.();
   }
 
@@ -99,27 +102,20 @@ export default function TrainAssistant({ onStarted }) {
     </div>
   );
 
-  return (
-    <div className="assist-layout">
-      <aside className="card assist-panel">
+  const panel = (
+    <>
         <p className="eyebrow">Asistente de entrenamiento</p>
         <h2 className="no-margin">Tu rutina a medida</h2>
         <p className="mute small">Cuéntame qué quieres y te monto la semana. Funciona con reglas de entrenamiento y la biblioteca de ejercicios (no usa ninguna IA externa).</p>
 
         <div className="assist-fields">
-          <label>
-            Qué quieres mejorar
-            <select value={o.objetivo} onChange={(e) => set('objetivo', e.target.value)}>
-              {Object.entries(GOALS_T).map(([k, g]) => (
-                <option key={k} value={k}>
-                  {g.n}
-                </option>
-              ))}
-            </select>
-          </label>
+          <div className="diet-field">
+            <span>Qué quieres mejorar</span>
+            <CenterPicker value={o.objetivo} options={Object.entries(GOALS_T).map(([k, g]) => [k, g.n, g.d])} onChange={(v) => set('objetivo', v)} label="Objetivo" title="¿Qué quieres mejorar?" />
+          </div>
           <div className="diet-field">
             <span>Para qué deporte</span>
-            <SportPicker value={o.deporte} options={Object.entries(FOR_SPORT).map(([k, s]) => [k, s.n, SPORT_EMOJI[k]])} onChange={(v) => set('deporte', v)} title="¿Para qué deporte entrenas?" />
+            <CenterPicker value={o.deporte} options={Object.entries(FOR_SPORT).map(([k, s]) => [k, s.n, s.d])} onChange={(v) => set('deporte', v)} title="¿Para qué deporte entrenas?" />
           </div>
           <div className="diet-field">
             <span>Nivel</span>
@@ -163,16 +159,15 @@ export default function TrainAssistant({ onStarted }) {
         <button type="button" className="btn primary diet-go" onClick={make}>
           {plan ? 'Volver a generar' : 'Crear mi rutina'}
         </button>
-      </aside>
+        {plan && !view && (
+          <button type="button" className="btn ghost diet-go" onClick={() => setView(true)}>
+            Ver la última rutina
+          </button>
+        )}
+    </>
+  );
 
-      <section className="card diet-result assist-result">
-        {!plan ? (
-          <div className="assist-empty">
-            <span aria-hidden="true">{SPORT_EMOJI[o.deporte]}</span>
-            <h2>Aquí aparecerá tu semana</h2>
-            <p className="mute">Elige a la izquierda y pulsa «Crear mi rutina». Verás cada día entero: ejercicios, series, repeticiones y descansos{own ? `, y tus sesiones de ${own}` : ''}.</p>
-          </div>
-        ) : (
+  const result = plan && (
           <>
             <div className="row between diet-result-head">
               <div>
@@ -183,7 +178,15 @@ export default function TrainAssistant({ onStarted }) {
                 </h2>
               </div>
               <div className="row nowrap">
-                <button type="button" className="btn" disabled={!!saved} onClick={save}>
+                <button
+                  type="button"
+                  className="btn"
+                  disabled={!!saved}
+                  onClick={() => {
+                    save();
+                    setView(false);
+                  }}
+                >
                   {saved ? 'Guardado' : 'Guardar todo'}
                 </button>
                 <button type="button" className="btn primary" onClick={start}>
@@ -262,8 +265,20 @@ export default function TrainAssistant({ onStarted }) {
               ))}
             </ol>
           </>
-        )}
-      </section>
-    </div>
+  );
+
+  return (
+    <AssistDock
+      id="train"
+      label="Asistente de entreno"
+      cta="Crear mi rutina"
+      intro="Dime objetivo, nivel y días y te monto la semana completa."
+      panel={panel}
+      result={result}
+      ready={!!plan && !saved}
+      readyText="Tu rutina está lista"
+      view={view}
+      setView={setView}
+    />
   );
 }

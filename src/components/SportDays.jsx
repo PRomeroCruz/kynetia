@@ -1,6 +1,6 @@
 import { DAY_KEY, DAY_RANGE } from '../lib/generator.js';
 import { OTHER_SPORTS } from '../data/sports.js';
-import SportPicker from './SportPicker.jsx';
+import CenterPicker from './CenterPicker.jsx';
 
 const LABEL = { gym: 'Gimnasio', run: 'Correr', bike: 'Ciclismo', swim: 'Natación', hyrox: 'HYROX (estaciones)', other: 'Otro deporte' };
 const HINT = {
@@ -27,11 +27,13 @@ export default function SportDays({ sports, cfg, onChange }) {
               <b>{LABEL[s]}</b>
               {s === 'other' ? (
                 <span className="sport-days-select">
-                  <SportPicker
+                  <CenterPicker
                     value={cfg.otherSport}
                     options={Object.entries(OTHER_SPORTS)
                       .filter(([k]) => k !== 'otro')
-                      .map(([k, o]) => [k, o.n, o.e])}
+                      .map(([k, o]) => [k, o.n, o.tip])}
+                    label="Deporte"
+                    placeholder="Elige el deporte"
                     onChange={(v) => onChange({ ...cfg, otherSport: v })}
                     title="¿Qué otro deporte haces?"
                   />

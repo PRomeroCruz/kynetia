@@ -90,6 +90,7 @@ export default function Hoy() {
       {party > 0 && <Confetti key={party} />}
 
       <NextStep items={todayItems} />
+      <AssistShortcuts />
 
       {/* Cabecera: tu prueba, cuántos días quedan y cómo vas en el plan. Solo lo importante. */}
       <section className="card hero hero-lite">
@@ -270,6 +271,30 @@ function SleepInput({ onSave, notify }) {
 
 /* «Lo siguiente»: una sola cosa que hacer ahora, con su botón */
 const SPORT_TAB = { gym: 'gym', run: 'run', bike: 'bike', swim: 'swim', other: 'otros' };
+/* Accesos a los asistentes: abren el panel directamente en Entreno o en Comida */
+function AssistShortcuts() {
+  const links = [
+    ['#entreno', 'train', 'pesa', 'Asistente de entreno', 'Te monta la semana según tu objetivo, nivel y días'],
+    ['#comida', 'diet', 'gota', 'Asistente de dieta', 'Un día de comidas con los gramos, listo para tu diario']
+  ];
+  return (
+    <nav className="assist-shortcuts" aria-label="Asistentes">
+      {links.map(([href, id, icon, b, small]) => (
+        <a key={id} className="next-step" href={href} onClick={() => sessionStorage.setItem('kynetia-assist', id)}>
+          <span className="next-ico">
+            <Icon name={icon} size={20} />
+          </span>
+          <span className="grow">
+            <b>{b}</b>
+            <small>{small}</small>
+          </span>
+          <span className="btn small-btn">Abrir</span>
+        </a>
+      ))}
+    </nav>
+  );
+}
+
 function NextStep({ items }) {
   const { draft, counts } = useWorkout();
   if (draft)

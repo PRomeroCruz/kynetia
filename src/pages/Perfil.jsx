@@ -700,27 +700,30 @@ export default function Perfil() {
                   <h2 className="no-margin">Kynetia</h2>
                   <p className="about-tagline">Entrena. Registra. Evoluciona.</p>
                 </div>
-                <span className="chip gold about-version">Versión {pkg.version}</span>
+                <span className="chip gold about-version">v{pkg.version}</span>
               </div>
+              <p className="about-text">
+                Kynetia junta en un solo sitio todo lo que haces para mejorar: un plan por semanas hacia tu prueba, las rutinas de gimnasio, tus sesiones de carrera, bici, natación, HYROX u otros deportes, lo que comes y cómo cambia tu cuerpo.
+              </p>
               <p className="mute about-text">
-                Aplicación web para planificar, registrar y seguir tu entrenamiento (gimnasio, carrera, bici, natación o HYROX), tu comida, tus medidas y tu progreso. Funciona en el móvil como una app, también sin conexión, y guarda tus datos en tu cuenta.
+                Tú apuntas y la app hace las cuentas: te dice qué toca hoy, ajusta la carga, avisa de los descansos y te enseña cuánto has avanzado. Funciona en el móvil como una app, también sin cobertura, y lo sincroniza con tu cuenta en cuanto vuelves a tener conexión.
               </p>
               <div className="about-grid">
                 <div>
-                  <small>Proyecto</small>
-                  <b>TFG · Desarrollo de Aplicaciones Web</b>
-                </div>
-                <div>
-                  <small>Autor</small>
+                  <small>Hecho por</small>
                   <b>Pablo Andrés Romero Cruz</b>
                 </div>
                 <div>
-                  <small>Datos</small>
-                  <b>Sincronizados en tu cuenta</b>
+                  <small>Proyecto</small>
+                  <b>Trabajo de Fin de Grado · DAW</b>
                 </div>
                 <div>
-                  <small>Ayuda</small>
-                  <b>Ctrl + K para buscar cualquier cosa</b>
+                  <small>Tus datos</small>
+                  <b>Privados, en tu cuenta y en tu móvil</b>
+                </div>
+                <div>
+                  <small>Versión</small>
+                  <b>{pkg.version} · diciembre de 2026</b>
                 </div>
               </div>
               <div className="stack-chips" role="group" aria-label="Tecnologías">

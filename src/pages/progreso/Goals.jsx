@@ -4,6 +4,7 @@ import { DEADLINES, GOAL_GROUPS, GOAL_TYPES, MEASURE_NAMES, RUN_DISTANCES, SWIM_
 import { STATIONS } from '../../data/hyrox.js';
 import { allExerciseNames, exInfo, parseTime, toNum } from '../../lib/training.js';
 import { EVENT, HYROX_DATE, diffDays, formatShort, today } from '../../lib/dates.js';
+import CenterPicker from '../../components/CenterPicker.jsx';
 import { uid } from '../../lib/id.js';
 
 const EMPTY = { type: 'peso', ex: 'Press banca en Smith', km: 5, m: 1500, st: 'ski', measure: 'brazo', target: '', due: 'hyrox', date: '' };
@@ -134,14 +135,10 @@ export default function Goals() {
             </select>
           </label>
           {form.type === 'ejercicio' && (
-            <label>
-              Ejercicio
-              <select value={form.ex} onChange={(e) => setForm({ ...form, ex: e.target.value })}>
-                {lifts.map((n) => (
-                  <option key={n}>{n}</option>
-                ))}
-              </select>
-            </label>
+            <div className="field-like">
+              <span>Ejercicio</span>
+              <CenterPicker list value={form.ex} options={lifts.map((n) => [n, n])} onChange={(v) => setForm({ ...form, ex: v })} label="Ejercicio" title="Elige el ejercicio" />
+            </div>
           )}
           {form.type === 'tiempo' && (
             <label>
