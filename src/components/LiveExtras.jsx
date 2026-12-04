@@ -21,52 +21,70 @@ export function FriendWatcher() {
   return null;
 }
 
-/* Tirar hacia abajo para actualizar (en el móvil, cuando estás arriba del todo) */
-const PULL = 70;
+/* Tirar hacia abajo para actualizar (en el móvil, cuando estás arriba del todo).
+   Hace falta un gesto claro (más de 140 px hacia abajo y casi vertical), para que el
+   rebote normal del iPhone al llegar arriba no lo dispare. */
+const PULL = 140;
 export function PullToRefresh() {
   const { syncNow } = useAccount();
   const [dy, setDy] = useState(0);
   const [busy, setBusy] = useState(false);
   const start = useRef(null);
+  const dist = useRef(0);
   useEffect(() => {
     const down = (e) => {
-      start.current = window.scrollY <= 0 && e.touches.length === 1 ? e.touches[0].clientY : null;
+      const t = e.touches[0];
+      // Solo si ya estás arriba del todo y no empiezas el gesto en un campo o un panel con scroll
+      const inScroll = e.target.closest?.('input, textarea, select, .dialog, .sport-pick-box, .legal-modal-box, .assist-panel');
+      start.current = window.scrollY <= 0 && e.touches.length === 1 && !inScroll ? { x: t.clientX, y: t.clientY } : null;
+      dist.current = 0;
     };
     const move = (e) => {
-      if (start.current == null) return;
-      const d = e.touches[0].clientY - start.current;
-      setDy(d > 0 ? Math.min(110, d * 0.55) : 0);
+      if (!start.current) return;
+      const t = e.touches[0];
+      const d = t.clientY - start.current.y;
+      if (Math.abs(t.clientX - start.current.x) > Math.abs(d) || window.scrollY > 0) {
+        start.current = null;
+        setDy(0);
+        return;
+      }
+      dist.current = Math.max(0, d);
+      setDy(d > 30 ? Math.min(90, (d - 30) * 0.5) : 0);
     };
-    const up = async () => {
-      if (start.current == null) return;
+    const up = () => {
+      if (!start.current) return;
       start.current = null;
-      setDy((d) => {
-        if (d >= PULL * 0.55 + 20) {
-          setBusy(true);
-          Promise.resolve(syncNow?.())
-            .catch(() => {})
-            .finally(() => {
-              window.dispatchEvent(new Event('kynetia-friends'));
-              setTimeout(() => setBusy(false), 400);
-            });
-        }
-        return 0;
-      });
+      setDy(0);
+      if (dist.current < PULL) return;
+      setBusy(true);
+      // Nunca se queda colgado: como mucho 5 s
+      const stop = setTimeout(() => setBusy(false), 5000);
+      Promise.resolve(syncNow?.())
+        .catch(() => {})
+        .finally(() => {
+          window.dispatchEvent(new Event('kynetia-friends'));
+          setTimeout(() => {
+            clearTimeout(stop);
+            setBusy(false);
+          }, 500);
+        });
     };
     window.addEventListener('touchstart', down, { passive: true });
     window.addEventListener('touchmove', move, { passive: true });
     window.addEventListener('touchend', up);
+    window.addEventListener('touchcancel', up);
     return () => {
       window.removeEventListener('touchstart', down);
       window.removeEventListener('touchmove', move);
       window.removeEventListener('touchend', up);
+      window.removeEventListener('touchcancel', up);
     };
   }, [syncNow]);
   if (!dy && !busy) return null;
-  const ready = dy >= PULL * 0.55 + 20;
+  const ready = dist.current >= PULL;
   return (
-    <div className="ptr" style={{ transform: `translate(-50%, ${busy ? 56 : dy}px)` }} role="status" aria-live="polite">
-      <span className={`ptr-spin ${busy ? 'on' : ''}`} style={{ transform: busy ? undefined : `rotate(${dy * 3}deg)` }} aria-hidden="true">
+    <div className="ptr" style={{ transform: `translate(-50%, ${busy ? 0 : dy - 40}px)`, opacity: busy ? 1 : Math.min(1, dy / 40) }} role="status" aria-live="polite">
+      <span className={`ptr-spin ${busy ? 'on' : ''}`} style={{ transform: busy ? undefined : `rotate(${dy * 4}deg)` }} aria-hidden="true">
         ↻
       </span>
       <small>{busy ? 'Actualizando…' : ready ? 'Suelta para actualizar' : 'Tira para actualizar'}</small>

@@ -22,6 +22,14 @@ window.addEventListener('unhandledrejection', (e) => {
   if (isChunkError(e.reason)) reloadOnce();
 });
 
+// No se puede copiar el texto de la app (sí lo que escribes en los campos)
+const editable = (t) => t instanceof Element && t.closest('input, textarea, select, [contenteditable="true"]');
+['copy', 'cut', 'contextmenu', 'dragstart'].forEach((ev) =>
+  document.addEventListener(ev, (e) => {
+    if (!editable(e.target)) e.preventDefault();
+  })
+);
+
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <AppErrorBoundary>

@@ -1,5 +1,9 @@
 # Cambios
 
+## 1.15.1 · 4 dic 2026
+- «Tirar para actualizar» ya no se dispara con el rebote normal del iPhone: hace falta un gesto claro hacia abajo. El aviso sale debajo de la cabecera (no detrás) y nunca se queda puesto (como mucho 5 s).
+- No se puede seleccionar ni copiar el texto de la app (sí lo que escribes en los campos).
+
 ## 1.15.0 · 4 dic 2026
 - **Asistentes con el panel a la izquierda** (como el de Hoy) y el resultado a la derecha. El de entreno hace, además de las rutinas de gimnasio adaptadas a tu deporte, las sesiones de piscina, carrera o bici (con sus días a la semana); todo se guarda de una vez.
 - **Selector de deporte en el centro de la pantalla**, con un símbolo para cada deporte (asistente, otros deportes y plan).

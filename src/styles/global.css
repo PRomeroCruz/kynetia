@@ -8932,7 +8932,7 @@ button.day.sel {
 .forgot-link, .auth-legal a, .foot-legal a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 6px; }
 
 /* Tirar para actualizar */
-.ptr { position: fixed; top: 0; left: 50%; z-index: 80; display: flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 99px; background: var(--card); border: 1px solid var(--line); box-shadow: 0 8px 24px rgb(0 0 0 / 0.4); transition: transform 0.15s ease-out; pointer-events: none; }
+.ptr { position: fixed; top: calc(env(safe-area-inset-top, 0px) + 78px); left: 50%; z-index: 300; display: flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 99px; background: var(--card); border: 1px solid var(--line); box-shadow: 0 8px 24px rgb(0 0 0 / 0.4); transition: transform 0.15s ease-out; pointer-events: none; }
 .ptr small { font-size: 12px; font-weight: 600; color: var(--ink); }
 .ptr-spin { display: inline-block; font-size: 18px; color: var(--g1); line-height: 1; }
 .ptr-spin.on { animation: ptr-rot 0.8s linear infinite; }
@@ -8988,3 +8988,7 @@ button.day.sel {
 .strip-days button.off b:empty { display: none; }
 .legal-modal-box .legal-card { max-width: none; }
 .legal-modal-x { position: sticky; top: 12px; float: right; margin: 12px 12px -56px 0; }
+
+/* Sin copiar texto: no se puede seleccionar nada salvo lo que escribes (campos de texto) */
+html { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+input, textarea, select, [contenteditable='true'] { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
