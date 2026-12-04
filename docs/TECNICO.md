@@ -162,7 +162,7 @@ src/
   store/              StoreContext (datos) y AccountContext (cuenta y sincronización)
   lib/                Fechas, plan, generador, entrenos, preparación, resumen semanal, comida, metabolismo, progreso, Excel, PWA y push
   data/               Plan, ejercicios, alimentos, recetas, frases y Hyrox
-  styles/global.css   Tema y estilos
+  styles/index.js     Carga los estilos en orden (styles/partes/: uno por pantalla o tema)
 tests/                Pruebas unitarias y de la API (node:test)
   e2e/                Prueba de la interfaz en el navegador (Playwright)
 docs/screenshots/     Capturas del README

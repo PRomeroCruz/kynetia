@@ -6,7 +6,7 @@ import { AccountProvider } from './store/AccountContext.jsx';
 import { WorkoutProvider } from './store/WorkoutContext.jsx';
 import { ConfirmProvider } from './components/Confirm.jsx';
 import { GuideProvider } from './components/Guide.jsx';
-import './styles/global.css';
+import './styles/index.js';
 import { applyStoredTheme } from './lib/theme.js';
 import { registerSW } from './lib/pwa.js';
 import AppErrorBoundary, { isChunkError, reloadOnce } from './components/AppErrorBoundary.jsx';

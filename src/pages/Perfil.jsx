@@ -577,6 +577,26 @@ export default function Perfil() {
               </div>
               <div className="pref-row">
                 <span className="settings-ico">
+                  <Icon name="luna" size={18} />
+                </span>
+                <div className="grow">
+                  <b className="pref-title">Tema</b>
+                  <small>Oscuro siempre, claro para leer bien al sol (piscina, pista) o automático según tu móvil.</small>
+                  <div className="seg-row compact theme-seg" role="radiogroup" aria-label="Tema">
+                    {[
+                      ['oscuro', 'Oscuro'],
+                      ['claro', 'Claro'],
+                      ['auto', 'Automático']
+                    ].map(([k, n]) => (
+                      <button key={k} type="button" role="radio" aria-checked={(settings.tema || 'oscuro') === k} className={(settings.tema || 'oscuro') === k ? 'on' : ''} onClick={() => updateSettings({ tema: k })}>
+                        {n}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+              <div className="pref-row">
+                <span className="settings-ico">
                   <Icon name="info" size={18} />
                 </span>
                 <div className="grow">
@@ -584,7 +604,7 @@ export default function Perfil() {
                     Avisos
                     {settings.avisos && pushState === 'ok' && <span className="status-chip ok">Activos</span>}
                   </b>
-                  <small>Llegan aunque no abras la app: por la mañana (9:30) lo que te toca entrenar ese día y por la tarde (17:30) lo que te falte. Mientras la usas, también según la hora.</small>
+                  <small>Llegan aunque no abras la app: por la mañana (9:30) lo que te toca entrenar, por la tarde (17:30) lo que te falte y a las 20:00 si te queda alguna sesión sin apuntar. Mientras la usas, también según la hora.</small>
                   {settings.avisos && (
                     <label className="habit-switch avisos-morning">
                       <span>Aviso de la mañana con el entreno del día</span>
@@ -595,6 +615,21 @@ export default function Perfil() {
                         className={`switch ${settings.avisoManana !== false ? 'on' : ''}`}
                         onClick={() => updateSettings({ avisoManana: settings.avisoManana === false })}
                         aria-label="Aviso de la mañana"
+                      >
+                        <i />
+                      </button>
+                    </label>
+                  )}
+                  {settings.avisos && (
+                    <label className="habit-switch avisos-morning">
+                      <span>Aviso a las 20:00 si te queda una sesión</span>
+                      <button
+                        type="button"
+                        role="switch"
+                        aria-checked={settings.avisoNoche !== false}
+                        className={`switch ${settings.avisoNoche !== false ? 'on' : ''}`}
+                        onClick={() => updateSettings({ avisoNoche: settings.avisoNoche === false })}
+                        aria-label="Aviso de la noche"
                       >
                         <i />
                       </button>

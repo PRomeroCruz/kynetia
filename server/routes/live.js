@@ -81,8 +81,11 @@ router.get(
           WHERE (f.user_id = $1 OR f.friend_id = $1) AND NOT u.blocked`,
         [req.user.id]
       );
+      // Retos que te han propuesto (para avisar al momento)
+      const ch = await query(`SELECT c.id, u.name FROM challenges c JOIN users u ON u.id = c.from_id WHERE c.to_id = $1 AND c.start_day + c.days > current_date`, [req.user.id]).catch(() => ({ rows: [] }));
       friends = {
-        sig: f.rows.map((r) => `${r.id}:${r.status}:${r.incoming ? 'i' : 'o'}`).sort().join('|'),
+        sig: [...f.rows.map((r) => `${r.id}:${r.status}:${r.incoming ? 'i' : 'o'}`), ...ch.rows.map((c) => `c:${c.id}`)].sort().join('|'),
+        challenges: ch.rows.map((c) => ({ id: c.id, name: c.name })),
         online: f.rows.filter((r) => r.status === 'accepted' && r.online).map((r) => ({ id: r.id, name: r.name })),
         incoming: f.rows.filter((r) => r.status === 'pending' && r.incoming).map((r) => ({ id: r.id, name: r.name }))
       };

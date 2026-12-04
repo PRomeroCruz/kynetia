@@ -6,6 +6,7 @@ import { pushConfigured, sendPush } from '../push.js';
 import { reminders } from '../../src/lib/reminders.js';
 import { dayPlan, routineName, setActivePlan } from '../../src/lib/plan.js';
 import { dowOf, today, weekOf } from '../../src/lib/dates.js';
+import { dayItems } from '../../src/lib/mission.js';
 
 const router = express.Router();
 const B64U = /^[A-Za-z0-9_-]+$/;
@@ -156,6 +157,42 @@ export const cron = handle(async (req, res) => {
     const title = one ? pending[0].title : `Te quedan ${pending.length} cosas por hoy`;
     const body = one ? pending[0].text : pending.map((p) => p.title).join(' · ');
     sent += await sendToUser(userId, { title, body, url: `/${pending[0].href}` });
+  }
+  res.json({ users: rows.length, sent });
+});
+
+/* Sesiones del plan de hoy que aún no se han registrado (gimnasio, carrera, bici, natación, otro) */
+function pendingSessions(state, d = today()) {
+  setActivePlan(state);
+  return dayItems(state, d).filter((i) => ['gym', 'run', 'bike', 'swim', 'other'].includes(i.key) && !i.done);
+}
+
+/**
+ * Por la noche (20:00, Vercel Cron): si te queda una sesión del plan sin registrar, te lo recuerda.
+ * Se puede quitar en Perfil → Avisos.
+ */
+export const cronEvening = handle(async (req, res) => {
+  checkCron(req);
+  if (!pushConfigured()) return res.json({ users: 0, sent: 0, note: 'push sin configurar' });
+  const rows = await subscribers();
+  let sent = 0;
+  for (const { user_id: userId, data } of rows) {
+    const state = freshState(data);
+    if (state.settings.avisoNoche === false) continue;
+    let left = [];
+    try {
+      left = pendingSessions(state);
+    } catch {
+      left = [];
+    }
+    if (!left.length) continue;
+    const names = left.map((i) => i.label.split(' · ')[0]);
+    sent += await sendToUser(userId, {
+      title: left.length === 1 ? `Aún te queda: ${names[0]}` : `Aún te quedan ${left.length} sesiones`,
+      body: `${names.join(' y ')}. Si ya la hiciste, apúntala para que cuente en tu semana.`,
+      tag: 'kynetia-evening',
+      url: '/#entreno'
+    });
   }
   res.json({ users: rows.length, sent });
 });

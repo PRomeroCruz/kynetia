@@ -391,6 +391,17 @@ test('amigos: resumen sin datos privados y comparación', async () => {
   assert.deepEqual(c.shared, ['swim']);
   assert.equal(c.sections.some((x) => x.id === 'gym'), false);
   assert.equal(c.lifts.length, 0);
+  assert.equal(s.general.weeks.length, 8);
+  // Privacidad: lo que ocultas no sale
+  const hid = friendStats({ ...st, settings: { ...st.settings, deportes: ['gym', 'run'], ocultarAmigos: ['run'] } }, '2026-12-03');
+  assert.deepEqual(hid.sports, ['gym']);
+  assert.equal(hid.run, null);
+  // Retos: solo cuenta lo de esos días
+  const { challengeScore, challengeOptions } = await import('../src/lib/friends.js');
+  assert.equal(challengeScore(st, 'runKm', '2026-12-02', '2026-12-08'), 10);
+  assert.equal(challengeScore(st, 'runKm', '2026-12-03', '2026-12-08'), 0);
+  assert.equal(challengeScore(st, 'sessions', '2026-12-01', '2026-12-02'), 2);
+  assert.deepEqual(challengeOptions(['run']).map(([k]) => k), ['sessions', 'hours', 'runKm']);
   assert.ok(s.lifts['Press banca con barra'] > 80);
   assert.equal(JSON.stringify(s).includes('peso'), false, 'nunca va el peso corporal');
   assert.equal(winner(25, 27, false), 1);

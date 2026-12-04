@@ -1,0 +1,499 @@
+/* ============ v1.9.5 ============ */
+
+/* Ajustes · Cuerpo: sexo como selector, que siempre se lea entero */
+.settings-fields.body-fields {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.sex-field {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 6px;
+}
+.sex-field > span {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--mute);
+}
+.sex-pick {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 14px;
+  background: var(--card-2);
+  border: 1px solid var(--line);
+}
+.sex-pick button {
+  padding: 9px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--mute);
+  font-weight: 700;
+  font-size: 14px;
+}
+.sex-pick button.on {
+  background: var(--accent-soft);
+  color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent-line);
+}
+@media (max-width: 860px) {
+  .settings-fields.body-fields {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Perfil: la foto se cambia o se elimina tocando el círculo */
+.avatar-btn {
+  position: relative;
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.avatar-btn:hover .photo-btn {
+  transform: scale(1.08);
+}
+.avatar-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 6px;
+}
+.photo-menu {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 50%;
+  translate: -50% 0;
+  z-index: 20;
+  min-width: 190px;
+  display: grid;
+  padding: 6px;
+  border-radius: 14px;
+  background: var(--card-2);
+  border: 1px solid var(--line);
+  box-shadow: 0 18px 40px -12px rgb(0 0 0 / 0.7);
+  animation: lesson-in 0.18s var(--ease) both;
+}
+.photo-menu button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text);
+  font-weight: 600;
+  font-size: 14px;
+  text-align: left;
+}
+.photo-menu button:hover {
+  background: rgb(255 255 255 / 0.05);
+}
+.photo-menu button.danger {
+  color: var(--danger);
+}
+
+/* Hoy: navegar a días anteriores para completar lo que se olvidó */
+.mission-nav {
+  margin: -4px 0 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+.mission-nav .day-title small {
+  font-size: 12px;
+}
+.mission-nav .icon-btn:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+.past-day {
+  box-shadow: inset 0 0 0 1px var(--accent-line);
+}
+.past-day .mission-nav .day-title b {
+  color: var(--accent);
+}
+button.day {
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+}
+button.day:not(:disabled):hover {
+  border-color: var(--accent-line);
+}
+button.day:disabled {
+  cursor: default;
+}
+button.day.sel {
+  border: 2px solid var(--accent-line);
+  background: var(--accent-soft);
+}
+.mission-nav {
+  width: 100%;
+}
+
+.mission-nav .day-title {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+}
+
+/* Lección en columna vertical a la izquierda, a todo el alto (pantallas anchas) */
+.hoy-split {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+
+.hoy-split {
+  align-items: stretch;
+}
+.hoy-gutter {
+  position: relative;
+}
+
+/* Resumen semanal («Tu semana») */
+.weekly {
+  border-color: rgb(var(--accent-rgb) / 0.28);
+  background:
+    radial-gradient(70% 120% at 100% 0%, rgb(var(--accent-rgb) / 0.12), transparent 60%),
+    var(--card);
+}
+.weekly-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.weekly-head .eyebrow {
+  margin: 0 0 4px;
+}
+.weekly-head h2 {
+  margin: 0;
+}
+.weekly-head h2 small {
+  margin-left: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--mute);
+}
+.weekly-msg {
+  margin: 0;
+  color: var(--accent);
+  font-weight: 600;
+  font-size: 14px;
+}
+.weekly-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px;
+}
+.weekly-tile {
+  display: grid;
+  gap: 4px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgb(255 255 255 / 0.025);
+  border: 1px solid var(--line);
+}
+.weekly-ico {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.weekly-tile small {
+  color: var(--mute);
+  font-size: 12px;
+  font-weight: 600;
+}
+.weekly-tile b {
+  font: 700 24px/1.1 var(--font-title);
+}
+.weekly-tile b i {
+  font-style: normal;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--mute);
+}
+.weekly-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 16px;
+  font-size: 11.5px;
+}
+.weekly-foot em {
+  font-style: normal;
+  color: var(--mute);
+}
+.wk-delta {
+  font-weight: 700;
+}
+.wk-delta.up {
+  color: var(--ok, #5fd38d);
+}
+.wk-delta.down {
+  color: var(--danger);
+}
+.weekly-prs {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 12px 0 0;
+  border-top: 1px solid var(--line);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 8px;
+}
+.weekly-prs li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: rgb(var(--accent-rgb) / 0.07);
+  border: 1px solid rgb(var(--accent-rgb) / 0.2);
+  font-size: 13.5px;
+}
+.weekly-prs li b {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.weekly-prs li span:last-child {
+  color: var(--accent);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.weekly-prs li.more {
+  justify-content: center;
+  color: var(--mute);
+  background: transparent;
+}
+.weekly-pr-ico {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #15110a;
+  flex: none;
+}
+@media (max-width: 560px) {
+  .weekly-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .weekly-tiles .weekly-tile:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Aviso de récord al momento */
+.pr-toast {
+  position: fixed;
+  z-index: 80;
+  left: 50%;
+  top: calc(14px + env(safe-area-inset-top));
+  translate: -50% 0;
+  width: min(420px, calc(100vw - 24px));
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 18px;
+  border-radius: 18px;
+  overflow: hidden;
+  color: #15110a;
+  background: linear-gradient(120deg, #f7e6b6, var(--accent) 45%, #b88a3e);
+  box-shadow: 0 18px 40px -12px rgb(0 0 0 / 0.75), 0 0 0 1px rgb(255 240 200 / 0.4) inset, 0 0 40px -6px rgb(var(--accent-rgb) / 0.6);
+  cursor: pointer;
+  animation: pr-in 0.55s cubic-bezier(0.2, 1.4, 0.4, 1) both, pr-out 0.4s ease 4.1s forwards;
+}
+.pr-ico {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: 50%;
+  background: #15110a;
+  color: var(--accent);
+  animation: pr-pop 0.6s 0.25s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+.pr-toast small {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+.pr-toast b {
+  display: block;
+  font: 700 17px/1.2 var(--font-title);
+}
+.pr-toast span span {
+  display: block;
+  font-weight: 700;
+  font-size: 14px;
+}
+.pr-toast i {
+  font-style: normal;
+  font-weight: 600;
+  opacity: 0.65;
+  margin-left: 6px;
+  font-size: 12.5px;
+}
+.pr-rays {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.55) 50%, transparent 65%);
+  translate: -100% 0;
+  animation: pr-shine 1.1s ease 0.35s forwards;
+}
+@keyframes pr-in {
+  from {
+    opacity: 0;
+    transform: translateY(-24px) scale(0.92);
+  }
+}
+@keyframes pr-out {
+  to {
+    opacity: 0;
+    transform: translateY(-16px);
+  }
+}
+@keyframes pr-pop {
+  from {
+    transform: scale(0.4) rotate(-20deg);
+  }
+}
+@keyframes pr-shine {
+  to {
+    translate: 100% 0;
+  }
+}
+.set.pr .set-n {
+  display: grid;
+  place-items: center;
+  color: var(--accent);
+}
+.set.pr {
+  box-shadow: inset 0 0 0 1px rgb(var(--accent-rgb) / 0.45);
+}
+@media (prefers-reduced-motion: reduce) {
+  .pr-toast,
+  .pr-ico,
+  .pr-rays {
+    animation: none;
+  }
+}
+
+/* Avisos: etiqueta «Activos» junto al título en vez del mensaje verde */
+.pref-row b.pref-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.status-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px 3px 8px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.status-chip.ok {
+  color: var(--ok, #5fd38d);
+  background: rgb(95 211 141 / 0.1);
+  box-shadow: inset 0 0 0 1px rgb(95 211 141 / 0.3);
+}
+.status-chip.ok::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 0 3px rgb(95 211 141 / 0.18);
+}
+.pref-row .btn.small-btn {
+  margin-top: 10px;
+}
+
+/* Sin cabecera (pantalla de acceso): deja sitio a la barra de la hora del iPhone */
+.main.auth-main {
+  padding-top: calc(env(safe-area-inset-top) + 18px);
+}
+/* Franja «Entrenando en tu iPhone»: fija bajo la cabecera y con fondo opaco (no se transparenta lo de debajo) */
+.live-strip {
+  background:
+    linear-gradient(90deg, rgb(var(--accent-rgb) / 0.2), rgb(var(--accent-rgb) / 0.08)),
+    var(--bg);
+  box-shadow: 0 8px 18px -12px rgb(0 0 0 / 0.8);
+}
+
+/* Buscador de «Añadir ejercicio»: un solo marco (el del cuadro), sin el recuadro del campo por dentro */
+.ex-picker-search input,
+.ex-picker-search input:focus,
+.ex-picker-search input:focus-visible {
+  border: 0;
+  outline: none;
+  box-shadow: none;
+  background: transparent;
+}
+.ex-picker-search {
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.ex-picker-search:focus-within {
+  border-color: var(--accent-line);
+  box-shadow: 0 0 0 3px rgb(var(--accent-rgb) / 0.12);
+}
+
+/* Pantalla de «algo ha fallado» (nunca negro) */
+.crash {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: calc(env(safe-area-inset-top) + 24px) 20px 24px;
+  background: radial-gradient(60% 50% at 50% 0%, rgb(var(--accent-rgb) / 0.12), transparent 70%), var(--bg);
+  color: var(--ink);
+  text-align: center;
+}
+.crash-card {
+  max-width: 380px;
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+}
+.crash-mark {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #f7e6b6, var(--accent));
+  color: #15110a;
+  font: 800 26px/1 var(--font-title);
+}
+.crash h1 {
+  margin: 6px 0 0;
+  font: 700 24px/1.2 var(--font-title);
+}
+.crash p {
+  margin: 0 0 8px;
+  color: var(--mute);
+}

@@ -1,0 +1,111 @@
+/* =========================================================
+   Menú: si no cabe en una línea, pasa al botón de menú
+   ========================================================= */
+.nav {
+  flex-wrap: nowrap;
+}
+
+@media (min-width: 980px) {
+  .top.collapsed .nav {
+    position: absolute;
+    left: 0;
+    top: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .top.collapsed .menu-btn {
+    display: grid;
+  }
+  .top.collapsed .search-btn {
+    margin-left: auto;
+  }
+  .top.collapsed.is-open .bar {
+    flex-wrap: wrap;
+  }
+  .top.collapsed.is-open .nav {
+    position: static;
+    visibility: visible;
+    pointer-events: auto;
+    display: grid;
+    order: 3;
+    flex-basis: 100%;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 6px;
+    padding: 6px 0 10px;
+  }
+  .top.collapsed.is-open .nav a {
+    padding: 12px 14px;
+    font-size: 16px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+  }
+  .top.collapsed.is-open .nav a svg {
+    display: block;
+  }
+  .top.collapsed.is-open .nav a.on {
+    border-color: var(--accent);
+  }
+}
+
+.nav a {
+  flex: none;
+}
+
+.nav {
+  overflow: hidden;
+}
+
+.top.is-open .nav {
+  overflow: visible;
+}
+
+.btn.on-soft {
+  color: var(--accent-ink);
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
+}
+
+.ex-history {
+  margin: 12px 0 4px;
+  padding: 12px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: rgb(var(--sunk-rgb) / 0.45);
+  animation: enter 0.35s var(--ease) both;
+}
+
+.ex-history-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.ex-history-stats span {
+  display: grid;
+}
+
+.ex-history-stats small {
+  font-size: 11px;
+  color: var(--mute);
+}
+
+.ex-history-stats b {
+  font: 800 18px var(--font-title);
+}
+
+.ex-history-list {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  font-size: 13px;
+}
+
+.ex-history-list li {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 6px 0;
+  border-top: 1px solid var(--line);
+}

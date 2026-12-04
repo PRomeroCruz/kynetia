@@ -1,5 +1,13 @@
 # Cambios
 
+## 1.18.0 · 4 dic 2026
+- **Amigos · sesiones por semana**: gráfica de las últimas 8 semanas, tú y tu amigo lado a lado; al tocar una semana se ven los números exactos.
+- **Retos entre amigos**: más sesiones, más horas, más km corriendo o en bici, más metros nadando o más toneladas (solo de los deportes que compartís), de 3, 7, 14 o 30 días. Marcador en directo con lo que apuntáis los dos y aviso al momento cuando te retan.
+- **Privacidad por deporte**: en Amigos eliges qué deportes ven tus amigos; lo que ocultas no sale de tu cuenta ni entra en las comparaciones.
+- **Tema claro opcional** (Perfil → Ajustes): oscuro, claro para leer al sol o automático según el móvil. Oscuro sigue siendo el de siempre.
+- **Aviso a las 20:00** si te queda una sesión del plan sin apuntar (se puede quitar en Avisos).
+- **Estilos divididos**: el CSS pasa de un archivo de 9.000 líneas a 29 partes por pantalla (`src/styles/partes/`), cargadas en orden desde `src/styles/index.js`.
+
 ## 1.17.0 · 4 dic 2026
 - **Comparación con amigos por deporte**: solo se compara lo que hacéis los dos (gimnasio, carrera, bici, natación, HYROX u otro deporte, si es el mismo). Si no compartís ninguno, no sale nada. Mucho más completa: días y horas entrenando, media semanal, mejor racha; series y marcas batidas en el gimnasio; ritmo medio y mejor media maratón en carrera; velocidad media en bici; mejor ritmo por 100 m en natación; mejor simulación HYROX.
 - **Asistente de entreno**: más material (barra y discos, banco, barra de dominadas, TRX, cajón, balón medicinal) y más lesiones (cadera, codo, cuello), más un cuadro para escribir otro material u otra lesión: lo que escribes se tiene en cuenta al montar la rutina.

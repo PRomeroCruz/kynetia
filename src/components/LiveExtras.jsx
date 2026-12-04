@@ -16,6 +16,8 @@ export function FriendWatcher() {
     const wasIncoming = new Set(before.incoming.map((x) => x.id));
     friendsLive.online.filter((x) => !wasOnline.has(x.id)).forEach((x) => notify(`${x.name} se ha conectado`));
     friendsLive.incoming.filter((x) => !wasIncoming.has(x.id)).forEach((x) => notify(`${x.name} quiere añadirte como amigo`));
+    const wasCh = new Set((before.challenges || []).map((x) => x.id));
+    (friendsLive.challenges || []).filter((x) => !wasCh.has(x.id)).forEach((x) => notify(`${x.name} te ha propuesto un reto`));
     if (friendsLive.sig !== before.sig) window.dispatchEvent(new Event('kynetia-friends'));
   }, [friendsLive, notify]);
   return null;

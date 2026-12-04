@@ -1,0 +1,291 @@
+/* =========================================================
+   Capa visual: más elegante y con movimiento
+   ========================================================= */
+body {
+  background:
+    radial-gradient(1200px 600px at 10% -10%, rgb(var(--accent-rgb) / 0.07), transparent 60%),
+    radial-gradient(900px 500px at 100% 0%, rgb(var(--blue-rgb) / 0.07), transparent 60%),
+    var(--bg);
+  background-attachment: fixed;
+  letter-spacing: -0.005em;
+}
+
+::selection {
+  background: rgb(var(--accent-rgb) / 0.35);
+  color: var(--ink);
+}
+
+h1,
+h2,
+h3 {
+  letter-spacing: -0.025em;
+}
+
+.card h2 {
+  font-size: 22px;
+  font-weight: 700;
+}
+
+/* Cabecera de cristal con línea dorada */
+.top {
+  background: rgb(var(--sunk-rgb) / 0.72);
+  backdrop-filter: blur(18px) saturate(1.4);
+  border-bottom-color: transparent;
+}
+
+.top::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--accent-line) 30%, rgb(var(--blue-rgb) / 0.25) 70%, transparent);
+}
+
+.wordmark {
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.nav a {
+  position: relative;
+  transition: color 0.2s, background 0.2s;
+}
+
+.nav a:hover {
+  background: rgb(var(--hi-rgb) / 0.04);
+}
+
+.nav a.on {
+  color: var(--accent);
+  background: var(--accent-soft);
+  box-shadow: none;
+}
+
+.nav a.on::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 2px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--accent);
+  transform: translateX(-50%);
+  box-shadow: 0 0 8px var(--accent);
+}
+
+/* Tarjetas con relieve */
+.card {
+  background: linear-gradient(180deg, rgb(var(--hi-rgb) / 0.025), transparent 40%), var(--card);
+  border-color: var(--line);
+  box-shadow: var(--shadow);
+  transition: border-color 0.3s, transform 0.3s var(--ease);
+}
+
+.card:hover {
+  border-color: var(--line-2);
+}
+
+/* Entrada de página: los bloques aparecen escalonados */
+.page > *,
+.page > .grid-2 > * {
+  /* backwards (no both): al acabar no deja transform puesto, así las ventanas fijas de dentro quedan centradas */
+  animation: enter 0.6s var(--ease) backwards;
+}
+
+.page > :nth-child(2) { animation-delay: 0.06s; }
+.page > :nth-child(3) { animation-delay: 0.12s; }
+.page > :nth-child(4) { animation-delay: 0.18s; }
+.page > :nth-child(n + 5) { animation-delay: 0.24s; }
+.page > .grid-2 > :nth-child(2) { animation-delay: 0.1s; }
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.99);
+  }
+}
+
+/* Botones */
+.btn {
+  border-radius: 12px;
+  transition: transform 0.15s var(--ease), border-color 0.2s, background 0.2s, box-shadow 0.2s;
+}
+
+.btn:hover {
+  border-color: var(--line-2);
+  background-color: var(--hover);
+}
+
+.btn.primary {
+  position: relative;
+  overflow: hidden;
+  background: var(--grad);
+  background-size: 160% 100%;
+  background-position: 0 0;
+  color: var(--on-accent);
+  box-shadow: 0 8px 24px -12px rgb(var(--accent-rgb) / 0.7);
+  transition: background-position 0.5s var(--ease), transform 0.15s var(--ease), box-shadow 0.3s;
+}
+
+.btn.primary:hover {
+  background-position: 100% 0;
+  box-shadow: 0 10px 30px -10px rgb(var(--accent-rgb) / 0.85);
+}
+
+.btn.primary::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 30%, rgb(var(--hi-rgb) / 0.45) 50%, transparent 70%);
+  transform: translateX(-120%);
+  transition: transform 0.7s var(--ease);
+  pointer-events: none;
+}
+
+.btn.primary:hover::after {
+  transform: translateX(120%);
+}
+
+.btn.ghost:hover {
+  background: rgb(var(--hi-rgb) / 0.04);
+  color: var(--ink);
+}
+
+/* Formularios */
+input,
+select,
+textarea {
+  background: var(--field);
+  border-color: var(--line);
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+input:hover,
+select:hover,
+textarea:hover {
+  border-color: var(--line-2);
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px rgb(var(--accent-rgb) / 0.14);
+  outline: none;
+}
+
+/* Pestañas */
+.tabs {
+  background: rgb(var(--sunk-rgb) / 0.6);
+  border-color: var(--line);
+}
+
+.tabs button {
+  transition: color 0.2s, background 0.25s var(--ease);
+}
+
+.tabs button:hover {
+  color: var(--ink);
+}
+
+.tabs button.on {
+  background: linear-gradient(180deg, rgb(var(--accent-rgb) / 0.18), rgb(var(--accent-rgb) / 0.06));
+  color: var(--accent-ink);
+  box-shadow: 0 0 0 1px var(--accent-line) inset;
+}
+
+/* Inicio: frase con tipografía editorial */
+.phrase {
+  font: 400 clamp(42px, 7.6vw, 96px) / 1.02 var(--font-display);
+  letter-spacing: -0.015em;
+  background: linear-gradient(100deg, var(--g1), var(--g3) 35%, var(--g2) 55%, var(--ink) 80%, var(--g2));
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation:
+    rise 0.9s 0.1s var(--ease) both,
+    shimmer 9s 1s ease-in-out infinite alternate;
+}
+
+.hello {
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+@keyframes shimmer {
+  to {
+    background-position: 100% 0;
+  }
+}
+
+@keyframes breathe {
+  50% {
+    transform: scale(1.08);
+    opacity: 0.7;
+  }
+}
+
+/* Números grandes y anillos */
+.big-num,
+.ring-num {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.04em;
+}
+
+.ring svg {
+  filter: drop-shadow(0 0 10px rgb(var(--accent-rgb) / 0.18));
+}
+
+.meter-track {
+  background: var(--card-2);
+}
+
+.meter-track i {
+  transform-origin: left;
+  animation: grow 0.9s var(--ease) both;
+}
+
+.pill {
+  color: var(--accent-ink);
+}
+
+/* Aviso flotante de cristal */
+.toast {
+  background: var(--toast);
+  color: var(--ink);
+  border: 1px solid var(--accent-line);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 16px 40px -16px rgb(0 0 0 / 0.9);
+}
+
+/* Barra de desplazamiento */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-2) transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media (max-width: 520px) {
+  .weigh-form {
+    width: 100%;
+  }
+  .weigh-form input {
+    flex: 1;
+    width: auto;
+  }
+}

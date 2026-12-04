@@ -1,0 +1,41 @@
+/* =========================================================
+   Lección de los antiguos (medallón + cita)
+   ========================================================= */
+
+@keyframes lesson-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes ga-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes ga-fade {
+  to {
+    opacity: 1;
+  }
+}
+@keyframes ga-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes ga-breathe {
+  50% {
+    transform: scale(1.05);
+    opacity: 0.6;
+  }
+}
+@keyframes ga-float {
+  50% {
+    transform: translateY(-3px);
+  }
+}
+@keyframes ga-sway {
+  50% {
+    transform: rotate(-1.5deg);
+  }
+}

@@ -1,0 +1,291 @@
+/* =========================================================
+   Fase 10: cuenta, acceso y administración
+   ========================================================= */
+
+.avatar {
+  position: relative;
+}
+
+.sync-dot {
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 2px solid var(--bg);
+  background: var(--mute);
+}
+
+.sync-dot.saved { background: var(--ok); }
+.sync-dot.saving { background: var(--accent); animation: breathe 1s ease-in-out infinite; }
+.sync-dot.offline { background: #fbbf24; }
+.sync-dot.error { background: var(--danger); }
+
+/* Página de acceso */
+.auth {
+  min-height: calc(100svh - 120px);
+  display: grid;
+  gap: 24px;
+  align-items: center;
+  padding: 20px 0 40px;
+}
+
+@media (min-width: 900px) {
+  .auth {
+    grid-template-columns: minmax(0, 1fr) minmax(360px, 440px);
+    gap: 60px;
+  }
+}
+
+.auth-title {
+  font: 600 clamp(36px, 5.4vw, 64px) / 1.05 var(--font-display);
+  letter-spacing: -0.03em;
+  background: var(--grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  margin: 0 0 22px;
+}
+
+@media (max-width: 899px) {
+  .auth-title {
+    font-size: 34px;
+  }
+
+}
+
+.auth-card {
+  padding: 22px;
+  animation: enter 0.6s var(--ease) backwards;
+}
+
+.auth-form {
+  margin-top: 18px;
+}
+
+.pw-field {
+  position: relative;
+  display: block;
+}
+
+.pw-field input {
+  padding-right: 70px;
+}
+
+.pw-field .link-btn {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 13px;
+}
+
+.form-error {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgb(255 107 125 / 0.1);
+  border: 1px solid rgb(255 107 125 / 0.35);
+  color: var(--danger-ink);
+  font-size: 14px;
+}
+
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.skip-link {
+  display: block;
+  margin-top: 16px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--mute);
+}
+
+/* Diálogo de datos en conflicto */
+.dialog {
+  width: min(560px, 100%);
+  padding: 22px;
+  border-radius: 22px;
+  border: 1px solid var(--line-2);
+  background: var(--popover);
+  box-shadow: 0 40px 80px -30px rgb(0 0 0 / 0.9);
+  animation: pop 0.2s var(--ease) both;
+}
+
+.dialog h2 {
+  margin-bottom: 8px;
+}
+
+.choice-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 10px;
+  margin: 16px 0 10px;
+}
+
+.choice {
+  display: grid;
+  gap: 4px;
+  text-align: left;
+  padding: 14px;
+  border-radius: 16px;
+  border: 1px solid var(--line-2);
+  background: var(--card-2);
+  color: var(--ink);
+  transition: border-color 0.2s, transform 0.2s var(--ease);
+}
+
+.choice:hover {
+  border-color: var(--accent);
+  transform: translateY(-1px);
+}
+
+.choice small {
+  color: var(--mute);
+}
+
+/* Tarjeta de cuenta */
+.account-mail {
+  margin: 6px 0 12px;
+  font-weight: 600;
+}
+
+.sync-line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgb(var(--sunk-rgb) / 0.45);
+  border: 1px solid var(--line);
+  margin-bottom: 14px;
+  font-size: 14px;
+}
+
+.sync-line > i {
+  width: 10px;
+  height: 10px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--mute);
+}
+
+.sync-line.ok > i { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+.sync-line.busy > i { background: var(--accent); }
+.sync-line.warn > i { background: #fbbf24; }
+.sync-line.bad > i { background: var(--danger); }
+
+/* Panel de administración */
+.admin-search {
+  width: min(100%, 300px);
+}
+
+.table-wrap {
+  overflow-x: auto;
+  margin-top: 14px;
+}
+
+.users-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.users-table th {
+  text-align: left;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--mute);
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+
+.users-table td {
+  padding: 12px 10px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+}
+
+.users-table th.num,
+.users-table td.num {
+  text-align: right;
+}
+
+.users-table tr:hover td {
+  background: rgb(var(--hi-rgb) / 0.02);
+}
+
+.users-table tr.is-blocked td {
+  opacity: 0.6;
+}
+
+.users-table .pill {
+  margin-left: 6px;
+}
+
+.users-table .chip + .chip {
+  margin-left: 4px;
+}
+
+.danger-chip {
+  color: var(--danger) !important;
+  border-color: rgb(255 107 125 / 0.35) !important;
+}
+
+.actions {
+  white-space: nowrap;
+  text-align: right;
+}
+
+.actions .btn + .btn {
+  margin-left: 4px;
+}
+
+@media (max-width: 760px) {
+  .users-table thead {
+    display: none;
+  }
+  .users-table,
+  .users-table tbody,
+  .users-table tr,
+  .users-table td {
+    display: block;
+    width: 100%;
+  }
+  .users-table tr {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .users-table td {
+    border: 0;
+    padding: 4px 0;
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    text-align: right;
+  }
+  .users-table td[data-label]::before {
+    content: attr(data-label);
+    color: var(--mute);
+    font-size: 12px;
+    text-align: left;
+  }
+  .users-table td:first-child {
+    display: block;
+    text-align: left;
+  }
+  .users-table td:first-child::before {
+    display: none;
+  }
+  .actions {
+    justify-content: flex-start !important;
+    flex-wrap: wrap;
+    white-space: normal;
+  }
+}

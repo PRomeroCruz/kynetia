@@ -1,0 +1,397 @@
+/* =========================================================
+   v1.9.3
+   ========================================================= */
+
+/* Pestañas de 2-3 opciones: siempre a partes iguales (también en el móvil) */
+@media (max-width: 560px) {
+  .tabs:not(:has(> :nth-child(4))) {
+    overflow: visible;
+  }
+  .tabs:not(:has(> :nth-child(4))) button {
+    flex: 1 1 0;
+    padding: 0 6px;
+  }
+}
+
+/* Más aire entre «Hoy toca» y el formulario */
+.sport-layout .note {
+  margin-bottom: 16px;
+}
+
+/* Récords con icono */
+.wd-records {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--accent);
+}
+
+/* Admin en el móvil: cada usuario es una tarjeta ordenada */
+@media (max-width: 760px) {
+  .users-table tr {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px 14px;
+    padding: 14px;
+    margin-bottom: 12px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--card-2);
+  }
+  .users-table td {
+    display: grid;
+    gap: 2px;
+    justify-content: start;
+    text-align: left;
+    padding: 0;
+  }
+  .users-table td[data-label]::before {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .users-table td:first-child,
+  .users-table td[data-label='Rol'] {
+    grid-column: 1 / -1;
+  }
+  .users-table td[data-label='Rol'] {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .users-table td[data-label='Rol']::before {
+    margin-right: auto;
+  }
+  .users-table td.actions {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 6px;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+  }
+  .users-table td.actions:empty {
+    display: none;
+  }
+  .users-table td.actions .btn {
+    width: 100%;
+    margin: 0 !important;
+    justify-content: center;
+    min-height: 40px;
+  }
+}
+
+/* Ajustes: «Tus datos» como formulario profesional por secciones */
+.settings {
+  display: grid;
+  gap: 16px;
+}
+.settings-card {
+  display: grid;
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+}
+.settings-card > h2 {
+  margin: 0;
+  padding: 20px 22px 6px;
+}
+.settings-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 20px 22px;
+  border-bottom: 1px solid var(--line);
+  background: linear-gradient(180deg, rgb(var(--accent-rgb) / 0.06), transparent);
+}
+.settings-row {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  gap: 24px;
+  padding: 20px 22px;
+  border-bottom: 1px solid var(--line);
+}
+.settings-label {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+.settings-label b,
+.pref-row b {
+  display: block;
+  font-size: 15px;
+}
+.settings-label small,
+.pref-row small {
+  display: block;
+  margin-top: 2px;
+  color: var(--mute);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+.settings-ico {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  border: 1px solid var(--accent-line);
+  flex: none;
+}
+.settings-fields {
+  display: grid;
+  gap: 12px;
+}
+.settings-fields.two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.settings-fields.three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.settings-fields label {
+  display: grid;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--mute);
+}
+.goal-pick {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.goal-pick button {
+  display: grid;
+  gap: 3px;
+  padding: 12px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--card-2);
+  color: var(--ink);
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+}
+.goal-pick button small {
+  color: var(--mute);
+  font-size: 12px;
+  line-height: 1.35;
+}
+.goal-pick button.on {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px var(--accent-line);
+}
+.goal-pick button.on b {
+  color: var(--accent);
+}
+.settings-save-bottom {
+  display: none;
+}
+.pref-row {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  padding: 16px 22px;
+  border-top: 1px solid var(--line);
+}
+.pref-row .switch {
+  flex: none;
+  margin-top: 4px;
+}
+.pref-row .note,
+.pref-row .advice {
+  margin: 8px 0 0;
+}
+@media (max-width: 860px) {
+  .settings-row {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    padding: 16px;
+  }
+  .settings-head {
+    padding: 16px;
+  }
+  .settings-head .settings-save {
+    display: none;
+  }
+  .settings-save-bottom {
+    display: block;
+    margin: 16px;
+  }
+
+  .settings-fields.two,
+  .goal-pick {
+    grid-template-columns: 1fr;
+  }
+  .goal-pick button {
+    grid-template-columns: auto 1fr;
+    align-items: baseline;
+    column-gap: 10px;
+  }
+  .pref-row {
+    padding: 14px 16px;
+  }
+  .settings-card > h2 {
+    padding: 16px 16px 6px;
+  }
+}
+
+/* Metabolismo: claves según el objetivo */
+.tip-tiles {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 16px;
+}
+.tip-tile {
+  position: relative;
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  padding: 14px;
+  border-radius: 16px;
+  background: var(--card-2);
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+.tip-num {
+  position: absolute;
+  right: 10px;
+  top: 6px;
+  font: 800 30px/1 var(--font-title);
+  color: rgb(var(--accent-rgb) / 0.1);
+}
+.tip-ico {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.tip-tile b {
+  font-size: 14.5px;
+}
+.tip-tile small {
+  color: var(--mute);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+@media (max-width: 1000px) {
+  .tip-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .tip-tile:last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Medidas: fecha y botón juntos, alineados a la derecha */
+.measure-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: end;
+  gap: 10px;
+  margin-top: 12px;
+}
+.measure-date {
+  display: grid;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--mute);
+}
+.measure-actions .btn,
+.measure-date input {
+  height: 44px;
+}
+@media (max-width: 560px) {
+  .measure-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.hist-btns {
+  gap: 8px;
+  margin-top: 8px;
+}
+.hist-btns .hist-toggle {
+  margin: 0;
+}
+
+/* Editar una sesión guardada */
+.sess-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.sess-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 10px;
+}
+.sess-sets {
+  display: grid;
+  grid-template-columns: 40px 1fr 1fr 32px;
+  gap: 6px;
+  align-items: center;
+}
+.sess-h {
+  color: var(--mute);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.sess-n {
+  color: var(--mute);
+  text-align: center;
+}
+.sess-sets input {
+  text-align: center;
+  font-size: 16px;
+}
+.sess-x {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--mute);
+  font-size: 18px;
+  cursor: pointer;
+}
+.sess-edit .wd-ex .btn {
+  justify-self: start;
+}
+@media (max-width: 760px) {
+  .users-table td.num {
+    text-align: left;
+    justify-items: start;
+  }
+  .users-table td.actions .btn.ghost {
+    border: 1px solid rgb(255 107 125 / 0.35);
+    color: var(--danger);
+  }
+}
+@media (max-width: 560px) {
+  .measure-actions .btn {
+    white-space: nowrap;
+    padding-inline: 10px;
+  }
+}
+.sess-edit .wd-ex header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}

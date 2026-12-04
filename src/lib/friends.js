@@ -1,4 +1,4 @@
-import { addDays, today } from './dates.js';
+import { addDays, dowOf, today } from './dates.js';
 import { e1rm, exInfo, sessionVolume } from './training.js';
 import { streaks } from './mission.js';
 import { sportsOf } from './plan.js';
@@ -29,7 +29,18 @@ function sportsList(state) {
   } catch {
     sp = [];
   }
-  return sp.filter((k) => ['gym', 'run', 'bike', 'swim', 'hyrox', 'other'].includes(k));
+  const hidden = list(state.settings?.ocultarAmigos);
+  return sp.filter((k) => ['gym', 'run', 'bike', 'swim', 'hyrox', 'other'].includes(k) && !hidden.includes(k));
+}
+
+/* Sesiones de cada una de las últimas 8 semanas (de lunes a domingo; la última es la actual) */
+function weeks8(all, d) {
+  const monday = addDays(d, -dowOf(d));
+  return Array.from({ length: 8 }, (_, i) => {
+    const from = addDays(monday, -7 * (7 - i));
+    const to = addDays(from, 6);
+    return all.filter((x) => x?.d >= from && x.d <= to).length;
+  });
 }
 
 export function friendStats(raw = {}, d = today()) {
@@ -83,8 +94,9 @@ export function friendStats(raw = {}, d = today()) {
   acts.forEach((a) => a?.s && (counts[a.s] = (counts[a.s] || 0) + 1));
   const otherKey = state.plan?.config?.otherSport || Object.entries(counts).sort((a, b) => b[1] - a[1])[0]?.[0] || null;
 
-  return {
-    sports: sportsList(state),
+  const sports = sportsList(state);
+  const out = {
+    sports,
     otherKey,
     general: {
       sessions30: w30.length + r30.length + b30.length + s30.length + a30.length,
@@ -92,7 +104,8 @@ export function friendStats(raw = {}, d = today()) {
       hours30: r1(sum(last30(all), mins) / 60),
       weekAvg: r1(all.filter((x) => x?.d >= from84 && x.d <= d).length / 12),
       streak: st.current || 0,
-      bestStreak: st.best || 0
+      bestStreak: st.best || 0,
+      weeks: weeks8(all, d)
     },
     gym: {
       n30: w30.length,
@@ -131,6 +144,11 @@ export function friendStats(raw = {}, d = today()) {
     other: { n30: a30.length, hours30: r1(sum(a30, (a) => a.min) / 60) },
     lifts
   };
+  // Lo que no compartes (o no haces) no sale de tu cuenta
+  ['gym', 'run', 'bike', 'swim', 'hyrox', 'other'].forEach((k) => !sports.includes(k) && (out[k] = null));
+  if (!sports.includes('gym')) out.lifts = {};
+  if (!sports.includes('other')) out.otherKey = null;
+  return out;
 }
 
 /* Secciones de la comparación: [id, título, filas [clave, etiqueta, unidad, ¿más es mejor?]] */
@@ -232,3 +250,46 @@ export function sharedLifts(a = {}, b = {}) {
     .map((k) => ({ n: k, mine: a[k], theirs: b[k] }))
     .sort((x, y) => Math.max(y.mine, y.theirs) - Math.max(x.mine, x.theirs));
 }
+
+/* =========================================================
+   Retos entre amigos: misma medida durante unos días; gana quien más haga.
+   ========================================================= */
+export const CHALLENGES = {
+  sessions: { n: 'Más sesiones', unit: '', sport: null },
+  hours: { n: 'Más horas entrenando', unit: 'h', sport: null },
+  runKm: { n: 'Más km corriendo', unit: 'km', sport: 'run' },
+  bikeKm: { n: 'Más km en bici', unit: 'km', sport: 'bike' },
+  swimM: { n: 'Más metros nadando', unit: 'm', sport: 'swim' },
+  tonnes: { n: 'Más toneladas levantadas', unit: 't', sport: 'gym' }
+};
+export const CHALLENGE_DAYS = [3, 7, 14, 30];
+
+/* Lo que lleva cada uno en el reto (entre «from» y «to», ambos incluidos) */
+export function challengeScore(raw = {}, metric, from, to) {
+  const inRange = (xs) => list(xs).filter((x) => x?.d >= from && x.d <= to);
+  const st = { workouts: [], runs: [], rides: [], swims: [], activities: [], ...raw };
+  const w = inRange(st.workouts);
+  const r = inRange(st.runs);
+  const b = inRange(st.rides);
+  const s = inRange(st.swims);
+  const a = inRange(st.activities);
+  switch (metric) {
+    case 'sessions':
+      return w.length + r.length + b.length + s.length + a.length;
+    case 'hours':
+      return r1(sum([...w, ...r, ...b, ...s, ...a], (x) => Number(x.min) || (x.dur ? x.dur / 60 : 0)) / 60);
+    case 'runKm':
+      return r1(sum(r, (x) => x.km));
+    case 'bikeKm':
+      return r1(sum(b, (x) => x.km));
+    case 'swimM':
+      return Math.round(sum(s, (x) => x.m));
+    case 'tonnes':
+      return r1(sum(w, sessionVolume) / 1000);
+    default:
+      return 0;
+  }
+}
+
+/* Retos que se pueden proponer a un amigo: los generales y los de deportes en común */
+export const challengeOptions = (shared) => Object.entries(CHALLENGES).filter(([, c]) => !c.sport || shared.includes(c.sport));

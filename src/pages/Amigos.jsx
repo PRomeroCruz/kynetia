@@ -8,6 +8,7 @@ import { compare, fmtMinutes, friendStats } from '../lib/friends.js';
 import { SPORTS } from '../lib/plan.js';
 import { otherName } from '../data/sports.js';
 import { nf } from '../lib/training.js';
+import { Challenges, SharePrivacy, WeekChart } from './amigos/FriendExtras.jsx';
 
 /* Iniciales del amigo sobre el degradado de la marca */
 const Avatar = ({ name, size = 36 }) => (
@@ -41,7 +42,7 @@ const seenText = (d) => {
  */
 export default function Amigos() {
   const { user } = useAccount();
-  const { state, notify } = useStore();
+  const { state, notify, updateSettings } = useStore();
   const ask = useConfirm();
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
@@ -162,6 +163,7 @@ export default function Amigos() {
             </button>
           </div>
           <p className="mute small">Pásaselo a quien quieras: con él te puede añadir. Tus amigos solo ven tu resumen de entreno, nunca tu peso, tu comida ni tus notas.</p>
+          <SharePrivacy state={state} updateSettings={updateSettings} />
         </section>
         <section className="card">
           <p className="eyebrow">Añadir un amigo</p>
@@ -247,6 +249,7 @@ export default function Amigos() {
                               </span>
                             ))}
                           </div>
+                          {friend.stats.general?.weeks && <WeekChart mine={mine.general.weeks} theirs={friend.stats.general.weeks} name={friend.name} />}
                           <div className="cmp-sections">
                             {cmp.sections.map((sec) => (
                               <div key={sec.id} className="cmp-table" role="table" aria-label={`${sec.title}: tú contra ${friend.name}`}>
@@ -304,6 +307,7 @@ export default function Amigos() {
                               )}
                             </>
                           )}
+                          <Challenges friend={friend} shared={cmp.shared} list={(data.challenges || []).filter((c) => c.friend === friend.id)} reload={load} notify={notify} />
                         </>
                       )}
                     </div>

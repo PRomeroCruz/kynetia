@@ -1,0 +1,245 @@
+/* =========================================================
+   Entreno: lo que toca hoy
+   ========================================================= */
+.today-card {
+  display: grid;
+  gap: 20px;
+  background:
+    radial-gradient(80% 140% at 0% 0%, rgb(var(--accent-rgb) / 0.12), transparent 60%),
+    var(--card);
+}
+
+@media (min-width: 900px) {
+  .today-card {
+    grid-template-columns: minmax(0, 1.5fr) minmax(280px, 1fr);
+    align-items: center;
+  }
+}
+
+.today-title {
+  font-size: clamp(26px, 3.6vw, 34px);
+  margin: 2px 0 10px;
+}
+
+.today-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.today-meta span {
+  padding: 4px 10px;
+  border-radius: 99px;
+  background: var(--card-2);
+  border: 1px solid var(--line);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--mute);
+}
+
+.today-meta .gold {
+  color: var(--accent-ink);
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
+}
+
+.ex-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+.ex-chips span {
+  font-size: 13px;
+  padding: 4px 0;
+  color: var(--ink);
+}
+
+.ex-chips span:not(:last-child)::after {
+  content: '·';
+  margin-left: 6px;
+  color: var(--accent);
+}
+
+.big-btn {
+  min-height: 50px;
+  padding: 0 26px;
+  font-size: 16px;
+}
+
+.week-strip {
+  padding: 14px;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: rgb(var(--sunk-rgb) / 0.45);
+}
+
+.strip-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.strip-days span {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 8px 0;
+  border-radius: 12px;
+  background: var(--card-2);
+  border: 1px solid var(--line);
+}
+
+.strip-days small {
+  font-size: 11px;
+  color: var(--mute);
+}
+
+.strip-days b {
+  font: 800 15px var(--font-title);
+}
+
+.strip-days .off b {
+  color: var(--mute);
+}
+
+.strip-days .done {
+  background: var(--grad);
+  border-color: transparent;
+  color: var(--on-accent);
+}
+
+.strip-days .done small {
+  color: var(--on-accent);
+}
+
+.strip-days .now:not(.done) {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgb(var(--accent-rgb) / 0.15);
+}
+
+.section-label {
+  margin: 8px 0 -2px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--mute);
+}
+
+/* =========================================================
+   Plan: línea de 20 semanas
+   ========================================================= */
+.plan-track {
+  display: grid;
+  grid-template-columns: repeat(20, minmax(0, 1fr));
+  gap: 4px;
+  margin: 34px 0 14px;
+}
+
+.plan-track span {
+  position: relative;
+  height: 14px;
+  border-radius: 4px;
+  opacity: 0.45;
+}
+
+.plan-track span.past {
+  opacity: 0.85;
+}
+
+.plan-track span.now {
+  opacity: 1;
+  box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent), 0 0 18px rgb(var(--accent-rgb) / 0.6);
+}
+
+.plan-track span.deload::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--bg);
+  transform: translate(-50%, -50%);
+}
+
+.you {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 0;
+  white-space: nowrap;
+  font: 700 11px var(--font-text);
+  font-style: normal;
+  color: var(--accent);
+}
+
+.ph0 { background: #e2bf7a; }
+.ph1 { background: #c99a4b; }
+.ph2 { background: #7c9cff; }
+.ph3 { background: #b3c4f7; }
+.ph4 { background: #f5f1e8; }
+
+.phase-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px;
+}
+
+.phase-list div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--card-2);
+}
+
+.phase-list div.on {
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
+}
+
+.phase-list b {
+  font-size: 14px;
+}
+
+.phase-list small {
+  font-size: 12px;
+}
+
+.dot {
+  width: 10px;
+  height: 10px;
+  flex: none;
+  border-radius: 3px;
+}
+
+.phase-tip {
+  margin: 12px 0 14px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border-left: 3px solid var(--accent);
+  background: rgb(var(--sunk-rgb) / 0.45);
+  font-size: 14px;
+}
+
+.week-row summary::after {
+  content: '›';
+  margin-left: 8px;
+  color: var(--mute);
+  transition: transform 0.2s var(--ease);
+}
+
+.week-row[open] summary::after {
+  transform: rotate(90deg);
+}
+
+.week-row summary > span:last-child {
+  margin-left: auto;
+}

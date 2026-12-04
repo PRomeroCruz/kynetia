@@ -3,7 +3,8 @@ import { randomInt } from 'node:crypto';
 import { query } from '../db.js';
 import { HttpError, handle } from '../http.js';
 import { requireUser } from '../auth.js';
-import { friendStats } from '../../src/lib/friends.js';
+import { CHALLENGES, CHALLENGE_DAYS, challengeScore, friendStats } from '../../src/lib/friends.js';
+import { addDays, today } from '../../src/lib/dates.js';
 
 /* =========================================================
    Amigos
@@ -34,7 +35,19 @@ function ensure() {
       PRIMARY KEY (user_id, friend_id),
       CHECK (user_id <> friend_id)
     );
-    CREATE INDEX IF NOT EXISTS friendships_friend_idx ON friendships(friend_id);`).catch((e) => {
+    CREATE INDEX IF NOT EXISTS friendships_friend_idx ON friendships(friend_id);
+    CREATE TABLE IF NOT EXISTS challenges (
+      id         uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+      from_id    uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      to_id      uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      metric     text NOT NULL,
+      days       int  NOT NULL CHECK (days BETWEEN 1 AND 31),
+      start_day  date NOT NULL,
+      created_at timestamptz NOT NULL DEFAULT now(),
+      CHECK (from_id <> to_id)
+    );
+    CREATE INDEX IF NOT EXISTS challenges_from_idx ON challenges(from_id);
+    CREATE INDEX IF NOT EXISTS challenges_to_idx ON challenges(to_id);`).catch((e) => {
     ready = null;
     throw e;
   });
@@ -94,7 +107,65 @@ router.get(
       } else if (r.friend_id === me) incoming.push(base);
       else outgoing.push(base);
     });
-    res.json({ code, friends, incoming, outgoing });
+    // Retos: el marcador se calcula con los datos de los dos
+    const datas = Object.fromEntries(rows.filter((r) => r.status === 'accepted').map((r) => [r.id, r.data || {}]));
+    const mine = await query('SELECT data FROM user_data WHERE user_id = $1', [me]);
+    datas[me] = mine.rows[0]?.data || {};
+    const ch = await query(
+      `SELECT id, from_id, to_id, metric, days, to_char(start_day, 'YYYY-MM-DD') AS start
+         FROM challenges WHERE (from_id = $1 OR to_id = $1) AND start_day > current_date - 60
+        ORDER BY start_day DESC, created_at DESC`,
+      [me]
+    );
+    const d = today();
+    const challenges = ch.rows
+      .filter((c) => datas[c.from_id === me ? c.to_id : c.from_id])
+      .map((c) => {
+        const other = c.from_id === me ? c.to_id : c.from_id;
+        const end = addDays(c.start, c.days - 1);
+        return {
+          id: c.id,
+          friend: other,
+          mineCreated: c.from_id === me,
+          metric: c.metric,
+          start: c.start,
+          end,
+          done: end < d,
+          me: challengeScore(datas[me], c.metric, c.start, end),
+          them: challengeScore(datas[other], c.metric, c.start, end)
+        };
+      });
+    res.json({ code, friends, incoming, outgoing, challenges });
+  })
+);
+
+/* Proponer un reto a un amigo: empieza hoy y dura los días elegidos */
+router.post(
+  '/challenges',
+  handle(async (req, res) => {
+    const me = req.user.id;
+    const to = String(req.body?.to || '');
+    const metric = String(req.body?.metric || '');
+    const days = Number(req.body?.days);
+    if (!UUID.test(to)) throw new HttpError(400, 'Amigo no válido.');
+    if (!CHALLENGES[metric]) throw new HttpError(400, 'Ese reto no existe.');
+    if (!CHALLENGE_DAYS.includes(days)) throw new HttpError(400, 'Elige cuántos días dura.');
+    const f = await query(`SELECT 1 FROM friendships WHERE status = 'accepted' AND ((user_id = $1 AND friend_id = $2) OR (user_id = $2 AND friend_id = $1))`, [me, to]);
+    if (!f.rows[0]) throw new HttpError(403, 'Solo puedes retar a tus amigos.');
+    const open = await query(`SELECT count(*)::int AS n FROM challenges WHERE ((from_id = $1 AND to_id = $2) OR (from_id = $2 AND to_id = $1)) AND start_day + days > current_date`, [me, to]);
+    if (open.rows[0].n >= 5) throw new HttpError(400, 'Ya tenéis 5 retos en marcha. Espera a que acabe alguno.');
+    const r = await query('INSERT INTO challenges (from_id, to_id, metric, days, start_day) VALUES ($1, $2, $3, $4, $5) RETURNING id', [me, to, metric, days, today()]);
+    res.status(201).json({ ok: true, id: r.rows[0].id });
+  })
+);
+
+/* Quitar un reto (cualquiera de los dos) */
+router.delete(
+  '/challenges/:id',
+  handle(async (req, res) => {
+    if (!UUID.test(req.params.id)) throw new HttpError(400, 'Reto no válido.');
+    await query('DELETE FROM challenges WHERE id = $1 AND (from_id = $2 OR to_id = $2)', [req.params.id, req.user.id]);
+    res.json({ ok: true });
   })
 );
 
@@ -145,6 +216,7 @@ router.delete(
   handle(async (req, res) => {
     if (!UUID.test(req.params.id)) throw new HttpError(400, 'Usuario no válido.');
     await query('DELETE FROM friendships WHERE (user_id = $1 AND friend_id = $2) OR (user_id = $2 AND friend_id = $1)', [req.user.id, req.params.id]);
+    await query('DELETE FROM challenges WHERE (from_id = $1 AND to_id = $2) OR (from_id = $2 AND to_id = $1)', [req.user.id, req.params.id]);
     res.json({ ok: true });
   })
 );

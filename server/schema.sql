@@ -128,3 +128,17 @@ CREATE TABLE IF NOT EXISTS friendships (
   CHECK (user_id <> friend_id)
 );
 CREATE INDEX IF NOT EXISTS friendships_friend_idx ON friendships(friend_id);
+
+-- Retos entre amigos (el marcador se calcula con los datos de cada uno)
+CREATE TABLE IF NOT EXISTS challenges (
+  id         uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  from_id    uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  to_id      uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  metric     text NOT NULL,
+  days       int  NOT NULL CHECK (days BETWEEN 1 AND 31),
+  start_day  date NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  CHECK (from_id <> to_id)
+);
+CREATE INDEX IF NOT EXISTS challenges_from_idx ON challenges(from_id);
+CREATE INDEX IF NOT EXISTS challenges_to_idx ON challenges(to_id);

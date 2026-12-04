@@ -2,7 +2,7 @@ import express from 'express';
 import authRoutes from './routes/auth.js';
 import dataRoutes from './routes/data.js';
 import adminRoutes from './routes/admin.js';
-import pushRoutes, { cron, cronMorning } from './routes/push.js';
+import pushRoutes, { cron, cronEvening, cronMorning } from './routes/push.js';
 import liveRoutes from './routes/live.js';
 import friendRoutes from './routes/friends.js';
 import { loadUser } from './auth.js';
@@ -56,6 +56,7 @@ export function createApp() {
   app.use('/api/friends', friendRoutes);
   app.get('/api/cron/reminders', cron);
   app.get('/api/cron/morning', cronMorning);
+  app.get('/api/cron/evening', cronEvening);
   app.use('/api', (req, res) => res.status(404).json({ error: 'Esa ruta de la API no existe.' }));
 
   // Errores: mensaje claro para el usuario; los inesperados se registran

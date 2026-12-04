@@ -1,0 +1,84 @@
+/* ===== Hoy: cabecera ligera (prueba, días, progreso del plan y meta) ===== */
+.hero.hero-lite { padding: 22px 24px; }
+.hero-lite-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.hero-lite-text { min-width: 0; }
+.hero-lite-text .eyebrow { margin: 0 0 4px; }
+.hero-lite-text h2 { margin: 0; font-size: clamp(20px, 2.4vw, 26px); line-height: 1.15; }
+.hero-lite-text p { margin: 4px 0 0; }
+.hero-days { flex: none; display: grid; justify-items: end; line-height: 1; }
+.hero-days b {
+  font: 800 clamp(34px, 5vw, 46px) / 1 var(--font-title);
+  letter-spacing: -0.03em;
+  background: linear-gradient(135deg, var(--g1), var(--g2, var(--g1)));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-variant-numeric: tabular-nums;
+}
+.hero-days small { margin-top: 4px; font-size: 12px; font-weight: 700; color: var(--mute); text-transform: uppercase; letter-spacing: 0.12em; }
+.hero-track { position: relative; height: 8px; margin-top: 18px; border-radius: 99px; background: rgb(255 255 255 / 0.07); overflow: hidden; }
+.hero-track i { position: absolute; inset: 0 auto 0 0; border-radius: inherit; background: linear-gradient(90deg, var(--g1), var(--g2, var(--g1))); }
+.hero-track-labels { display: flex; justify-content: space-between; gap: 8px; margin-top: 7px; font-size: 12px; color: var(--mute); }
+.hero-track-labels span:nth-child(2) { color: var(--ink); font-weight: 600; }
+.hero-goal-line {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  color: var(--ink);
+  text-decoration: none;
+  font-size: 14px;
+}
+.hero-goal-line small { font-size: 11px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--g1); }
+.hero-goal-line span { color: var(--mute); }
+.hero-goal-line:hover b { text-decoration: underline; }
+
+/* Hoy: la misión ocupa todo el ancho; en pantallas anchas, la lista en dos columnas */
+.hoy-mission { display: grid; }
+@media (min-width: 900px) {
+  .mission-card .mission { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 28px; }
+  .mission-card .mission-head { justify-content: flex-start; }
+}
+.avisos-morning { margin-top: 12px; width: 100%; }
+
+/* Descanso editable en la sesión */
+.rest-ctl { display: inline-flex; align-items: center; gap: 4px; flex: none; padding: 3px; border: 1px solid var(--line); border-radius: 12px; background: var(--card-2); }
+.rest-ctl button { width: 30px; height: 30px; border-radius: 9px; border: 0; background: transparent; color: var(--ink); font-size: 18px; line-height: 1; }
+.rest-ctl button:not(:disabled):hover { background: rgb(var(--accent-rgb) / 0.14); color: var(--g1); }
+.rest-ctl button:disabled { opacity: 0.3; }
+.rest-ctl span { display: grid; justify-items: center; min-width: 52px; line-height: 1.1; }
+.rest-ctl small { font-size: 10px; color: var(--mute); text-transform: uppercase; letter-spacing: 0.08em; }
+.rest-ctl b { font-variant-numeric: tabular-nums; font-size: 14px; }
+.mini-field.mini-rest input { width: 76px; }
+
+/* Entreno → Gimnasio: rutinas desplegables */
+.routines-head { margin: 22px 0 10px; gap: 10px; flex-wrap: wrap; }
+.routine-list { display: grid; gap: 10px; }
+@media (min-width: 900px) {
+  .routine-ex { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; }
+  .routine-ex li:nth-last-child(2):nth-child(odd) { border-bottom: 0; }
+}
+.routine-card { border: 1px solid var(--line); border-radius: 16px; background: var(--card); overflow: hidden; }
+.routine-card.today { border-color: rgb(var(--accent-rgb) / 0.55); }
+.routine-card summary { display: flex; align-items: center; gap: 12px; padding: 14px 16px; cursor: pointer; list-style: none; }
+.routine-card summary::-webkit-details-marker { display: none; }
+.routine-card summary .code {
+  flex: none; width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center;
+  font: 800 13px/1 var(--font-title); background: rgb(var(--accent-rgb) / 0.14); color: var(--g1);
+}
+.routine-card summary b { display: block; }
+.routine-card summary small { color: var(--mute); font-size: 12px; }
+.routine-chev { color: var(--mute); transition: transform 0.2s; }
+.routine-card[open] .routine-chev { transform: rotate(180deg); }
+.routine-ex { margin: 0; padding: 0 16px; list-style: none; counter-reset: rex; border-top: 1px solid var(--line); }
+.routine-ex li { display: grid; grid-template-columns: minmax(0, 1fr) auto 44px; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+.routine-ex li:last-child { border-bottom: 0; }
+.routine-ex .link-text { text-align: left; }
+.routine-ex small { text-align: right; font-variant-numeric: tabular-nums; }
+.routine-actions { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 16px 16px; }
+.routine-actions .btn { display: inline-flex; align-items: center; gap: 6px; }
+.plan-routines-link { margin: 12px 0 0; }
+.plates-search { width: 100%; margin: 12px 0 4px; }

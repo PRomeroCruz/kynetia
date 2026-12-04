@@ -1,0 +1,283 @@
+/* =========================================================
+   Fase 6: Comida
+   ========================================================= */
+.no-margin {
+  margin: 0 !important;
+}
+
+.rings {
+  display: flex;
+  justify-content: space-around;
+  gap: 10px;
+  margin: 14px 0 6px;
+}
+
+.meter {
+  margin: 10px 0;
+}
+
+.meter-top {
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+}
+
+.meter-track {
+  height: 10px;
+  border-radius: 9px;
+  background: var(--line);
+  overflow: hidden;
+  margin-top: 4px;
+}
+
+.meter-track i {
+  display: block;
+  height: 100%;
+  border-radius: 9px;
+  background: var(--grad);
+  transition: width 0.4s;
+}
+
+.meter-track i.over {
+  background: #fbbf24;
+}
+
+.remain {
+  margin: 12px 0;
+}
+
+.meal-pick {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--mute);
+  font-size: 14px;
+}
+
+.meal-pick select {
+  min-height: 36px;
+  padding: 4px 10px;
+  width: auto;
+}
+
+.tabs-sm {
+  margin: 12px 0;
+}
+
+.tabs-sm button {
+  min-height: 36px;
+  font-size: 13px;
+}
+
+.templates {
+  display: grid;
+  gap: 8px;
+  margin: 8px 0;
+}
+
+.template {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--card-2);
+}
+
+.template small {
+  font-size: 13px;
+  margin-top: 2px;
+}
+
+.plates {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 180px), 1fr));
+}
+
+.plate {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  text-align: left;
+  padding: 10px 12px;
+  min-height: 72px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--card-2);
+  color: var(--ink);
+}
+
+.plate:hover {
+  border-color: var(--accent-line);
+}
+
+.plate b {
+  font-size: 14px;
+  line-height: 1.25;
+}
+
+.plate small {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.suggest-box {
+  padding: 12px;
+  border-radius: 16px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-line);
+  margin-bottom: 6px;
+}
+
+.suggest-box h3 {
+  color: var(--accent);
+  font-size: 17px;
+}
+
+.recipe {
+  margin: 8px 0;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--card);
+  overflow: hidden;
+}
+
+.recipe.open {
+  border-color: var(--accent-line);
+}
+
+.recipe-head {
+  all: unset;
+  box-sizing: border-box;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  width: 100%;
+  padding: 12px;
+  cursor: pointer;
+}
+
+.recipe-head:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: -3px;
+}
+
+.recipe-body {
+  padding: 0 12px 12px;
+}
+
+.recipe-body h4 {
+  margin: 6px 0;
+  font: 700 14px var(--font-title);
+}
+
+.ingredients {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  font-size: 14px;
+}
+
+.ingredients li {
+  display: flex;
+  justify-content: space-between;
+  padding: 5px 0;
+  border-bottom: 1px dashed var(--line);
+}
+
+.fit {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  flex: none;
+  font: 800 12px var(--font-title);
+  background: conic-gradient(var(--g2) calc(var(--p) * 1%), var(--line) 0);
+  position: relative;
+  isolation: isolate;
+}
+
+.fit::before {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  border-radius: 50%;
+  background: var(--card);
+  z-index: -1;
+}
+
+.results {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  margin-top: 6px;
+  max-height: 280px;
+  overflow: auto;
+}
+
+.results button {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+}
+
+.results button:hover {
+  background: var(--card-2);
+}
+
+.picked {
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--card-2);
+}
+
+.disclosure {
+  margin-top: 14px;
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+
+.disclosure summary {
+  cursor: pointer;
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+
+.meal-block {
+  margin-top: 10px;
+}
+
+.meal-block h3 {
+  font-size: 16px;
+}
+
+.meal-block .history li {
+  flex-wrap: nowrap;
+  align-items: center;
+}
+
+.meal-block .history li > button {
+  flex: none;
+}
+
+@media (max-width: 520px) {
+  .tabs-sm {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .tabs-sm button {
+    flex: none;
+    padding: 0 12px;
+  }
+}
