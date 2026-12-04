@@ -99,8 +99,44 @@ export const GOALS_T = {
   salud: { n: 'Salud y forma', d: 'Todo el cuerpo, técnica cuidada y esfuerzo moderado.', main: [3, '8-12', 90], acc: [2, '12-15', 60] }
 };
 export const LEVELS = { principiante: 'Principiante', intermedio: 'Intermedio', avanzado: 'Avanzado' };
-export const EQUIP = { gym: 'Gimnasio completo', db: 'Solo mancuernas', kb: 'Kettlebell', bw: 'Peso corporal (en casa)', band: 'Gomas elásticas' };
-export const INJURIES = { rodilla: 'Rodilla', hombro: 'Hombro', espalda: 'Espalda baja', muneca: 'Muñeca', tobillo: 'Tobillo' };
+export const EQUIP = { gym: 'Gimnasio completo', db: 'Mancuernas', kb: 'Kettlebell', bw: 'Peso corporal (en casa)', band: 'Gomas elásticas', bar: 'Barra y discos', bench: 'Banco', pullbar: 'Barra de dominadas', trx: 'TRX o anillas', box: 'Cajón o escalón', ball: 'Balón medicinal' };
+export const INJURIES = { rodilla: 'Rodilla', hombro: 'Hombro', espalda: 'Espalda baja', muneca: 'Muñeca', tobillo: 'Tobillo', cadera: 'Cadera', codo: 'Codo', cuello: 'Cuello' };
+
+// Material de casa que sirve para ejercicios concretos (además de lo que indica el POOL)
+const EXTRA_EQUIP = {
+  bar: ['Sentadilla con barra', 'Peso muerto', 'Peso muerto rumano', 'Remo con barra', 'Press militar con barra', 'Hip thrust', 'Push press', 'Thruster', 'Cargada de potencia'],
+  bench: ['Press banca con mancuernas o fondos', 'Press inclinado con mancuernas', 'Step-up al banco', 'Zancada búlgara', 'Hip thrust', 'Remo con mancuerna a una mano', 'Pull-over con mancuerna'],
+  pullbar: ['Dominadas', 'Remo invertido'],
+  trx: ['Remo invertido', 'Fondos en paralelas', 'Flexiones'],
+  box: ['Salto al cajón', 'Step-up al banco', 'Zancada búlgara'],
+  ball: ['Lanzamiento de balón medicinal', 'Wall balls', 'Russian twist']
+};
+// Zonas que cargan, para las lesiones añadidas
+const EXTRA_ZONES = {
+  cadera: ['Sentadilla con barra', 'Peso muerto', 'Peso muerto sumo', 'Sentadilla sumo con mancuerna', 'Zancadas con mancuernas', 'Zancada búlgara', 'Zancadas con salto', 'Kettlebell swing', 'Sprints con cambio de dirección', 'Saltos laterales'],
+  codo: ['Extensión de tríceps sobre la cabeza', 'Extensión de tríceps con cuerda', 'Curl con mancuernas', 'Curl martillo', 'Curl araña', 'Fondos en paralelas', 'Flexiones', 'Press banca con barra', 'Dominadas', 'Dominadas asistidas'],
+  cuello: ['Sentadilla con barra', 'Press militar con barra', 'Push press', 'Thruster', 'Farmer carry', 'Rueda abdominal']
+};
+
+// Lo que escribes a mano («tengo barra de dominadas», «me duele el codo») se traduce a las opciones
+const MAT_WORDS = [[/dominad/, 'pullbar'], [/trx|anilla/, 'trx'], [/caj[oó]n|escal[oó]n|step/, 'box'], [/bal[oó]n|medicinal|wall ?ball/, 'ball'], [/banco/, 'bench'], [/barra|disco/, 'bar'], [/mancuern/, 'db'], [/kettle|pesa rusa/, 'kb'], [/goma|banda|el[aá]stic/, 'band'], [/polea|m[aá]quina|gimnasio/, 'gym']];
+const INJ_WORDS = [[/rodill|menisco|ligamento|rotul/, 'rodilla'], [/hombr|manguito|clav[ií]cula/, 'hombro'], [/espalda|lumbar|hernia|ci[aá]tic/, 'espalda'], [/mu[nñ]ec/, 'muneca'], [/tobill|aquiles|esguince/, 'tobillo'], [/cadera|ingle|pubalgia|psoas/, 'cadera'], [/codo|epicondil|tendinitis de codo/, 'codo'], [/cuello|cervical/, 'cuello']];
+const words = (text, table) => {
+  const t = String(text || '').toLowerCase();
+  const found = [];
+  t.split(/[,;\n]|\by\b/).forEach((part) => {
+    const hit = table.find(([re]) => re.test(part));
+    if (hit && !found.includes(hit[1])) found.push(hit[1]);
+  });
+  return found;
+};
+
+/* Material y lesiones finales: lo marcado más lo que hayas escrito */
+export function withExtras(o) {
+  const material = [...new Set([...(o.material || []), ...words(o.otroMaterial, MAT_WORDS)])];
+  const lesiones = [...new Set([...(o.lesiones || []), ...words(o.otraLesion, INJ_WORDS)])];
+  return { ...o, material, lesiones };
+}
 export const FOR_SPORT = {
   gym: { n: 'Solo gimnasio', d: 'Fuerza y músculo', extra: [] },
   run: { n: 'Correr', d: 'Rutinas + sesiones de carrera', extra: ['lunge', 'calf', 'core'], tip: 'Para correr: trabajo a una pierna, gemelo y core para una zancada estable y menos lesiones.' },
@@ -133,7 +169,9 @@ const SPLITS = {
 function options(pat, o) {
   const equip = o.material?.length ? o.material : ['gym'];
   const avoid = o.lesiones || [];
-  return POOL.filter(([, p, eq, zones]) => p === pat && eq.some((e) => equip.includes(e)) && !zones.some((z) => avoid.includes(z)));
+  const canDo = (n, eq) => eq.some((e) => equip.includes(e)) || equip.some((e) => EXTRA_EQUIP[e]?.includes(n));
+  const hurts = (n, zones) => zones.some((z) => avoid.includes(z)) || avoid.some((z) => EXTRA_ZONES[z]?.includes(n));
+  return POOL.filter(([n, p, eq, zones]) => p === pat && canDo(n, eq) && !hurts(n, zones));
 }
 
 /**
@@ -141,7 +179,8 @@ function options(pat, o) {
  * @param {{objetivo, nivel, dias, minutos, material: string[], lesiones: string[], deporte}} o
  * @returns {{ title, days: {name, items: {n, sets, reps, rest, note}[], min}[], tips: string[] }}
  */
-export function generateTraining(o) {
+export function generateTraining(input) {
+  const o = withExtras(input);
   const goal = GOALS_T[o.objetivo] || GOALS_T.hipertrofia;
   const dias = Math.max(2, Math.min(6, Number(o.dias) || 3));
   const minutos = Math.max(20, Math.min(120, Number(o.minutos) || 60));
@@ -183,7 +222,8 @@ export function generateTraining(o) {
     lvl === 'principiante' ? 'Empieza con pesos con los que te sobren 3 repeticiones. Sube cuando la técnica sea perfecta.' : 'Deja 1-2 repeticiones en recámara. Cuando llegues al tope del rango en todas las series, sube el peso.',
     circuit ? 'Hazlo en circuito: un ejercicio detrás de otro con poco descanso; descansa 2 minutos al acabar cada vuelta.' : 'Calienta 5-8 minutos y haz 1-2 series suaves del primer ejercicio.',
     sport.tip,
-    (o.lesiones || []).length ? `Hemos quitado los ejercicios que más cargan: ${(o.lesiones || []).map((l) => INJURIES[l]?.toLowerCase()).join(', ')}. Si algo molesta, para y consulta a un fisioterapeuta.` : null
+    (o.lesiones || []).length ? `Hemos quitado los ejercicios que más cargan: ${(o.lesiones || []).map((l) => INJURIES[l]?.toLowerCase()).join(', ')}. Si algo molesta, para y consulta a un fisioterapeuta.` : null,
+    String(input.otraLesion || '').trim() && !words(input.otraLesion, INJ_WORDS).length ? `Sobre «${String(input.otraLesion).trim().slice(0, 60)}»: no sabemos qué ejercicios cargan esa zona, así que revisa la rutina y cambia lo que te moleste.` : null
   ].filter(Boolean);
 
   return { title: `${goal.n} · ${dias} días`, days, tips };

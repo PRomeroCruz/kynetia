@@ -45,7 +45,7 @@ function drawSide(p,eq,extra){
   g+=L(k.hip,k.k2,8,.38)+L(k.k2,k.a2,7,.38)+L(k.a2,k.t2,6,.38);
   g+=L(k.sh,k.e2,7,.38)+L(k.e2,k.h2,6,.38);
   g+=L(k.hip,k.sh,12)+C(k.hd,10)+L(k.hip,k.k1,9)+L(k.k1,k.a1,8)+L(k.a1,k.t1,6);
-  if(extra)g+=extra(k);
+  if(extra)g+=extra(k,p);
   g+=L(k.sh,k.e1,7)+L(k.e1,k.h1,6);
   if(eq==='bar')g+=plate(k.h1);else if(eq==='db')g+=dumb(k.h1);else if(eq==='kb')g+=C(k.h1,8,'var(--eq)');
   return g;
@@ -55,7 +55,7 @@ function drawFront(p,eq,extra){
   k.legs.forEach(([h,kn,a,t])=>g+=L(h,kn,9)+L(kn,a,8)+L(a,t,6));
   g+=L([k.hip[0],k.hip[1]],[k.sh[0],k.sh[1]+2],16)+L([k.sh[0]-16,k.sh[1]+2],[k.sh[0]+16,k.sh[1]+2],8)+L([k.hip[0]-9,k.hip[1]],[k.hip[0]+9,k.hip[1]],9);
   g+=C(k.hd,11);
-  if(extra)g+=extra(k);
+  if(extra)g+=extra(k,p);
   k.arms.forEach(([s,e,h])=>{g+=L(s,e,7)+L(e,h,6);if(eq==='db')g+=dumb(h);if(eq==='h')g+=rect(h[0]-3,h[1]-8,6,16,'var(--eq2)',2)});
   if(eq==='bar'){const [a,b]=[k.arms[0][2],k.arms[1][2]];g+=L([a[0]-14,a[1]],[b[0]+14,b[1]],4,1,'var(--eq2)')}
   return g;
@@ -146,8 +146,10 @@ export const PAT={
    fr:[{r:'hip',x:100,y:125,th:40,sh:-10,th2:-25,sh2:-60,f2:40,t:60,ua:75,fa:80},{r:'hip',x:100,y:125,th:-25,sh:-60,f:40,th2:40,sh2:-10,f2:90,t:60,ua:75,fa:80}],
    ex:k=>L([k.h1[0]+2,k.h1[1]],[210,152],6,1,'var(--eq2)')},
  farmer:{eq:'db',fr:[{r:'hip',x:115,y:116,th:20,sh:0,th2:-20,sh2:-35,t:0,ua:0,fa:0},{r:'hip',x:115,y:116,th:-20,sh:-35,th2:20,sh2:0,t:0,ua:0,fa:0}]},
- wallball:{scene:rect(226,10,8,195,'var(--eq)',2)+`<circle cx="226" cy="40" r="9" fill="none" stroke="var(--accent)" stroke-width="3"/>`,
-   fr:[{...SIDE,x:110,th:88,sh:-32,t:30,ua:40,fa:160},{...SIDE,x:110,ua:170,fa:170}],ex:k=>C(add(k.h1,dd(90),6),11,'var(--accent)')},
+ // Wall ball: sentadilla, lanza, el balón vuela a la diana y vuelve a las manos
+ wallball:{seq:true,scene:rect(226,10,8,195,'var(--eq)',2)+`<circle cx="226" cy="40" r="9" fill="none" stroke="var(--accent)" stroke-width="3"/>`,
+   fr:[{...SIDE,x:110,th:88,sh:-32,t:30,ua:40,fa:160,bt:0},{...SIDE,x:110,ua:150,fa:150,bt:0},{...SIDE,x:110,ua:150,fa:150,bt:1},{...SIDE,x:110,ua:150,fa:150,bt:0},{...SIDE,x:110,th:88,sh:-32,t:30,ua:40,fa:160,bt:0}],
+   ex:(k,p)=>{const h=add(k.h1,dd(90),6),t=[214,40],u=p.bt||0;return C([h[0]+(t[0]-h[0])*u,h[1]+(t[1]-h[1])*u-Math.sin(u*Math.PI)*18],11,'var(--accent)')}},
  burpee:{seq:true,fr:[
    {r:'hip',x:90,y:116,th:0,sh:0,t:0,ua:0,fa:0},
    {r:'hip',x:80,y:175,th:100,sh:-40,t:55,ua:0,fa:0},

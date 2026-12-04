@@ -4,6 +4,7 @@ import { bikeSession, dayPlan } from '../../lib/plan.js';
 import { DAY_NAMES, addDays, dowOf, progWeek, today, weekLabel, weekOf, weekStart } from '../../lib/dates.js';
 import { nf, toNum } from '../../lib/training.js';
 import HistoryList from '../../components/HistoryList.jsx';
+import Select from '../../components/Select.jsx';
 import IntervalBuilder, { blockText, draftFrom, emptyDraft } from '../../components/IntervalBuilder.jsx';
 
 const TYPES = ['Rodaje', 'Series', 'Salida larga', 'Rodillo', 'MTB', 'Competición'];
@@ -68,11 +69,11 @@ export default function BikeTab() {
             </label>
             <label>
               Tipo
-              <select value={form.t} onChange={set('t')}>
+              <Select title="Tipo" value={form.t} onChange={set('t')}>
                 {TYPES.map((t) => (
                   <option key={t}>{t}</option>
                 ))}
-              </select>
+              </Select>
             </label>
             <label>
               Km

@@ -90,7 +90,6 @@ export default function Hoy() {
       {party > 0 && <Confetti key={party} />}
 
       <NextStep items={todayItems} />
-      <AssistShortcuts />
 
       {/* Cabecera: tu prueba, cuántos días quedan y cómo vas en el plan. Solo lo importante. */}
       <section className="card hero hero-lite">
@@ -271,30 +270,6 @@ function SleepInput({ onSave, notify }) {
 
 /* «Lo siguiente»: una sola cosa que hacer ahora, con su botón */
 const SPORT_TAB = { gym: 'gym', run: 'run', bike: 'bike', swim: 'swim', other: 'otros' };
-/* Accesos a los asistentes: abren el panel directamente en Entreno o en Comida */
-function AssistShortcuts() {
-  const links = [
-    ['#entreno', 'train', 'pesa', 'Asistente de entreno', 'Te monta la semana según tu objetivo, nivel y días'],
-    ['#comida', 'diet', 'gota', 'Asistente de dieta', 'Un día de comidas con los gramos, listo para tu diario']
-  ];
-  return (
-    <nav className="assist-shortcuts" aria-label="Asistentes">
-      {links.map(([href, id, icon, b, small]) => (
-        <a key={id} className="next-step" href={href} onClick={() => sessionStorage.setItem('kynetia-assist', id)}>
-          <span className="next-ico">
-            <Icon name={icon} size={20} />
-          </span>
-          <span className="grow">
-            <b>{b}</b>
-            <small>{small}</small>
-          </span>
-          <span className="btn small-btn">Abrir</span>
-        </a>
-      ))}
-    </nav>
-  );
-}
-
 function NextStep({ items }) {
   const { draft, counts } = useWorkout();
   if (draft)
@@ -490,53 +465,13 @@ function MissionAction({ item, d, isToday, h, setHabit, setWeight, notify, onSha
   const [value, setValue] = useState('');
 
   switch (item.key) {
+    // Los deportes se completan solos al registrar la sesión en Entreno
     case 'swim':
     case 'other':
-    case 'bike': {
-      const flag = `${item.key}Done`;
-      if (item.done && !h[flag]) return <span className="pill ok">Registrado</span>;
-      if (h[flag])
-        return (
-          <button type="button" className="btn small-btn ok" onClick={() => setHabit(d, { [flag]: null })} title="Quitar la marca">
-            Hecho
-          </button>
-        );
-      return (
-        <div className="action-pair">
-          <a className="btn small-btn primary" href="#entreno" onClick={() => sessionStorage.setItem('kynetia-tab', SPORT_TAB[item.key])}>
-            Apuntar
-          </a>
-          <button type="button" className="btn small-btn" aria-label={`Marcar ${item.label.toLowerCase()} como hecha`} onClick={() => setHabit(d, { [flag]: true })}>
-            ✓
-          </button>
-        </div>
-      );
-    }
+    case 'bike':
     case 'gym':
-    case 'run': {
-      const flag = item.key === 'gym' ? 'gymDone' : 'runDone';
-      if (item.done && !h[flag]) return <span className="pill ok">Registrado</span>;
-      if (h[flag])
-        return (
-          <button type="button" className="btn small-btn ok" onClick={() => setHabit(d, { [flag]: null })} title="Quitar la marca">
-            Hecho
-          </button>
-        );
-      return (
-        <div className="action-pair">
-          <a
-            className="btn small-btn primary"
-            href="#entreno"
-            onClick={() => sessionStorage.setItem('kynetia-tab', item.key === 'gym' ? 'gym' : 'run')}
-          >
-            {item.key === 'gym' ? 'Empezar' : 'Apuntar'}
-          </a>
-          <button type="button" className="btn small-btn" aria-label="Marcar como hecho sin registrar" title="Marcar como hecho" onClick={() => setHabit(d, { [flag]: true })}>
-            ✓
-          </button>
-        </div>
-      );
-    }
+    case 'run':
+      return item.done ? <span className="pill ok">Registrado</span> : <span className="pill wait">Pendiente</span>;
     case 'agua':
       return (
         <Stepper

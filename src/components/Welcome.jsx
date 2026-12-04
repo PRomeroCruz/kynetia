@@ -17,6 +17,7 @@ const TIME_GOAL = {
   '10k': { goal: { type: 'tiempo', km: 10 }, hint: '50:00' },
   media: { goal: { type: 'tiempo', km: 21.1 }, hint: '1:50:00' }
 };
+import Select from './Select.jsx';
 import { SPORT_CHOICES } from '../pages/plan/PlanWizard.jsx';
 
 const hasData = (s) => s.workouts.length + s.runs.length + s.body.length + Object.keys(s.food).length + Object.keys(s.habits).length > 0;
@@ -178,13 +179,13 @@ export default function Welcome({ route }) {
               </label>
               <label>
                 Sexo
-                <select value={form.sexo} onChange={set('sexo')}>
+                <Select title="Sexo" value={form.sexo} onChange={set('sexo')}>
                   <option value="" disabled>
                     Elige
                   </option>
                   <option value="h">Hombre</option>
                   <option value="m">Mujer</option>
-                </select>
+                </Select>
               </label>
               <label className="full">
                 Peso objetivo (kg, opcional)

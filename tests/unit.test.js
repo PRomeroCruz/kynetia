@@ -373,16 +373,24 @@ test('plan corto: si la prueba está cerca, empiezas en la semana 1 de las que q
 });
 
 test('amigos: resumen sin datos privados y comparación', async () => {
-  const { friendStats, winner, sharedLifts, fmtMinutes } = await import('../src/lib/friends.js');
+  const { friendStats, winner, sharedLifts, fmtMinutes, compare } = await import('../src/lib/friends.js');
   const st = base({
     workouts: [{ id: 'w', d: '2026-12-01', rut: 'L', ex: [{ n: 'Press banca con barra', sets: [{ kg: 80, r: 5, ok: true }] }] }],
     runs: [{ id: 'r', d: '2026-12-02', km: 10, min: 50 }],
     body: [{ d: '2026-12-01', peso: 80 }]
   });
   const s = friendStats(st, '2026-12-03');
-  assert.equal(s.km30, 10);
-  assert.equal(s.best10k, 50);
-  assert.equal(s.best5k, 25);
+  assert.equal(s.run.km30, 10);
+  assert.equal(s.run.best10k, 50);
+  assert.equal(s.run.best5k, 25);
+  assert.equal(s.run.pace30, 5);
+  // Solo se compara lo que compartís
+  const swimmer = { ...s, sports: ['swim'] };
+  assert.equal(compare({ ...s, sports: ['gym', 'run'] }, swimmer).sections.length, 0, 'sin deporte en común no sale nada');
+  const c = compare({ ...s, sports: ['gym', 'swim'] }, { ...s, sports: ['swim', 'run'] });
+  assert.deepEqual(c.shared, ['swim']);
+  assert.equal(c.sections.some((x) => x.id === 'gym'), false);
+  assert.equal(c.lifts.length, 0);
   assert.ok(s.lifts['Press banca con barra'] > 80);
   assert.equal(JSON.stringify(s).includes('peso'), false, 'nunca va el peso corporal');
   assert.equal(winner(25, 27, false), 1);

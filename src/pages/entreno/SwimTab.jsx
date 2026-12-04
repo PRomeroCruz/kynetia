@@ -81,31 +81,20 @@ export default function SwimTab() {
         </button>
         {drills.length > 0 && (
           <div className="swim-drills">
-            <p className="eyebrow">Cómo se hacen los ejercicios</p>
-            {drills.map((d) => (
-              <details key={d.n}>
-                <summary>{d.n}</summary>
-                <p>{d.d}</p>
-              </details>
-            ))}
+            <p className="eyebrow">Ejercicios de técnica de esta sesión</p>
+            <div className="drill-chips">
+              {drills.map((x) => (
+                <button key={x.n} type="button" onClick={() => setOpen(x.n)}>
+                  {x.n}
+                </button>
+              ))}
+            </div>
           </div>
         )}
       </section>
 
       <SwimBuilder draft={draft} setDraft={setDraft} planSets={workout.sets} level={level} hint={todayPlan.swim ? '' : 'Hoy no toca natación en tu plan, pero puedes apuntar cualquier sesión.'} />
 
-      <section className="card">
-        <h2>Ejercicios de técnica</h2>
-        <p className="mute small">Mételos al principio de la sesión, después de calentar: 4 × 25 m de cada uno.</p>
-        <div className="swim-drills">
-          {DRILLS.map((d) => (
-            <details key={d.n} open={open === d.n} onToggle={(e) => e.currentTarget.open && setOpen(d.n)}>
-              <summary>{d.n}</summary>
-              <p>{d.d}</p>
-            </details>
-          ))}
-        </div>
-      </section>
       </div>
 
       <div className="sport-side">
@@ -128,6 +117,32 @@ export default function SwimTab() {
             })}
           </ul>
           {!DAY_NAMES.some((_, i) => dayPlan(w, i).swim) && <p className="mute small">Tu plan no tiene natación esta semana, pero puedes apuntar cualquier sesión.</p>}
+        </section>
+
+        <section className="card">
+          <h2>Ejercicios de técnica</h2>
+          <p className="mute small">Después de calentar, 4 × 25 m de cada uno. Toca uno para ver cómo se hace.</p>
+          <div className="drill-chips">
+            {DRILLS.map((x) => (
+              <button key={x.n} type="button" className={drills.some((q) => q.n === x.n) ? 'on' : ''} onClick={() => setOpen(x.n)}>
+                {x.n}
+              </button>
+            ))}
+          </div>
+          {open && (
+            <div className="sport-pick-modal" role="dialog" aria-modal="true" aria-label={open} onClick={(e) => e.target === e.currentTarget && setOpen(null)}>
+              <div className="sport-pick-box drill-box">
+                <div className="row between">
+                  <h2 className="no-margin">{open}</h2>
+                  <button type="button" className="icon-btn" aria-label="Cerrar" onClick={() => setOpen(null)}>
+                    ×
+                  </button>
+                </div>
+                <p>{DRILLS.find((x) => x.n === open)?.d}</p>
+                <p className="mute small no-margin">4 × 25 m con 20 s de descanso, al principio de la sesión.</p>
+              </div>
+            </div>
+          )}
         </section>
 
           <section className="card">

@@ -1,5 +1,14 @@
 # Cambios
 
+## 1.17.0 · 4 dic 2026
+- **Comparación con amigos por deporte**: solo se compara lo que hacéis los dos (gimnasio, carrera, bici, natación, HYROX u otro deporte, si es el mismo). Si no compartís ninguno, no sale nada. Mucho más completa: días y horas entrenando, media semanal, mejor racha; series y marcas batidas en el gimnasio; ritmo medio y mejor media maratón en carrera; velocidad media en bici; mejor ritmo por 100 m en natación; mejor simulación HYROX.
+- **Asistente de entreno**: más material (barra y discos, banco, barra de dominadas, TRX, cajón, balón medicinal) y más lesiones (cadera, codo, cuello), más un cuadro para escribir otro material u otra lesión: lo que escribes se tiene en cuenta al montar la rutina.
+- **Todos los desplegables se abren en el centro de la pantalla** (HYROX, carrera, bici, natación, objetivos, dieta, ejercicios propios…).
+- **Ejercicios de técnica de natación** en fichas pequeñas: al tocar una se abre la explicación. La página es mucho más corta.
+- **Wall balls y balón medicinal**: el balón sale de las manos, llega a la diana y vuelve.
+- **Hoy**: los deportes del día se completan solos al registrar la sesión (sin botones de Empezar, Apuntar ni ✓). Quitados los accesos a los asistentes.
+- Código que ya no se usaba, fuera.
+
 ## 1.16.0 · 4 dic 2026
 - **Asistentes siempre a mano**: ya no están escondidos en una pestaña. En pantallas muy anchas el formulario queda fijo en el margen izquierdo; en el resto, una lengüeta fija en el borde izquierdo (o un aviso arriba en el móvil) lo abre en un panel lateral. El resultado sale en una ventana centrada y, si la cierras sin guardar, queda el aviso «Tu rutina está lista». Al guardar: «Tu entrenamiento ya está puesto». Igual con el de dieta en Comida. Desde Hoy hay acceso directo a los dos.
 - **Figuras de los ejercicios revisadas**: 32 animaciones nuevas (elevación de piernas tumbado, crunch, dead bug, bird dog, rueda abdominal, colgado, russian twist, puente/hip thrust, flexiones, fondos, dominadas, saltos, salto al cajón, carrera, comba, mountain climbers, kettlebell swing, thruster, elevación frontal, pájaros, encogimientos, remo al mentón, abductores, aductores, bici de aire, plancha lateral, pullover, remo invertido, cargada, Pallof y patada de glúteo). Ningún ejercicio cae ya en una figura por defecto.

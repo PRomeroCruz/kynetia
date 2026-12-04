@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import Icon from './Icon.jsx';
+import Select from './Select.jsx';
 import { useConfirm } from './Confirm.jsx';
 
 const MONTHS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sept', 'oct', 'nov', 'dic'];
@@ -44,13 +45,13 @@ function EditForm({ x, fields, onSave, onCancel }) {
         <label key={f.k} className={f.type === 'text' ? 'full' : ''}>
           {f.label}
           {f.type === 'select' ? (
-            <select value={v[f.k]} onChange={(e) => setV({ ...v, [f.k]: e.target.value })}>
+            <Select title={f.label} value={v[f.k]} onChange={(e) => setV({ ...v, [f.k]: e.target.value })}>
               {f.options.map(([val, txt]) => (
                 <option key={val} value={val}>
                   {txt}
                 </option>
               ))}
-            </select>
+            </Select>
           ) : (
             <input
               type={f.type === 'date' ? 'date' : 'text'}

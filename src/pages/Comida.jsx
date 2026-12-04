@@ -14,6 +14,7 @@ import { addDays, formatLong, formatShort, today } from '../lib/dates.js';
 import { allFoods, currentMeal, dayFood, dayTotal, eaten, findFood, macroLine, portion, sum, templatesOf, unitOf } from '../lib/nutrition.js';
 import { targets } from '../lib/metabolism.js';
 import { uid } from '../lib/id.js';
+import Select from '../components/Select.jsx';
 import { toNum } from '../lib/training.js';
 
 const HOURS = { Desayuno: '7-10 h', 'Media mañana': '11-12 h', Comida: '14-15 h', Merienda: '17-18 h', Cena: '21-22 h', Otros: 'Picoteo y extras' };
@@ -273,11 +274,11 @@ export default function Comida() {
             <h2 className="no-margin">Añadir</h2>
             <label className="meal-pick">
               a
-              <select value={meal} onChange={(e) => setMeal(e.target.value)} aria-label="Comida del día">
+              <Select title="Comida del día" value={meal} onChange={(e) => setMeal(e.target.value)} aria-label="Comida del día">
                 {MEALS.map((m) => (
                   <option key={m}>{m}</option>
                 ))}
-              </select>
+              </Select>
             </label>
           </div>
           <div className="tool-grid" role="tablist" aria-label="Formas de añadir">

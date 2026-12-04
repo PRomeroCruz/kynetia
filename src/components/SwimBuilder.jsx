@@ -4,6 +4,7 @@ import { today } from '../lib/dates.js';
 import { nf, toNum } from '../lib/training.js';
 import { uid } from '../lib/id.js';
 import { FOCUS, SWIM_STYLES, focusWorkout, mainStyle, setsTotal } from '../lib/swim.js';
+import Select from './Select.jsx';
 import Icon from './Icon.jsx';
 
 const DISTS = [25, 50, 75, 100, 150, 200, 300, 400, 500, 800, 1000, 1500, 2000];
@@ -106,13 +107,13 @@ export default function SwimBuilder({ draft, setDraft, planSets, level, hint }) 
       </div>
       <label className="swim-size">
         Metros para los enfoques
-        <select value={size} onChange={(e) => setSize(Number(e.target.value))}>
+        <Select title="Metros para los enfoques" value={size} onChange={(e) => setSize(Number(e.target.value))}>
           {SIZES.map((x) => (
             <option key={x} value={x}>
               ~ {nf(x)} m
             </option>
           ))}
-        </select>
+        </Select>
       </label>
       {templates.length > 0 && (
         <>
@@ -148,11 +149,11 @@ export default function SwimBuilder({ draft, setDraft, planSets, level, hint }) 
                 </label>
                 <label className="swim-style">
                   <span>Estilo</span>
-                  <select value={s.style} onChange={edit(s.id, 'style')}>
+                  <Select title="Estilo" value={s.style} onChange={edit(s.id, 'style')}>
                     {SWIM_STYLES.map((x) => (
                       <option key={x}>{x}</option>
                     ))}
-                  </select>
+                  </Select>
                 </label>
                 <label className="swim-rest">
                   <span>Desc. (s)</span>

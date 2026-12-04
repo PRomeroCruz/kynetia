@@ -4,6 +4,7 @@ import { dayPlan, kmPlan, sportsOf } from '../../lib/plan.js';
 import { DAY_NAMES, addDays, dowOf, today, weekLabel, weekOf, weekStart } from '../../lib/dates.js';
 import { nf, pace, toNum } from '../../lib/training.js';
 import HistoryList from '../../components/HistoryList.jsx';
+import Select from '../../components/Select.jsx';
 import IntervalBuilder, { blockText, draftFrom, emptyDraft } from '../../components/IntervalBuilder.jsx';
 
 const TYPES = ['Suave', 'Correr/andar', 'Series', 'Tempo', 'Larga', 'Rondas Hyrox', 'Competición'];
@@ -74,11 +75,11 @@ export default function RunTab() {
             </label>
             <label>
               Tipo
-              <select value={form.t} onChange={set('t')}>
+              <Select title="Tipo" value={form.t} onChange={set('t')}>
                 {TYPES.filter((t) => t !== 'Rondas Hyrox' || sportsOf(state).includes('hyrox')).map((t) => (
                   <option key={t}>{t}</option>
                 ))}
-              </select>
+              </Select>
             </label>
             <label>
               Km

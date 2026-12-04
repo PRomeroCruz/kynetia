@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
+import Icon from './Icon.jsx';
 
 /**
  * Selector que se abre en el centro de la pantalla (en vez de la lista nativa,
  * que sale pegada al borde): deportes, ejercicios…
  * options: [[valor, nombre, detalle?]]  ·  list: una columna (para listas largas)
  */
-export default function CenterPicker({ value, options, onChange, label = 'Elegir', title = 'Elige una opción', placeholder = 'Elige', list = false, compact = false }) {
+export default function CenterPicker({ value, options, onChange, label = 'Elegir', title = 'Elige una opción', placeholder = 'Elige', list = false, compact = false, className = '' }) {
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState('');
   const current = options.find(([v]) => v === value) || [null, placeholder];
@@ -19,10 +20,10 @@ export default function CenterPicker({ value, options, onChange, label = 'Elegir
   }, [open]);
   return (
     <>
-      <button type="button" className={`sport-pick-btn ${compact ? 'compact' : ''}`} aria-haspopup="dialog" aria-label={`${label}: ${current[1]}`} onClick={() => setOpen(true)}>
+      <button type="button" className={`sport-pick-btn ${compact ? 'compact' : ''} ${className}`} aria-haspopup="dialog" aria-label={`${label}: ${current[1]}`} onClick={() => setOpen(true)}>
         <span className="grow">{current[1]}</span>
-        <span className="mute" aria-hidden="true">
-          Cambiar
+        <span className="sport-pick-chev" aria-hidden="true">
+          <Icon name="abajo" size={16} />
         </span>
       </button>
       {open && (

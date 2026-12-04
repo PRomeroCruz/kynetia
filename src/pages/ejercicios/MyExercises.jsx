@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useStore } from '../../store/StoreContext.jsx';
 import { MUSCLES } from '../../data/exercises.js';
+import Select from '../../components/Select.jsx';
 import { allExerciseNames, mmss } from '../../lib/training.js';
 
 const EMPTY = { n: '', m1: 'pecho', m2: '', u: 'kg', rest: '90', steps: '' };
@@ -51,34 +52,34 @@ export default function MyExercises() {
           </label>
           <label>
             Músculo principal
-            <select value={form.m1} onChange={set('m1')}>
+            <Select title="Músculo principal" value={form.m1} onChange={set('m1')}>
               {Object.entries(MUSCLES).map(([k, [n]]) => (
                 <option key={k} value={k}>
                   {n}
                 </option>
               ))}
-            </select>
+            </Select>
           </label>
           <label>
             Secundario
-            <select value={form.m2} onChange={set('m2')}>
+            <Select title="Secundario" value={form.m2} onChange={set('m2')}>
               <option value="">Ninguno</option>
               {Object.entries(MUSCLES).map(([k, [n]]) => (
                 <option key={k} value={k}>
                   {n}
                 </option>
               ))}
-            </select>
+            </Select>
           </label>
           <label>
             Se mide en
-            <select value={form.u} onChange={set('u')}>
+            <Select title="Se mide en" value={form.u} onChange={set('u')}>
               {UNITS.map(([k, n]) => (
                 <option key={k} value={k}>
                   {n}
                 </option>
               ))}
-            </select>
+            </Select>
           </label>
           <label>
             Descanso (segundos)

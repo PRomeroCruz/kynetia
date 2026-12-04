@@ -144,6 +144,7 @@ export default function TrainAssistant({ onStarted }) {
                 </button>
               ))}
             </div>
+            <input value={o.otroMaterial || ''} maxLength={120} placeholder="¿Otro material? Por ejemplo: barra de dominadas, cajón…" aria-label="Otro material" onChange={(e) => set('otroMaterial', e.target.value)} />
           </div>
           <div className="diet-field">
             <span>¿Alguna lesión o molestia?</span>
@@ -154,6 +155,7 @@ export default function TrainAssistant({ onStarted }) {
                 </button>
               ))}
             </div>
+            <input value={o.otraLesion || ''} maxLength={120} placeholder="¿Otra? Por ejemplo: tendinitis en el codo" aria-label="Otra lesión o molestia" onChange={(e) => set('otraLesion', e.target.value)} />
           </div>
         </div>
         <button type="button" className="btn primary diet-go" onClick={make}>

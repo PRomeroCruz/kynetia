@@ -4,7 +4,9 @@ import { useAccount } from '../store/AccountContext.jsx';
 import { useStore } from '../store/StoreContext.jsx';
 import { useConfirm } from '../components/Confirm.jsx';
 import { initials } from '../lib/image.js';
-import { COMPARE_ROWS, fmtMinutes, friendStats, sharedLifts, winner } from '../lib/friends.js';
+import { compare, fmtMinutes, friendStats } from '../lib/friends.js';
+import { SPORTS } from '../lib/plan.js';
+import { otherName } from '../data/sports.js';
 import { nf } from '../lib/training.js';
 
 /* Iniciales del amigo sobre el degradado de la marca */
@@ -18,7 +20,9 @@ const Avatar = ({ name, size = 36 }) => (
 function show(v, unit) {
   if (v == null) return '—';
   if (unit === 'time') return fmtMinutes(v);
-  if (unit === 'm') return `${nf(v)} m`;
+  if (unit === 'pace') return `${fmtMinutes(v)} /km`;
+  if (unit === 'pace100') return `${fmtMinutes(v)} /100 m`;
+  if (unit === 'días') return `${nf(v)} ${v === 1 ? 'día' : 'días'}`;
   return `${nf(v)}${unit ? ` ${unit}` : ''}`;
 }
 
@@ -138,10 +142,13 @@ export default function Amigos() {
   };
 
   const friend = data?.friends.find((f) => f.id === sel) || null;
-  const rows = friend?.stats ? COMPARE_ROWS.map(([k, label, unit, higher]) => ({ k, label, unit, a: mine[k], b: friend.stats[k], w: winner(mine[k], friend.stats[k], higher) })).filter((r) => r.a || r.b) : [];
-  const lifts = friend?.stats ? sharedLifts(mine.lifts, friend.stats.lifts) : [];
-  const wins = rows.filter((r) => r.w === 1).length + lifts.filter((l) => l.mine > l.theirs).length;
-  const losses = rows.filter((r) => r.w === -1).length + lifts.filter((l) => l.mine < l.theirs).length;
+  const cmp = friend?.stats ? compare(mine, friend.stats) : { shared: [], sections: [], lifts: [], wins: 0, losses: 0 };
+  const { lifts, wins, losses } = cmp;
+  const sportName = (k) => (k === 'other' ? otherName(mine.otherKey) : SPORTS[k]);
+  const sharedText = (st) => {
+    const sh = st ? compare(mine, st).shared : [];
+    return sh.length ? `Compartís ${sh.map(sportName).join(', ').toLowerCase()}` : 'No compartís deporte';
+  };
 
   return (
     <div className="page">
@@ -191,7 +198,7 @@ export default function Amigos() {
       {data && !data.friends.length ? (
         <section className="card friends-empty">
           <h2>Aún no tienes amigos aquí</h2>
-          <p className="mute">Comparte tu código o invita a alguien con el suyo. Podréis comparar sesiones, kilómetros, tiempos de 5 y 10 km y vuestras marcas en el gimnasio.</p>
+          <p className="mute">Comparte tu código o invita a alguien con el suyo. Podréis compararos en los deportes que hagáis los dos: gimnasio, carrera, bici, natación, HYROX…</p>
           {data.outgoing.length > 0 && <p className="small">Invitaciones enviadas: {data.outgoing.map((f) => f.name).join(', ')}.</p>}
         </section>
       ) : (
@@ -207,7 +214,7 @@ export default function Amigos() {
                       <span className="grow">
                         <b>{f.name}</b>
                         <small className={onlineNow.has(f.id) ? 'online' : ''}>
-                          {onlineNow.has(f.id) ? 'En línea' : seenText(f.seen) || 'Sin conectarse aún'} · {f.stats?.sessions30 ?? 0} sesiones este mes
+                          {onlineNow.has(f.id) ? 'En línea' : seenText(f.seen) || 'Sin conectarse aún'} · {sharedText(f.stats)}
                         </small>
                       </span>
                       <span className="friend-cta">{sel === f.id ? 'Ocultar' : 'Compararme'}</span>
@@ -217,63 +224,87 @@ export default function Amigos() {
                       <div className="row between">
                         <div>
                           <p className="eyebrow">Tú contra {friend.name}</p>
-                          <h2 className="no-margin">{wins > losses ? 'Vas ganando' : wins < losses ? `Gana ${friend.name}` : 'Empate'}</h2>
-                          <p className="mute small no-margin">
-                            Ganas en {wins} · {friend.name} gana en {losses}
-                          </p>
+                          <h2 className="no-margin">{!cmp.shared.length ? 'Sin deportes en común' : wins > losses ? 'Vas ganando' : wins < losses ? `Gana ${friend.name}` : 'Empate'}</h2>
+                          {cmp.shared.length > 0 && (
+                            <p className="mute small no-margin">
+                              Ganas en {wins} · {friend.name} gana en {losses}
+                            </p>
+                          )}
                         </div>
                         <button type="button" className="btn small-btn ghost" onClick={() => remove(friend, 'friend')}>
                           Quitar amigo
                         </button>
                       </div>
 
-                      <div className="cmp-table" role="table" aria-label={`Comparación con ${friend.name}`}>
-                        <div className="cmp-row cmp-head" role="row">
-                          <span role="columnheader">Tú</span>
-                          <span role="columnheader" />
-                          <span role="columnheader">{friend.name}</span>
-                        </div>
-                        {rows.map((r) => (
-                          <div key={r.k} className="cmp-row" role="row">
-                            <b role="cell" className={r.w === 1 ? 'win' : ''}>
-                              {show(r.a, r.unit)}
-                            </b>
-                            <span role="cell" className="cmp-label">
-                              {r.label}
-                            </span>
-                            <b role="cell" className={r.w === -1 ? 'win' : ''}>
-                              {show(r.b, r.unit)}
-                            </b>
-                          </div>
-                        ))}
-                      </div>
-
-                      <h3 className="section-label">Fuerza (1RM estimado)</h3>
-                      {lifts.length ? (
-                        <ul className="cmp-lifts">
-                          {lifts.slice(0, 8).map((l) => {
-                            const max = Math.max(l.mine, l.theirs) || 1;
-                            return (
-                              <li key={l.n}>
-                                <span className="cmp-lift-name">{l.n}</span>
-                                <span className="cmp-bars">
-                                  <span className={`cmp-bar me ${l.mine >= l.theirs ? 'lead' : ''}`}>
-                                    <i style={{ width: `${(l.mine / max) * 100}%` }} />
-                                    <small>Tú {nf(l.mine)} kg</small>
-                                  </span>
-                                  <span className={`cmp-bar them ${l.theirs >= l.mine ? 'lead' : ''}`}>
-                                    <i style={{ width: `${(l.theirs / max) * 100}%` }} />
-                                    <small>
-                                      {friend.name} {nf(l.theirs)} kg
-                                    </small>
-                                  </span>
-                                </span>
-                              </li>
-                            );
-                          })}
-                        </ul>
+                      {!cmp.shared.length ? (
+                        <p className="note cmp-none">No hacéis ningún deporte en común, así que no hay nada que comparar. Cuando los dos tengáis el mismo deporte en vuestro plan, aquí saldrá la comparación.</p>
                       ) : (
-                        <p className="mute small">Cuando hayáis hecho los dos algún ejercicio de gimnasio con peso, aquí veréis quién levanta más.</p>
+                        <>
+                          <div className="cmp-shared">
+                            {cmp.shared.map((k) => (
+                              <span key={k} className="chip">
+                                {sportName(k)}
+                              </span>
+                            ))}
+                          </div>
+                          <div className="cmp-sections">
+                            {cmp.sections.map((sec) => (
+                              <div key={sec.id} className="cmp-table" role="table" aria-label={`${sec.title}: tú contra ${friend.name}`}>
+                                <div className="cmp-row cmp-head" role="row">
+                                  <span role="columnheader">Tú</span>
+                                  <span role="columnheader" className="cmp-sec-title">
+                                    {sec.title}
+                                  </span>
+                                  <span role="columnheader">{friend.name}</span>
+                                </div>
+                                {sec.rows.map((r) => (
+                                  <div key={r.k} className="cmp-row" role="row">
+                                    <b role="cell" className={r.w === 1 ? 'win' : ''}>
+                                      {show(r.a, r.unit)}
+                                    </b>
+                                    <span role="cell" className="cmp-label">
+                                      {r.label}
+                                    </span>
+                                    <b role="cell" className={r.w === -1 ? 'win' : ''}>
+                                      {show(r.b, r.unit)}
+                                    </b>
+                                  </div>
+                                ))}
+                              </div>
+                            ))}
+                          </div>
+                          {cmp.shared.includes('gym') && (
+                            <>
+                              <h3 className="section-label">Fuerza (1RM estimado)</h3>
+                              {lifts.length ? (
+                                <ul className="cmp-lifts">
+                                  {lifts.slice(0, 8).map((l) => {
+                                    const max = Math.max(l.mine, l.theirs) || 1;
+                                    return (
+                                      <li key={l.n}>
+                                        <span className="cmp-lift-name">{l.n}</span>
+                                        <span className="cmp-bars">
+                                          <span className={`cmp-bar me ${l.mine >= l.theirs ? 'lead' : ''}`}>
+                                            <i style={{ width: `${(l.mine / max) * 100}%` }} />
+                                            <small>Tú {nf(l.mine)} kg</small>
+                                          </span>
+                                          <span className={`cmp-bar them ${l.theirs >= l.mine ? 'lead' : ''}`}>
+                                            <i style={{ width: `${(l.theirs / max) * 100}%` }} />
+                                            <small>
+                                              {friend.name} {nf(l.theirs)} kg
+                                            </small>
+                                          </span>
+                                        </span>
+                                      </li>
+                                    );
+                                  })}
+                                </ul>
+                              ) : (
+                                <p className="mute small">Cuando hayáis hecho los dos el mismo ejercicio con peso, aquí veréis quién levanta más.</p>
+                              )}
+                            </>
+                          )}
+                        </>
                       )}
                     </div>
                   )}

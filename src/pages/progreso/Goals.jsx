@@ -5,6 +5,7 @@ import { STATIONS } from '../../data/hyrox.js';
 import { allExerciseNames, exInfo, parseTime, toNum } from '../../lib/training.js';
 import { EVENT, HYROX_DATE, diffDays, formatShort, today } from '../../lib/dates.js';
 import CenterPicker from '../../components/CenterPicker.jsx';
+import Select from '../../components/Select.jsx';
 import { uid } from '../../lib/id.js';
 
 const EMPTY = { type: 'peso', ex: 'Press banca en Smith', km: 5, m: 1500, st: 'ski', measure: 'brazo', target: '', due: 'hyrox', date: '' };
@@ -122,7 +123,7 @@ export default function Goals() {
         <form className="form form-grid goal-form" onSubmit={onAdd}>
           <label>
             Tipo
-            <select value={form.type} onChange={(e) => setForm({ ...form, type: e.target.value, target: '' })}>
+            <Select title="Tipo" value={form.type} onChange={(e) => setForm({ ...form, type: e.target.value, target: '' })}>
               {GOAL_GROUPS.map(([group, ids]) => (
                 <optgroup key={group} label={group}>
                   {ids.map((id) => (
@@ -132,7 +133,7 @@ export default function Goals() {
                   ))}
                 </optgroup>
               ))}
-            </select>
+            </Select>
           </label>
           {form.type === 'ejercicio' && (
             <div className="field-like">
@@ -143,49 +144,49 @@ export default function Goals() {
           {form.type === 'tiempo' && (
             <label>
               Distancia
-              <select value={form.km} onChange={(e) => setForm({ ...form, km: e.target.value })}>
+              <Select title="Distancia" value={form.km} onChange={(e) => setForm({ ...form, km: e.target.value })}>
                 {RUN_DISTANCES.map((k) => (
                   <option key={k} value={k}>
                     {String(k).replace('.', ',')} km
                   </option>
                 ))}
-              </select>
+              </Select>
             </label>
           )}
           {form.type === 'nadoTiempo' && (
             <label>
               Distancia
-              <select value={form.m} onChange={(e) => setForm({ ...form, m: e.target.value })}>
+              <Select title="Distancia" value={form.m} onChange={(e) => setForm({ ...form, m: e.target.value })}>
                 {SWIM_DISTANCES.map((m) => (
                   <option key={m} value={m}>
                     {m.toLocaleString('es-ES')} m
                   </option>
                 ))}
-              </select>
+              </Select>
             </label>
           )}
           {form.type === 'estacion' && (
             <label>
               Estación
-              <select value={form.st} onChange={(e) => setForm({ ...form, st: e.target.value })}>
+              <Select title="Estación" value={form.st} onChange={(e) => setForm({ ...form, st: e.target.value })}>
                 {STATIONS.map(([id, n]) => (
                   <option key={id} value={id}>
                     {n}
                   </option>
                 ))}
-              </select>
+              </Select>
             </label>
           )}
           {form.type === 'medida' && (
             <label>
               Medida
-              <select value={form.measure} onChange={(e) => setForm({ ...form, measure: e.target.value })}>
+              <Select title="Medida" value={form.measure} onChange={(e) => setForm({ ...form, measure: e.target.value })}>
                 {Object.entries(MEASURE_NAMES).map(([id, n]) => (
                   <option key={id} value={id}>
                     {n}
                   </option>
                 ))}
-              </select>
+              </Select>
             </label>
           )}
           <label>
@@ -194,14 +195,14 @@ export default function Goals() {
           </label>
           <label>
             Fecha límite
-            <select value={form.due} onChange={(e) => setForm({ ...form, due: e.target.value })}>
+            <Select title="Fecha límite" value={form.due} onChange={(e) => setForm({ ...form, due: e.target.value })}>
               {Object.entries(DEADLINES).map(([id, l]) => (
                 <option key={id} value={id}>
                   {l}
                 </option>
               ))}
               <option value="fecha">Elegir fecha…</option>
-            </select>
+            </Select>
           </label>
           {form.due === 'fecha' && (
             <label>

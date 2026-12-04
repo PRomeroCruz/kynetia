@@ -3,6 +3,7 @@ import { useStore } from '../store/StoreContext.jsx';
 import { today } from '../lib/dates.js';
 import { nf, toNum } from '../lib/training.js';
 import { uid } from '../lib/id.js';
+import Select from './Select.jsx';
 import Icon from './Icon.jsx';
 
 /* =========================================================
@@ -193,21 +194,21 @@ export default function IntervalBuilder({ sport = 'run', draft, setDraft }) {
                 </label>
                 <label className="iv-unit">
                   <span>Unidad</span>
-                  <select value={x.unit} onChange={edit(x.id, 'unit')}>
+                  <Select title="Unidad" value={x.unit} onChange={edit(x.id, 'unit')}>
                     {cfg.units.map((u) => (
                       <option key={u} value={u}>
                         {u}
                       </option>
                     ))}
-                  </select>
+                  </Select>
                 </label>
                 <label className="swim-style">
                   <span>Intensidad</span>
-                  <select value={x.intensity} onChange={edit(x.id, 'intensity')}>
+                  <Select title="Intensidad" value={x.intensity} onChange={edit(x.id, 'intensity')}>
                     {INTENSITIES.map((v) => (
                       <option key={v}>{v}</option>
                     ))}
-                  </select>
+                  </Select>
                 </label>
                 <label className="swim-rest">
                   <span>Recup. (s)</span>

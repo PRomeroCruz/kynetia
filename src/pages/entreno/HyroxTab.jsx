@@ -3,6 +3,7 @@ import HistoryList from '../../components/HistoryList.jsx';
 import { useStore } from '../../store/StoreContext.jsx';
 import { STATIONS } from '../../data/hyrox.js';
 import { formatShort, today } from '../../lib/dates.js';
+import Select from '../../components/Select.jsx';
 import { hyroxBest, hyroxEstimate, mmss, parseTime } from '../../lib/training.js';
 
 const stationName = (id) => STATIONS.find(([s]) => s === id)?.[1] || '';
@@ -48,13 +49,13 @@ export default function HyroxTab() {
           <form className="form form-grid" onSubmit={saveTest}>
             <label className="full">
               Estación
-              <select value={test.st} onChange={(e) => setTest({ ...test, st: e.target.value })}>
+              <Select title="Estación" value={test.st} onChange={(e) => setTest({ ...test, st: e.target.value })}>
                 {STATIONS.map(([id, n]) => (
                   <option key={id} value={id}>
                     {n}
                   </option>
                 ))}
-              </select>
+              </Select>
             </label>
             <label>
               Tiempo (mm:ss)

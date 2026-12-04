@@ -4,6 +4,7 @@ import { targets } from '../../lib/metabolism.js';
 import { addDays, formatLong, today } from '../../lib/dates.js';
 import { unitOf } from '../../lib/nutrition.js';
 import AssistDock from '../../components/AssistDock.jsx';
+import Select from '../../components/Select.jsx';
 import { ALLERGENS, BUDGETS, DIETS, FOCUS, TIMES, generateDiet, rerollMeal } from '../../lib/dietplan.js';
 
 const fmt = (n) => Math.round(n).toLocaleString('es-ES');
@@ -71,43 +72,43 @@ export default function DietAssistant({ onSent }) {
           </div>
           <label>
             Prioridad
-            <select value={o.enfoque} onChange={(e) => set('enfoque', e.target.value)}>
+            <Select title="Prioridad" value={o.enfoque} onChange={(e) => set('enfoque', e.target.value)}>
               {Object.entries(FOCUS).map(([k, f]) => (
                 <option key={k} value={k}>
                   {f.n}
                 </option>
               ))}
-            </select>
+            </Select>
           </label>
           <label>
             Tipo de alimentación
-            <select value={o.dieta} onChange={(e) => set('dieta', e.target.value)}>
+            <Select title="Tipo de alimentación" value={o.dieta} onChange={(e) => set('dieta', e.target.value)}>
               {Object.entries(DIETS).map(([k, f]) => (
                 <option key={k} value={k}>
                   {f.n}
                 </option>
               ))}
-            </select>
+            </Select>
           </label>
           <label>
             Tiempo para cocinar
-            <select value={o.tiempo} onChange={(e) => set('tiempo', e.target.value)}>
+            <Select title="Tiempo para cocinar" value={o.tiempo} onChange={(e) => set('tiempo', e.target.value)}>
               {Object.entries(TIMES).map(([k, [n]]) => (
                 <option key={k} value={k}>
                   {n}
                 </option>
               ))}
-            </select>
+            </Select>
           </label>
           <label>
             Presupuesto
-            <select value={o.presupuesto} onChange={(e) => set('presupuesto', e.target.value)}>
+            <Select title="Presupuesto" value={o.presupuesto} onChange={(e) => set('presupuesto', e.target.value)}>
               {Object.entries(BUDGETS).map(([k, [n]]) => (
                 <option key={k} value={k}>
                   {n}
                 </option>
               ))}
-            </select>
+            </Select>
           </label>
           <div className="diet-field">
             <span>Alergias o intolerancias</span>
@@ -188,11 +189,11 @@ export default function DietAssistant({ onSent }) {
           <div className="diet-send">
             <label>
               Pasarla a mi diario de
-              <select value={day} onChange={(e) => setDay(e.target.value)}>
+              <Select title="Pasarla a mi diario de" value={day} onChange={(e) => setDay(e.target.value)}>
                 <option value={today()}>Hoy</option>
                 <option value={addDays(today(), 1)}>Mañana</option>
                 <option value={addDays(today(), 2)}>Pasado mañana</option>
-              </select>
+              </Select>
             </label>
             <button type="button" className="btn primary" onClick={send}>
               Pasar a mi diario
