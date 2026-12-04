@@ -1,5 +1,18 @@
 # Cambios
 
+## 1.15.0 · 4 dic 2026
+- **Asistentes con el panel a la izquierda** (como el de Hoy) y el resultado a la derecha. El de entreno hace, además de las rutinas de gimnasio adaptadas a tu deporte, las sesiones de piscina, carrera o bici (con sus días a la semana); todo se guarda de una vez.
+- **Selector de deporte en el centro de la pantalla**, con un símbolo para cada deporte (asistente, otros deportes y plan).
+- **Más ejercicios**: 115 en total (salto al cajón, saltos a una pierna, skipping, salto horizontal, cargada de potencia, push press, máquinas, remo en T, dominadas asistidas, dead bug, bird dog…).
+- **Todo se puede editar en el historial**: natación, carrera, bici, otros deportes y HYROX (y las series o bloques de cada sesión).
+- **Amigos en directo**: el pulso de cada 4 s trae quién está conectado e invitaciones nuevas, con aviso al momento («Álvaro se ha conectado»); la lista se actualiza sola, y la comparación se despliega al tocar a cada amigo. En el móvil, tirar hacia abajo actualiza.
+- **Solo lo tuyo**: logros según tus deportes (nuevos de natación, bici y otros deportes); en la semana del gimnasio, un símbolo por deporte (🏃 🚴 🏊 🎾…) en vez de puntos; la nota de rutinas de gimnasio solo si tienes gimnasio.
+- **Bienvenida sin respuestas marcadas**: objetivo, deportes, días, sexo y prueba los eliges tú.
+- **Avisos a las 9:30 y a las 17:30** (hora de invierno; en verano, una hora más tarde) y el interruptor del aviso de la mañana a todo el ancho.
+- **Informe mensual**: cuenta todos tus deportes, solo las columnas de lo que haces y sin semanas que aún no han llegado.
+- **Arreglos**: la política de privacidad se abre encima del registro sin perder lo escrito; el acceso sale al momento la primera vez; «Detente si sientes dolor»; enlaces pequeños con 44 px para tocarlos; favicon.ico y apple-touch-icon.png; las rutas que no existen se quedan dentro de la app; números centrados en los selectores de días.
+- **Limpieza**: imports y estilos sin uso.
+
 ## 1.14.0 · 3 dic 2026
 - **Plan corto bien hecho**: si la prueba está a menos de 20 semanas, el plan se comprime: la semana 1 es Base y las dos últimas, afinar y la semana de la prueba. Las fases se llaman según tu deporte (nada de «Específico Hyrox» en un plan de 10K).
 - **Plan más claro**: «Estás en la semana 1 de 11 · fase Base (1 de 4)» con lo que tiene la semana (sesiones, km, días de descanso) y qué significa la fase; números de semana en la barra. En Hoy, «Esta semana: …» bajo la barra.

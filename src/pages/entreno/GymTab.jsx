@@ -1,3 +1,4 @@
+import { OTHER_SPORTS, otherName } from '../../data/sports.js';
 import { useState } from 'react';
 import Workout from './Workout.jsx';
 import Icon from '../../components/Icon.jsx';
@@ -12,7 +13,7 @@ import { useStore } from '../../store/StoreContext.jsx';
 import { useWorkout } from '../../store/WorkoutContext.jsx';
 import { dayPlan, planRoutines, routine } from '../../lib/plan.js';
 import { DAY_NAMES, addDays, dowOf, formatShort, today, weekLabel, weekOf, weekStart } from '../../lib/dates.js';
-import { exInfo, nf, sessionSets, sessionVolume } from '../../lib/training.js';
+import { sessionSets, sessionVolume } from '../../lib/training.js';
 import { fmtRest, needsLighter, newDraft, restOf, routineOf } from '../../lib/workout.js';
 import { useGuide } from '../../components/Guide.jsx';
 import { habitOf } from '../../lib/mission.js';
@@ -211,7 +212,9 @@ function TodayCard({ state, plan, onStart }) {
   const days = DAY_NAMES.map((name, i) => {
     const day = addDays(from, i);
     const p = dayPlan(week, i);
-    return { name, day, gym: p.gym, run: !!p.run, swim: !!p.swim, moved: p.moved, done: state.workouts.some((w) => w.d === day), isToday: day === d };
+    // Un símbolo por deporte: 🏃 carrera, 🚴 bici, 🏊 natación y el del otro deporte (🎾 pádel…)
+    const marks = [p.run && p.run !== 'Descanso' && p.run !== '—' && ['🏃', 'Carrera'], p.bike && ['🚴', 'Bici'], p.swim && ['🏊', 'Natación'], p.other && [OTHER_SPORTS[p.otherKey]?.e || '✨', otherName(p.otherKey)]].filter(Boolean);
+    return { name, day, gym: p.gym, marks, moved: p.moved, done: state.workouts.some((w) => w.d === day), isToday: day === d };
   });
   const planned = days.filter((x) => x.gym).length;
   const swapsThisWeek = days.some((x) => state.daySwaps?.[x.day]);
@@ -302,9 +305,11 @@ function TodayCard({ state, plan, onStart }) {
       <div className="week-strip" role="img" aria-label={`Esta semana: ${doneWeek} de ${planned} sesiones`}>
         <div className="row between">
           <b>{weekLabel(week) || 'Esta semana'}</b>
-          <span className="mute small">
-            {doneWeek} de {planned} sesiones
-          </span>
+          {planned > 0 && (
+            <span className="mute small">
+              {doneWeek} de {planned} de gimnasio
+            </span>
+          )}
         </div>
         <div className="strip-days">
           {days.map((x) => {
@@ -320,11 +325,16 @@ function TodayCard({ state, plan, onStart }) {
                 onClick={() => tapDay(x)}
               >
                 <small>{x.name}</small>
-                <b>{x.done ? '✓' : x.gym || '·'}</b>
-                <i className="strip-extras" aria-hidden="true">
-                  {x.run && <em className="dot-run" />}
-                  {x.swim && <em className="dot-swim" />}
-                </i>
+                <b>{x.done ? '✓' : x.gym || (x.marks.length ? '' : '·')}</b>
+                {x.marks.length > 0 && (
+                  <i className="strip-extras" title={x.marks.map((m) => m[1]).join(' + ')}>
+                    {x.marks.map((m) => (
+                      <em key={m[1]} aria-label={m[1]}>
+                        {m[0]}
+                      </em>
+                    ))}
+                  </i>
+                )}
               </button>
             );
           })}

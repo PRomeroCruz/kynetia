@@ -43,7 +43,8 @@ function clearRemembered() {
 export function AccountProvider({ children }) {
   const { state, importData, resetData, updateSettings, notify } = useStore();
   const [user, setUser] = useState(null);
-  const [server, setServer] = useState('checking'); // checking | ok | none
+  // Sin sesión guardada en este dispositivo, la pantalla de acceso sale al momento (sin esperar a /auth/me)
+  const [server, setServer] = useState(() => (readMeta().user ? 'checking' : 'ok')); // checking | ok | none
   const [sync, setSync] = useState({ status: 'idle', at: null }); // idle | saving | saved | offline | error
   const [conflict, setConflict] = useState(null); // { data, version, updatedAt, reason }
   const stateRef = useRef(state);
@@ -205,6 +206,7 @@ export function AccountProvider({ children }) {
   // está detrás de otra) si hay datos nuevos o un entreno en marcha en otro dispositivo.
   // Así lo que haces en el móvil aparece en el ordenador en unos segundos, sin recargar.
   const [remoteLive, setRemoteLive] = useState(null);
+  const [friendsLive, setFriendsLive] = useState(null); // { sig, online: [{id,name}], incoming: [...] }
   useEffect(() => {
     if (!user) {
       setRemoteLive(null);
@@ -222,6 +224,7 @@ export function AccountProvider({ children }) {
           fails = 0;
           if (!alive) return;
           setRemoteLive(r.live || null);
+          if (r.friends) setFriendsLive((prev) => (prev && prev.sig === r.friends.sig && prev.online.map((x) => x.id).join() === r.friends.online.map((x) => x.id).join() ? prev : r.friends));
           if ((r.version || 0) > (readMeta().version || 0) && !busy.current) pull();
         } catch {
           fails += 1;
@@ -343,8 +346,8 @@ export function AccountProvider({ children }) {
   );
 
   const value = useMemo(
-    () => ({ user, server, sync, conflict, remoteLive, login, register, resetPassword, logout, resolveConflict, syncNow: () => (readMeta().dirty ? push() : pull()), changeName, changePassword, deleteAccount }),
-    [user, server, sync, conflict, remoteLive, login, register, resetPassword, logout, resolveConflict, push, pull, changeName, changePassword, deleteAccount]
+    () => ({ user, server, sync, conflict, remoteLive, friendsLive, login, register, resetPassword, logout, resolveConflict, syncNow: () => (readMeta().dirty ? push() : pull()), changeName, changePassword, deleteAccount }),
+    [user, server, sync, conflict, remoteLive, friendsLive, login, register, resetPassword, logout, resolveConflict, push, pull, changeName, changePassword, deleteAccount]
   );
 
   return <AccountContext.Provider value={value}>{children}</AccountContext.Provider>;

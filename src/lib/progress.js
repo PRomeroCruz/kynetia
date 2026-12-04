@@ -1,4 +1,4 @@
-import { kmPlan } from './plan.js';
+import { kmPlan, sportsOf } from './plan.js';
 import { EVENT, HYROX_DATE, START, addDays, diffDays, mondayOf, today, weekLabel, weekOf, weekStart } from './dates.js';
 import { targets } from './metabolism.js';
 import { dayTotal } from './nutrition.js';
@@ -431,26 +431,46 @@ export function badges(state) {
   const perfectWeek = Array.from({ length: 20 }, (_, i) => weekStart(i + 1)).some((from) =>
     Array.from({ length: 7 }, (_, j) => addDays(from, j)).every((d) => d <= today() && dayScore(state, d) >= 0.8)
   );
+  const swims = state.swims || [];
+  const rides = state.rides || [];
+  const acts = state.activities || [];
+  const swimTotal = swims.reduce((a, r) => a + (r.m || 0), 0);
+  const swimLongest = Math.max(0, ...swims.map((r) => r.m || 0));
+  const bikeLongest = Math.max(0, ...rides.map((r) => r.km || 0));
+  const bikeTotal = rides.reduce((a, r) => a + (r.km || 0), 0);
+  // Solo los logros de tus deportes (los generales salen siempre)
+  const sp = sportsOf(state);
+  const does = (k) => sp.includes(k) || (k === 'gym' && sessions > 0) || (k === 'run' && state.runs.length > 0) || (k === 'swim' && swims.length > 0) || (k === 'bike' && rides.length > 0) || (k === 'other' && acts.length > 0) || (k === 'hyrox' && state.hyroxTests.length + state.hyroxSims.length > 0);
   const list = [
-    ['primera', 'Primer día', 'Guarda tu primera sesión de gimnasio', sessions >= 1, 'pesa'],
-    ['s10', 'Constante', '10 sesiones de gimnasio', sessions >= 10, 'pesa'],
-    ['s50', 'Máquina', '50 sesiones de gimnasio', sessions >= 50, 'pesa'],
-    ['s100', 'Centenario', '100 sesiones de gimnasio', sessions >= 100, 'trofeo'],
-    ['t10', '10 toneladas', 'Levanta 10 t en total', tonnes >= 10, 'trofeo'],
-    ['t100', '100 toneladas', 'Levanta 100 t en total', tonnes >= 100, 'trofeo'],
-    ['k5', 'Primeros 5 km', 'Corre 5 km seguidos', longest >= 5, 'ruta'],
-    ['k10', 'Doble dígito', 'Corre 10 km seguidos', longest >= 10, 'ruta'],
-    ['k21', 'Media maratón', 'Corre 21,1 km', longest >= 21.1, 'ruta'],
-    ['k100', '100 km', '100 km corridos en total', totalKm >= 100, 'ruta'],
-    ['r7', 'Una semana', 'Racha de 7 días', st.best >= 7, 'fuego'],
-    ['r30', 'Un mes', 'Racha de 30 días', st.best >= 30, 'fuego'],
-    ['perfecta', 'Semana perfecta', 'Una semana del plan con todos los días al 80 %', perfectWeek, 'calendario'],
-    ['peso10', 'Báscula', '10 pesajes', weighins >= 10, 'balanza'],
-    ['batido', 'Batidos', '30 comidas guardadas añadidas', shakes >= 30, 'comida'],
-    ['hyrox', 'Primer test', 'Un test de estación Hyrox', state.hyroxTests.length >= 1, 'cronometro'],
-    ['sim', 'Simulacro', 'Una simulación Hyrox completa', state.hyroxSims.length >= 1, 'cronometro'],
-    ['meta', 'Objetivo cumplido', 'Cumple uno de tus objetivos', (state.goals || []).some((g) => goalProgress(state, g).done), 'escudo']
-  ];
-  return list.map(([id, name, desc, done, icon]) => ({ id, name, desc, done, icon }));
+    ['gym', 'primera', 'Primer día', 'Guarda tu primera sesión de gimnasio', sessions >= 1, 'pesa'],
+    ['gym', 's10', 'Constante', '10 sesiones de gimnasio', sessions >= 10, 'pesa'],
+    ['gym', 's50', 'Máquina', '50 sesiones de gimnasio', sessions >= 50, 'pesa'],
+    ['gym', 's100', 'Centenario', '100 sesiones de gimnasio', sessions >= 100, 'trofeo'],
+    ['gym', 't10', '10 toneladas', 'Levanta 10 t en total', tonnes >= 10, 'trofeo'],
+    ['gym', 't100', '100 toneladas', 'Levanta 100 t en total', tonnes >= 100, 'trofeo'],
+    ['run', 'k5', 'Primeros 5 km', 'Corre 5 km seguidos', longest >= 5, 'ruta'],
+    ['run', 'k10', 'Doble dígito', 'Corre 10 km seguidos', longest >= 10, 'ruta'],
+    ['run', 'k21', 'Media maratón', 'Corre 21,1 km', longest >= 21.1, 'ruta'],
+    ['run', 'k100', '100 km', '100 km corridos en total', totalKm >= 100, 'ruta'],
+    ['swim', 'n1', 'Al agua', 'Tu primera sesión de natación', swims.length >= 1, 'gota'],
+    ['swim', 'n1500', 'Milla de piscina', 'Nada 1.500 m en una sesión', swimLongest >= 1500, 'gota'],
+    ['swim', 'n3000', 'Fondo', 'Nada 3.000 m en una sesión', swimLongest >= 3000, 'gota'],
+    ['swim', 'n50k', '50 km nadando', '50.000 m nadados en total', swimTotal >= 50000, 'trofeo'],
+    ['bike', 'b1', 'A rodar', 'Tu primera salida en bici', rides.length >= 1, 'bici'],
+    ['bike', 'b50', 'Medio centenar', 'Una salida de 50 km', bikeLongest >= 50, 'bici'],
+    ['bike', 'b100', 'Centenario en bici', 'Una salida de 100 km', bikeLongest >= 100, 'bici'],
+    ['bike', 'b1000', '1.000 km', '1.000 km en bici en total', bikeTotal >= 1000, 'trofeo'],
+    ['other', 'o1', 'Otro deporte', 'Apunta tu primera actividad', acts.length >= 1, 'fuego'],
+    ['other', 'o20', 'Polideportivo', '20 sesiones de otros deportes', acts.length >= 20, 'trofeo'],
+    ['all', 'r7', 'Una semana', 'Racha de 7 días', st.best >= 7, 'fuego'],
+    ['all', 'r30', 'Un mes', 'Racha de 30 días', st.best >= 30, 'fuego'],
+    ['all', 'perfecta', 'Semana perfecta', 'Una semana del plan con todos los días al 80 %', perfectWeek, 'calendario'],
+    ['peso', 'peso10', 'Báscula', '10 pesajes', weighins >= 10, 'balanza'],
+    ['comida', 'batido', 'Batidos', '30 comidas guardadas añadidas', shakes >= 30, 'comida'],
+    ['hyrox', 'hyrox', 'Primer test', 'Un test de estación Hyrox', state.hyroxTests.length >= 1, 'cronometro'],
+    ['hyrox', 'sim', 'Simulacro', 'Una simulación Hyrox completa', state.hyroxSims.length >= 1, 'cronometro'],
+    ['all', 'meta', 'Objetivo cumplido', 'Cumple uno de tus objetivos', (state.goals || []).some((g) => goalProgress(state, g).done), 'escudo']
+  ].filter(([k]) => k === 'all' || (k === 'peso' ? state.settings?.peso !== false : k === 'comida' ? state.settings?.comida !== false : does(k)));
+  return list.map(([, id, name, desc, done, icon]) => ({ id, name, desc, done, icon }));
 }
 

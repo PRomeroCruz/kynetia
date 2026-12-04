@@ -43,13 +43,13 @@ export default function DietAssistant({ onSent }) {
   const pct = (v) => (plan ? Math.round(((v || 0) / (plan.total.k || 1)) * 100) : 0);
 
   return (
-    <div className="diet-ai">
-      <section className="card">
+    <div className="assist-layout">
+      <aside className="card assist-panel">
         <p className="eyebrow">Asistente de dieta</p>
         <h2 className="no-margin">Tu dieta a medida</h2>
         <p className="mute small">Dime cómo quieres comer y te preparo un día completo con los gramos de cada cosa. Funciona con reglas de nutrición deportiva y tu base de alimentos (no usa ninguna IA externa).</p>
 
-        <div className="diet-form">
+        <div className="assist-fields">
           <label>
             Calorías al día
             <input inputMode="numeric" value={o.kcal} onChange={(e) => set('kcal', e.target.value.replace(/\D/g, ''))} />
@@ -105,7 +105,7 @@ export default function DietAssistant({ onSent }) {
               ))}
             </select>
           </label>
-          <div className="diet-field full">
+          <div className="diet-field">
             <span>Alergias o intolerancias</span>
             <div className="chip-pick">
               {Object.entries(ALLERGENS).map(([k, n]) => (
@@ -115,7 +115,7 @@ export default function DietAssistant({ onSent }) {
               ))}
             </div>
           </div>
-          <label className="full">
+          <label>
             Alimentos que no quieres (separados por comas)
             <input value={o.evitar} maxLength={120} placeholder="Por ejemplo: salmón, champiñones, garbanzos" onChange={(e) => set('evitar', e.target.value)} />
           </label>
@@ -123,10 +123,19 @@ export default function DietAssistant({ onSent }) {
         <button type="button" className="btn primary diet-go" onClick={() => make(seed)}>
           {plan ? 'Volver a generar con estos datos' : 'Generar mi dieta'}
         </button>
-      </section>
+      </aside>
 
+      {!plan && (
+        <section className="card diet-result assist-result">
+          <div className="assist-empty">
+            <span aria-hidden="true">🥗</span>
+            <h2>Aquí aparecerá tu día de comidas</h2>
+            <p className="mute">Elige a la izquierda cómo quieres comer y pulsa «Generar mi dieta». Verás cada comida con los gramos, y podrás pasarla a tu diario.</p>
+          </div>
+        </section>
+      )}
       {plan && (
-        <section className="card diet-result">
+        <section className="card diet-result assist-result">
           <div className="row between diet-result-head">
             <div>
               <p className="eyebrow no-margin">Tu día de comidas</p>

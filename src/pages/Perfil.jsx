@@ -584,7 +584,7 @@ export default function Perfil() {
                     Avisos
                     {settings.avisos && pushState === 'ok' && <span className="status-chip ok">Activos</span>}
                   </b>
-                  <small>Llegan aunque no abras la app: por la mañana (8:00) lo que te toca entrenar ese día y por la tarde (19:00) lo que te falte. Mientras la usas, también según la hora.</small>
+                  <small>Llegan aunque no abras la app: por la mañana (9:30) lo que te toca entrenar ese día y por la tarde (17:30) lo que te falte. Mientras la usas, también según la hora.</small>
                   {settings.avisos && (
                     <label className="habit-switch avisos-morning">
                       <span>Aviso de la mañana con el entreno del día</span>

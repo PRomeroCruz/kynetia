@@ -6,7 +6,7 @@ import { useAccount } from '../store/AccountContext.jsx';
 import { GOALS } from '../lib/metabolism.js';
 import { addDays, today } from '../lib/dates.js';
 import { parseTime, toNum } from '../lib/training.js';
-import { DEFAULT_CONFIG, generatePlan } from '../lib/generator.js';
+import { DAY_KEY, DEFAULT_CONFIG, generatePlan } from '../lib/generator.js';
 import SportDays from './SportDays.jsx';
 import { goalName } from '../lib/progress.js';
 import { uid } from '../lib/id.js';
@@ -27,7 +27,9 @@ export default function Welcome({ route }) {
   const { user } = useAccount();
   const s = state.settings;
   const [step, setStep] = useState(0);
-  const [form, setForm] = useState({ nombre: s.nombre || user?.name || '', objetivo: s.objetivo || 'volumen', peso: '', altura: s.altura || '', edad: s.edad || '', sexo: s.sexo || 'h', evento: { tipo: 'ninguna', nombre: '', fecha: '' }, pesoMeta: '', tiempoMeta: '', deportes: ['gym'], dias: { days: 4, runDays: 3, bikeDays: 2, swimDays: 1, hyroxDays: 1, otherDays: 2, otherSport: 'padel' } });
+  const [form, setForm] = useState({ nombre: s.nombre || user?.name || '', objetivo: s.objetivo || '', peso: '', altura: s.altura || '', edad: s.edad || '', sexo: s.sexo || '', evento: { tipo: '', nombre: '', fecha: '' }, pesoMeta: '', tiempoMeta: '', deportes: [], dias: {} });
+  // Nada viene marcado: cada respuesta la elige el usuario
+  const daysMissing = form.deportes.some((k) => !form.dias[DAY_KEY[k]]) || (form.deportes.includes('other') && !form.dias.otherSport);
 
   if (s.onboarded || !user || route === 'acceso' || hasData(state)) return null;
 
@@ -40,10 +42,10 @@ export default function Welcome({ route }) {
     updateSettings({
       onboarded: true,
       nombre: form.nombre.trim().slice(0, 40),
-      objetivo: form.objetivo,
-      sexo: form.sexo,
+      objetivo: form.objetivo || 'mantener',
+      ...(form.sexo ? { sexo: form.sexo } : {}),
       evento:
-        form.evento.tipo === 'ninguna'
+        form.evento.tipo === 'ninguna' || !form.evento.tipo
           ? { tipo: 'ninguna', inicio: today() }
           : form.evento.fecha
             ? { ...form.evento, nombre: form.evento.nombre.trim() || 'Mi prueba', inicio: today() }
@@ -112,7 +114,7 @@ export default function Welcome({ route }) {
               <button type="button" className="btn ghost" onClick={() => finish('hoy')}>
                 Saltar
               </button>
-              <button type="button" className="btn primary" onClick={() => setStep(1)}>
+              <button type="button" className="btn primary" disabled={!form.objetivo} title={form.objetivo ? undefined : 'Elige qué buscas'} onClick={() => setStep(1)}>
                 Siguiente
               </button>
             </div>
@@ -150,7 +152,7 @@ export default function Welcome({ route }) {
               <button type="button" className="btn ghost" onClick={() => setStep(0)}>
                 Atrás
               </button>
-              <button type="button" className="btn primary" disabled={!form.deportes.length} onClick={() => setStep(2)}>
+              <button type="button" className="btn primary" disabled={!form.deportes.length || daysMissing} title={daysMissing ? 'Elige los días de cada deporte' : undefined} onClick={() => setStep(2)}>
                 Siguiente
               </button>
             </div>
@@ -177,6 +179,9 @@ export default function Welcome({ route }) {
               <label>
                 Sexo
                 <select value={form.sexo} onChange={set('sexo')}>
+                  <option value="" disabled>
+                    Elige
+                  </option>
                   <option value="h">Hombre</option>
                   <option value="m">Mujer</option>
                 </select>
@@ -213,7 +218,7 @@ export default function Welcome({ route }) {
               <button type="button" className="btn ghost" onClick={() => setStep(2)}>
                 Atrás
               </button>
-              <button type="button" className="btn primary" disabled={form.evento.tipo !== 'ninguna' && !form.evento.fecha} onClick={() => finish('hoy')}>
+              <button type="button" className="btn primary" disabled={!form.evento.tipo || (form.evento.tipo !== 'ninguna' && !form.evento.fecha)} onClick={() => finish('hoy')}>
                 Empezar
               </button>
             </div>

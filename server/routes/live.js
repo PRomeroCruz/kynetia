@@ -71,7 +71,25 @@ router.get(
     );
     // Presencia: «en línea» / «visto hace…» en el panel de administración (como mucho una escritura cada 30 s)
     query(`UPDATE users SET last_seen_at = now() WHERE id = $1 AND (last_seen_at IS NULL OR last_seen_at < now() - interval '30 seconds')`, [req.user.id]).catch(() => {});
-    res.json({ live: rows[0]?.data || null, updatedAt: rows[0]?.updated_at || null, version: rows[0]?.version || 0 });
+    // Amigos en el mismo pulso: quién está conectado e invitaciones nuevas (para avisar al momento)
+    let friends = null;
+    try {
+      const f = await query(
+        `SELECT u.id, u.name, f.status, f.friend_id = $1 AS incoming, coalesce(u.last_seen_at > now() - interval '90 seconds', false) AS online
+           FROM friendships f
+           JOIN users u ON u.id = CASE WHEN f.user_id = $1 THEN f.friend_id ELSE f.user_id END
+          WHERE (f.user_id = $1 OR f.friend_id = $1) AND NOT u.blocked`,
+        [req.user.id]
+      );
+      friends = {
+        sig: f.rows.map((r) => `${r.id}:${r.status}:${r.incoming ? 'i' : 'o'}`).sort().join('|'),
+        online: f.rows.filter((r) => r.status === 'accepted' && r.online).map((r) => ({ id: r.id, name: r.name })),
+        incoming: f.rows.filter((r) => r.status === 'pending' && r.incoming).map((r) => ({ id: r.id, name: r.name }))
+      };
+    } catch {
+      friends = null; // aún no hay tabla de amigos
+    }
+    res.json({ live: rows[0]?.data || null, updatedAt: rows[0]?.updated_at || null, version: rows[0]?.version || 0, friends });
   })
 );
 

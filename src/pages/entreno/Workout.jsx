@@ -15,7 +15,7 @@ import { useGuide } from '../../components/Guide.jsx';
 import { useStore } from '../../store/StoreContext.jsx';
 import { routine } from '../../lib/plan.js';
 import { formatShort } from '../../lib/dates.js';
-import { allExerciseNames, bestExercise, e1rm, exInfo, lastExercise, nf, repRange } from '../../lib/training.js';
+import { bestExercise, e1rm, exInfo, lastExercise, nf, repRange } from '../../lib/training.js';
 
 const UNIT_LABEL = { kg: 'reps', reps: 'reps', s: 'seg', m: 'metros' };
 

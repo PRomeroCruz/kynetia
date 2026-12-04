@@ -2,15 +2,49 @@ import { useState } from 'react';
 import { useStore } from '../../store/StoreContext.jsx';
 import { useWorkout } from '../../store/WorkoutContext.jsx';
 import { useGuide } from '../../components/Guide.jsx';
+import SportPicker from '../../components/SportPicker.jsx';
+import { SPORT_CFG, blockText, blocksTotals } from '../../components/IntervalBuilder.jsx';
 import { EQUIP, FOR_SPORT, GOALS_T, INJURIES, LEVELS, generateTraining, toRoutine } from '../../lib/trainplan.js';
+import { FOCUS as SWIM_FOCUS, focusWorkout, setText } from '../../lib/swim.js';
 import { fmtRest, newDraft } from '../../lib/workout.js';
+import { nf } from '../../lib/training.js';
 import { uid } from '../../lib/id.js';
 
-const DEFAULTS = { objetivo: 'hipertrofia', nivel: 'intermedio', dias: 3, minutos: 60, material: ['gym'], lesiones: [], deporte: 'gym' };
+const DEFAULTS = { objetivo: 'hipertrofia', nivel: 'intermedio', dias: 3, minutos: 60, material: ['gym'], lesiones: [], deporte: 'gym', diasDeporte: 3 };
+const SPORT_EMOJI = { gym: '🏋️', run: '🏃', bike: '🚴', swim: '🏊', hyrox: '🔥', raqueta: '🎾', equipo: '⚽', combate: '🥊' };
+// Deportes con sesiones propias además del gimnasio
+const OWN = { swim: 'natación', run: 'carrera', bike: 'bici', hyrox: 'carrera' };
+const SWIM_BY_GOAL = { explosividad: ['velocidad', 'tecnica', 'fuerza'], agilidad: ['velocidad', 'tecnica'], resistencia: ['resistencia', 'tecnica', 'velocidad'], grasa: ['resistencia', 'velocidad', 'tecnica'], fuerza: ['fuerza', 'tecnica', 'resistencia'], hipertrofia: ['fuerza', 'tecnica', 'resistencia'], salud: ['tecnica', 'resistencia'] };
+const RUN_BY_GOAL = { explosividad: ['velocidad', 'cuestas', 'resistencia'], agilidad: ['fartlek', 'velocidad', 'resistencia'], resistencia: ['resistencia', 'umbral', 'fartlek'], grasa: ['fartlek', 'resistencia', 'umbral'], fuerza: ['cuestas', 'resistencia', 'umbral'], hipertrofia: ['resistencia', 'fartlek'], salud: ['resistencia', 'fartlek'] };
+const BIKE_BY_GOAL = { explosividad: ['sprints', 'vo2', 'z2'], agilidad: ['sprints', 'z2'], resistencia: ['z2', 'sweet', 'vo2'], grasa: ['z2', 'vo2', 'sweet'], fuerza: ['fuerza', 'z2', 'sweet'], hipertrofia: ['z2', 'fuerza'], salud: ['z2', 'sweet'] };
+const SWIM_M = { principiante: 1500, intermedio: 2500, avanzado: 3500 };
+
+/* Sesiones del deporte (piscina, carrera o bici) según el objetivo y el nivel */
+function sportSessions(o) {
+  const n = Math.max(1, Math.min(6, Number(o.diasDeporte) || 3));
+  if (o.deporte === 'swim') {
+    const keys = SWIM_BY_GOAL[o.objetivo] || SWIM_BY_GOAL.salud;
+    const m = Math.min(SWIM_M[o.nivel] || 2500, (Number(o.minutos) || 60) * 55);
+    return Array.from({ length: n }, (_, i) => {
+      const w = focusWorkout(keys[i % keys.length], m);
+      return { sport: 'swim', name: `Piscina ${i + 1} · ${w.title}`, focus: SWIM_FOCUS[w.focus]?.d, lines: w.sets.map(setText), total: `${nf(w.total)} m`, sets: w.sets };
+    });
+  }
+  const sport = o.deporte === 'bike' ? 'bike' : 'run';
+  const cfg = SPORT_CFG[sport];
+  const keys = (sport === 'bike' ? BIKE_BY_GOAL : RUN_BY_GOAL)[o.objetivo] || ['resistencia'];
+  return Array.from({ length: n }, (_, i) => {
+    const f = cfg.focus[keys[i % keys.length]];
+    const blocks = f.blocks();
+    const t = blocksTotals(blocks);
+    return { sport, name: `${sport === 'bike' ? 'Bici' : 'Carrera'} ${i + 1} · ${f.n}`, focus: f.d, lines: blocks.map(blockText), total: `${t.km ? `${nf(t.km)} km · ` : ''}${t.min} min`, sets: blocks };
+  });
+}
 
 /**
- * Asistente de entrenamiento: objetivo, nivel, días, minutos, material, lesiones y deporte
- * → una rutina semanal completa que se ve entera y se guarda en «Tus rutinas».
+ * Asistente de entrenamiento: a la izquierda lo que quieres (objetivo, nivel, deporte,
+ * días, minutos, material y lesiones); a la derecha tu semana entera: rutinas de
+ * gimnasio (adaptadas a tu deporte) y, si nadas, corres o vas en bici, también esas sesiones.
  */
 export default function TrainAssistant({ onStarted }) {
   const { state, setState, updateSettings, notify } = useStore();
@@ -18,21 +52,33 @@ export default function TrainAssistant({ onStarted }) {
   const { open } = useGuide();
   const [o, setO] = useState(() => ({ ...DEFAULTS, ...(state.settings.trainPrefs || {}) }));
   const [plan, setPlan] = useState(null);
-  const [saved, setSaved] = useState(null); // ids de las rutinas guardadas
+  const [saved, setSaved] = useState(null);
   const set = (k, v) => setO((x) => ({ ...x, [k]: v }));
   const toggle = (k, v) => set(k, o[k].includes(v) ? o[k].filter((x) => x !== v) : [...o[k], v]);
+  const own = OWN[o.deporte];
 
   function make() {
     updateSettings({ trainPrefs: o });
-    setPlan(generateTraining(o));
+    const gym = generateTraining(o);
+    const adapted = o.deporte !== 'gym' ? ` (adaptado a ${FOR_SPORT[o.deporte].n.toLowerCase()})` : '';
+    setPlan({ ...gym, days: gym.days.map((d) => ({ ...d, name: `${d.name}${adapted}` })), sport: own ? sportSessions(o) : [] });
     setSaved(null);
   }
 
   function save() {
     const routines = plan.days.map((d) => ({ id: uid(), ...toRoutine(plan.title, d) }));
-    setState((s) => ({ ...s, customRoutines: [...(s.customRoutines || []), ...routines] }));
+    const tplKey = { swim: 'swimTemplates', run: 'runTemplates', bike: 'bikeTemplates' };
+    setState((s) => {
+      const settings = { ...s.settings };
+      plan.sport.forEach((x) => {
+        const k = tplKey[x.sport];
+        const list = (settings[k] || []).filter((t) => t.name !== x.name);
+        settings[k] = [...list, { id: uid(), name: x.name, ...(x.sport === 'swim' ? { sets: x.sets.map(({ id, ...r }) => r) } : { blocks: x.sets.map(({ id, ...r }) => r) }) }].slice(-12);
+      });
+      return { ...s, settings, customRoutines: [...(s.customRoutines || []), ...routines] };
+    });
     setSaved(routines.map((r) => r.id));
-    notify(`${routines.length} rutinas guardadas en Entreno → Gimnasio → Tus rutinas`);
+    notify(`Guardado: ${routines.length} rutinas de gimnasio${plan.sport.length ? ` y ${plan.sport.length} sesiones de ${own} (en sus plantillas)` : ''}`);
     return routines;
   }
 
@@ -43,14 +89,24 @@ export default function TrainAssistant({ onStarted }) {
     onStarted?.();
   }
 
+  const segs = (k, values, labelFn = (v) => v) => (
+    <div className="seg-row compact" role="radiogroup">
+      {values.map((n) => (
+        <button key={n} type="button" role="radio" aria-checked={o[k] === n} className={o[k] === n ? 'on' : ''} onClick={() => set(k, n)}>
+          {labelFn(n)}
+        </button>
+      ))}
+    </div>
+  );
+
   return (
-    <div className="diet-ai">
-      <section className="card">
+    <div className="assist-layout">
+      <aside className="card assist-panel">
         <p className="eyebrow">Asistente de entrenamiento</p>
         <h2 className="no-margin">Tu rutina a medida</h2>
-        <p className="mute small">Cuéntame qué quieres mejorar y con qué cuentas, y te monto la semana entera con series, repeticiones y descansos. Funciona con reglas de entrenamiento y la biblioteca de ejercicios (no usa ninguna IA externa).</p>
+        <p className="mute small">Cuéntame qué quieres y te monto la semana. Funciona con reglas de entrenamiento y la biblioteca de ejercicios (no usa ninguna IA externa).</p>
 
-        <div className="diet-form">
+        <div className="assist-fields">
           <label>
             Qué quieres mejorar
             <select value={o.objetivo} onChange={(e) => set('objetivo', e.target.value)}>
@@ -60,49 +116,30 @@ export default function TrainAssistant({ onStarted }) {
                 </option>
               ))}
             </select>
-            <small className="mute">{GOALS_T[o.objetivo]?.d}</small>
-          </label>
-          <label>
-            Nivel
-            <select value={o.nivel} onChange={(e) => set('nivel', e.target.value)}>
-              {Object.entries(LEVELS).map(([k, n]) => (
-                <option key={k} value={k}>
-                  {n}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label>
-            Para qué deporte
-            <select value={o.deporte} onChange={(e) => set('deporte', e.target.value)}>
-              {Object.entries(FOR_SPORT).map(([k, s]) => (
-                <option key={k} value={k}>
-                  {s.n}
-                </option>
-              ))}
-            </select>
           </label>
           <div className="diet-field">
-            <span>Días por semana</span>
-            <div className="seg-row compact" role="radiogroup" aria-label="Días por semana">
-              {[2, 3, 4, 5, 6].map((n) => (
-                <button key={n} type="button" role="radio" aria-checked={o.dias === n} className={o.dias === n ? 'on' : ''} onClick={() => set('dias', n)}>
-                  {n}
-                </button>
-              ))}
-            </div>
+            <span>Para qué deporte</span>
+            <SportPicker value={o.deporte} options={Object.entries(FOR_SPORT).map(([k, s]) => [k, s.n, SPORT_EMOJI[k]])} onChange={(v) => set('deporte', v)} title="¿Para qué deporte entrenas?" />
           </div>
+          <div className="diet-field">
+            <span>Nivel</span>
+            {segs('nivel', Object.keys(LEVELS), (k) => LEVELS[k])}
+          </div>
+          <div className="diet-field">
+            <span>Días de gimnasio a la semana</span>
+            {segs('dias', [2, 3, 4, 5, 6])}
+          </div>
+          {own && (
+            <div className="diet-field">
+              <span>Días de {own} a la semana</span>
+              {segs('diasDeporte', [1, 2, 3, 4, 5, 6])}
+            </div>
+          )}
           <div className="diet-field">
             <span>Minutos por sesión</span>
-            <div className="seg-row compact" role="radiogroup" aria-label="Minutos por sesión">
-              {[30, 45, 60, 75, 90].map((n) => (
-                <button key={n} type="button" role="radio" aria-checked={o.minutos === n} className={o.minutos === n ? 'on' : ''} onClick={() => set('minutos', n)}>
-                  {n}
-                </button>
-              ))}
-            </div>
+            {segs('minutos', [30, 45, 60, 75, 90])}
           </div>
-          <div className="diet-field full">
+          <div className="diet-field">
             <span>Material</span>
             <div className="chip-pick">
               {Object.entries(EQUIP).map(([k, n]) => (
@@ -112,7 +149,7 @@ export default function TrainAssistant({ onStarted }) {
               ))}
             </div>
           </div>
-          <div className="diet-field full">
+          <div className="diet-field">
             <span>¿Alguna lesión o molestia?</span>
             <div className="chip-pick">
               {Object.entries(INJURIES).map(([k, n]) => (
@@ -126,70 +163,107 @@ export default function TrainAssistant({ onStarted }) {
         <button type="button" className="btn primary diet-go" onClick={make}>
           {plan ? 'Volver a generar' : 'Crear mi rutina'}
         </button>
-      </section>
+      </aside>
 
-      {plan && (
-        <section className="card diet-result">
-          <div className="row between diet-result-head">
-            <div>
-              <p className="eyebrow no-margin">Tu rutina</p>
-              <h2 className="no-margin">{plan.title}</h2>
-            </div>
-            <div className="row nowrap">
-              <button type="button" className="btn" disabled={!!saved} onClick={save}>
-                {saved ? 'Guardada' : 'Guardar en mis rutinas'}
-              </button>
-              <button type="button" className="btn primary" onClick={start}>
-                Empezar el día 1
-              </button>
-            </div>
+      <section className="card diet-result assist-result">
+        {!plan ? (
+          <div className="assist-empty">
+            <span aria-hidden="true">{SPORT_EMOJI[o.deporte]}</span>
+            <h2>Aquí aparecerá tu semana</h2>
+            <p className="mute">Elige a la izquierda y pulsa «Crear mi rutina». Verás cada día entero: ejercicios, series, repeticiones y descansos{own ? `, y tus sesiones de ${own}` : ''}.</p>
           </div>
-          <ul className="guide-tips train-tips">
-            {plan.tips.map((t) => (
-              <li key={t}>{t}</li>
-            ))}
-          </ul>
-          <ol className="diet-meals">
-            {plan.days.map((d) => (
-              <li key={d.name}>
-                <div className="diet-meal-head">
-                  <div className="grow">
-                    <b>{d.name}</b>
-                    <small className="mute block">
-                      {d.items.length} ejercicios · unos {d.min} minutos con el calentamiento
-                    </small>
+        ) : (
+          <>
+            <div className="row between diet-result-head">
+              <div>
+                <p className="eyebrow no-margin">Tu semana</p>
+                <h2 className="no-margin">
+                  {plan.title}
+                  {own ? ` + ${plan.sport.length} de ${own}` : ''}
+                </h2>
+              </div>
+              <div className="row nowrap">
+                <button type="button" className="btn" disabled={!!saved} onClick={save}>
+                  {saved ? 'Guardado' : 'Guardar todo'}
+                </button>
+                <button type="button" className="btn primary" onClick={start}>
+                  Empezar el día 1
+                </button>
+              </div>
+            </div>
+            <ul className="guide-tips train-tips">
+              {plan.tips.map((t) => (
+                <li key={t}>{t}</li>
+              ))}
+            </ul>
+
+            {plan.sport.length > 0 && (
+              <>
+                <h3 className="section-label">Sesiones de {own}</h3>
+                <ol className="diet-meals">
+                  {plan.sport.map((x) => (
+                    <li key={x.name}>
+                      <div className="diet-meal-head">
+                        <div className="grow">
+                          <b>{x.name}</b>
+                          <small className="mute block">
+                            {x.total} · {x.focus}
+                          </small>
+                        </div>
+                      </div>
+                      <ol className="assist-lines">
+                        {x.lines.map((l, i) => (
+                          <li key={i}>{l}</li>
+                        ))}
+                      </ol>
+                    </li>
+                  ))}
+                </ol>
+                <h3 className="section-label">Gimnasio{o.deporte !== 'gym' ? ` adaptado a ${FOR_SPORT[o.deporte].n.toLowerCase()}` : ''}</h3>
+              </>
+            )}
+            <ol className="diet-meals">
+              {plan.days.map((d) => (
+                <li key={d.name}>
+                  <div className="diet-meal-head">
+                    <div className="grow">
+                      <b>{d.name}</b>
+                      <small className="mute block">
+                        {d.items.length} ejercicios · unos {d.min} minutos con el calentamiento
+                      </small>
+                    </div>
                   </div>
-                </div>
-                <table className="train-table">
-                  <thead>
-                    <tr>
-                      <th>Ejercicio</th>
-                      <th>Series</th>
-                      <th>Reps</th>
-                      <th>Descanso</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {d.items.map((x) => (
-                      <tr key={x.n}>
-                        <td>
-                          <button type="button" className="link-text" onClick={() => open(x.n)}>
-                            {x.n}
-                          </button>
-                          {x.note && <small className="mute block">{x.note}</small>}
-                        </td>
-                        <td>{x.sets}</td>
-                        <td>{x.reps}</td>
-                        <td>{fmtRest(x.rest)}</td>
+                  <table className="train-table">
+                    <thead>
+                      <tr>
+                        <th>Ejercicio</th>
+                        <th>Series</th>
+                        <th>Reps</th>
+                        <th>Descanso</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </li>
-            ))}
-          </ol>
-        </section>
-      )}
+                    </thead>
+                    <tbody>
+                      {d.items.map((x) => (
+                        <tr key={x.n}>
+                          <td>
+                            <button type="button" className="link-text" onClick={() => open(x.n)}>
+                              {x.n}
+                            </button>
+                            {x.note && <small className="mute block">{x.note}</small>}
+                          </td>
+                          <td>{x.sets}</td>
+                          <td>{x.reps}</td>
+                          <td>{fmtRest(x.rest)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </li>
+              ))}
+            </ol>
+          </>
+        )}
+      </section>
     </div>
   );
 }

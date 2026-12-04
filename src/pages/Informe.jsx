@@ -8,6 +8,7 @@ import { dayScore, hasData } from '../lib/mission.js';
 import { e1rm, exInfo, nf, sessionVolume } from '../lib/training.js';
 import { dayTotal } from '../lib/nutrition.js';
 import { trend, weights } from '../lib/metabolism.js';
+import { sportsOf } from '../lib/plan.js';
 
 const pad = (n) => String(n).padStart(2, '0');
 const monthKey = (d) => d.slice(0, 7);
@@ -33,10 +34,16 @@ export default function Informe() {
   const days = daysOf(month).filter((d) => d <= today());
   const inMonth = (d) => monthKey(d) === month;
 
+  // Solo los deportes que haces (y los que tengan algo apuntado)
+  const sp = sportsOf(state);
   const gym = state.workouts.filter((w) => inMonth(w.d));
   const runs = state.runs.filter((r) => inMonth(r.d));
+  const rides = (state.rides || []).filter((r) => inMonth(r.d));
+  const swims = (state.swims || []).filter((r) => inMonth(r.d));
+  const acts = (state.activities || []).filter((r) => inMonth(r.d));
   const km = runs.reduce((a, r) => a + (r.km || 0), 0);
   const tonnes = gym.reduce((a, w) => a + sessionVolume(w), 0) / 1000;
+  const has = { gym: sp.includes('gym') || gym.length > 0, run: sp.includes('run') || runs.length > 0, bike: sp.includes('bike') || rides.length > 0, swim: sp.includes('swim') || swims.length > 0, other: sp.includes('other') || acts.length > 0 };
   const logged = days.filter((d) => hasData(state, d));
   const score = logged.length ? logged.reduce((a, d) => a + dayScore(state, d), 0) / logged.length : null;
   const ws = weights(state).filter((w) => inMonth(w.d));
@@ -66,21 +73,38 @@ export default function Informe() {
     if (!weeks.length || dow === 0) weeks.push([]);
     weeks.at(-1).push(d);
   });
-  const weekRows = weeks.map((w) => ({
-    label: `${formatShort(w[0])} – ${formatShort(w.at(-1))}`,
-    sessions: gym.filter((x) => w.includes(x.d)).length,
-    km: runs.filter((r) => w.includes(r.d)).reduce((a, r) => a + (r.km || 0), 0),
-    tonnes: gym.filter((x) => w.includes(x.d)).reduce((a, x) => a + sessionVolume(x), 0) / 1000
-  }));
+  // Hasta hoy: las semanas que aún no han llegado no salen
+  const inWeek = (w) => (x) => w.includes(x.d);
+  const weekRows = weeks
+    .filter((w) => w[0] <= today())
+    .map((w) => ({
+      label: `${formatShort(w[0])} – ${formatShort(w.at(-1))}`,
+      sessions: gym.filter(inWeek(w)).length + runs.filter(inWeek(w)).length + rides.filter(inWeek(w)).length + swims.filter(inWeek(w)).length + acts.filter(inWeek(w)).length,
+      km: runs.filter(inWeek(w)).reduce((a, r) => a + (r.km || 0), 0),
+      bikeKm: rides.filter(inWeek(w)).reduce((a, r) => a + (r.km || 0), 0),
+      swimM: swims.filter(inWeek(w)).reduce((a, r) => a + (r.m || 0), 0),
+      tonnes: gym.filter(inWeek(w)).reduce((a, x) => a + sessionVolume(x), 0) / 1000
+    }));
+  const cols = [
+    ['sessions', 'Sesiones', true, (v) => v],
+    ['tonnes', 'Toneladas', has.gym, nf],
+    ['km', 'Km corriendo', has.run, nf],
+    ['bikeKm', 'Km en bici', has.bike, nf],
+    ['swimM', 'Metros nadando', has.swim, (v) => `${nf(v)} m`]
+  ].filter((c) => c[2]);
+  const totalSessions = gym.length + runs.length + rides.length + swims.length + acts.length;
 
   const kpis = [
-    ['Sesiones de gimnasio', gym.length],
-    ['Km corridos', nf(km)],
-    ['Toneladas levantadas', nf(tonnes)],
+    ['Sesiones de entreno', totalSessions],
+    has.gym && ['Toneladas levantadas', nf(tonnes)],
+    has.run && ['Km corridos', nf(km)],
+    has.bike && ['Km en bici', nf(rides.reduce((a, r) => a + (r.km || 0), 0))],
+    has.swim && ['Metros nadando', `${nf(swims.reduce((a, r) => a + (r.m || 0), 0))} m`],
+    has.other && ['Otros deportes', `${acts.length} sesiones`],
     ['Misión media', score == null ? '—' : `${Math.round(score * 100)} %`],
     ['Peso', ws.length ? `${nf(ws[0].peso)} → ${nf(ws.at(-1).peso)} kg` : '—'],
     ['Media diaria', avgK ? `${Math.round(avgK).toLocaleString('es-ES')} kcal · ${Math.round(avgP)} g prot` : '—']
-  ];
+  ].filter(Boolean);
 
   return (
     <div className="page report">
@@ -128,18 +152,22 @@ export default function Informe() {
             <thead>
               <tr>
                 <th>Semana</th>
-                <th className="num">Sesiones</th>
-                <th className="num">Km</th>
-                <th className="num">Toneladas</th>
+                {cols.map((c) => (
+                  <th key={c[0]} className="num">
+                    {c[1]}
+                  </th>
+                ))}
               </tr>
             </thead>
             <tbody>
               {weekRows.map((w) => (
                 <tr key={w.label}>
                   <td>{w.label}</td>
-                  <td className="num">{w.sessions}</td>
-                  <td className="num">{nf(w.km)}</td>
-                  <td className="num">{nf(w.tonnes)}</td>
+                  {cols.map((c) => (
+                    <td key={c[0]} className="num">
+                      {c[3](w[c[0]])}
+                    </td>
+                  ))}
                 </tr>
               ))}
             </tbody>
@@ -148,8 +176,8 @@ export default function Informe() {
 
         <div className="report-grid">
           <section>
-            <h2>Volumen por semana</h2>
-            <BarChart data={weekRows.map((w, i) => ({ label: `S${i + 1}`, title: w.label, v: w.tonnes }))} unit="t" />
+            <h2>Sesiones por semana</h2>
+            <BarChart data={weekRows.map((w, i) => ({ label: `S${i + 1}`, title: w.label, v: w.sessions }))} unit="" />
           </section>
           <section>
             <h2>Peso</h2>
@@ -157,6 +185,7 @@ export default function Informe() {
           </section>
         </div>
 
+        {has.gym && (
         <section>
           <h2>Mejores marcas del mes</h2>
           {lifts.length ? (
@@ -186,6 +215,7 @@ export default function Informe() {
             <p className="mute">No hay sesiones con peso este mes.</p>
           )}
         </section>
+        )}
 
         <footer className="report-foot mute small">
           Kynetia · Entrena. Registra. Evoluciona. · {logged.length} días con datos de {days.length}

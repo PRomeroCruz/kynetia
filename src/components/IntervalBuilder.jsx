@@ -81,7 +81,7 @@ function typeOf(sport, blocks) {
 
 export default function IntervalBuilder({ sport = 'run', draft, setDraft }) {
   const cfg = SPORT_CFG[sport];
-  const { state, addItem, updateSettings, notify } = useStore();
+  const { state, addItem, updateItem, updateSettings, notify } = useStore();
   const [d, setD] = useState(today());
   const [km, setKm] = useState('');
   const [min, setMin] = useState('');
@@ -90,7 +90,16 @@ export default function IntervalBuilder({ sport = 'run', draft, setDraft }) {
   const templates = state.settings?.[cfg.tpl] || [];
   const blocks = draft.blocks;
   const tot = blocksTotals(blocks);
-  const put = (next, name = draft.name) => setDraft({ name, blocks: next });
+  const put = (next, name = draft.name) => setDraft({ ...draft, name, blocks: next });
+  // Editando una sesión del historial: sus datos en el formulario
+  const [editKey, setEditKey] = useState(null);
+  if (draft.editId && editKey !== draft.editId) {
+    setEditKey(draft.editId);
+    setD(draft.d || today());
+    setMin(draft.min != null ? String(draft.min) : '');
+    setKm(draft.km != null ? String(draft.km) : '');
+    setNota(draft.nota || '');
+  }
   const edit = (id, k) => (e) => put(blocks.map((x) => (x.id === id ? { ...x, [k]: ['reps', 'amount', 'rest'].includes(k) ? Math.max(0, toNum(e.target.value) || 0) : e.target.value } : x)));
   const move = (i, dir) => {
     const j = i + dir;
@@ -107,12 +116,14 @@ export default function IntervalBuilder({ sport = 'run', draft, setDraft }) {
     const kmN = toNum(km) || tot.km || null;
     const minN = toNum(min) || tot.min || null;
     if (!kmN && !minN) return notify('Añade algún bloque o pon los km o los minutos');
-    addItem(cfg.store, { d: d || today(), t: typeOf(sport, clean), km: kmN, min: minN, nota: nota.trim(), name: draft.name || '', sets: clean.map(({ id, ...x }) => x) });
-    notify(`Sesión de ${cfg.label} guardada`);
+    const payload = { d: d || today(), t: typeOf(sport, clean), km: kmN, min: minN, nota: nota.trim(), name: draft.name || '', sets: clean.map(({ id, ...x }) => x) };
+    if (draft.editId) updateItem(cfg.store, draft.editId, payload);
+    else addItem(cfg.store, payload);
+    notify(draft.editId ? 'Sesión actualizada' : `Sesión de ${cfg.label} guardada`);
     setKm('');
     setMin('');
     setNota('');
-    put([newBlock()], '');
+    setDraft(emptyDraft());
   }
 
   function saveTemplate() {
@@ -128,7 +139,7 @@ export default function IntervalBuilder({ sport = 'run', draft, setDraft }) {
   return (
     <section className="card swim-builder interval-builder" id={`bloques-${sport}`}>
       <div className="row between">
-        <h2 className="no-margin">Sesión por bloques</h2>
+        <h2 className="no-margin">{draft.editId ? 'Editar sesión' : 'Sesión por bloques'}</h2>
         <span className="swim-total">
           {tot.km ? `${nf(tot.km)} km · ` : ''}
           {tot.min} min
@@ -245,7 +256,12 @@ export default function IntervalBuilder({ sport = 'run', draft, setDraft }) {
             Nota
             <input value={nota} onChange={(e) => setNota(e.target.value)} maxLength={120} placeholder="Cómo te has sentido…" />
           </label>
-          <button className="btn primary full">Guardar como hecha</button>
+          {draft.editId && (
+            <button type="button" className="btn ghost" onClick={() => setDraft(emptyDraft())}>
+              Cancelar edición
+            </button>
+          )}
+          <button className={`btn primary ${draft.editId ? '' : 'full'}`}>{draft.editId ? 'Guardar cambios' : 'Guardar como hecha'}</button>
         </div>
       </form>
 
@@ -260,4 +276,4 @@ export default function IntervalBuilder({ sport = 'run', draft, setDraft }) {
 }
 
 export const emptyDraft = () => ({ name: '', blocks: [newBlock()] });
-export const draftFrom = (x) => ({ name: x.name || '', blocks: (x.sets || []).map((s) => newBlock(s)) });
+export const draftFrom = (x, edit = false) => ({ name: x.name || '', blocks: (x.sets || []).map((s) => newBlock(s)), ...(edit ? { editId: x.id, d: x.d, min: x.min, km: x.km, nota: x.nota } : {}) });

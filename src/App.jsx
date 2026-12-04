@@ -17,6 +17,7 @@ import { notifyPending } from './lib/reminders.js';
 const IDS = SECTIONS.map((s) => s.id);
 
 /* El buscador (Ctrl K) y la bienvenida de usuarios nuevos se descargan solo si hacen falta */
+import { FriendWatcher, PullToRefresh } from './components/LiveExtras.jsx';
 const CommandPalette = lazy(() => import('./components/CommandPalette.jsx'));
 const Welcome = lazy(() => import('./components/Welcome.jsx'));
 const Tour = lazy(() => import('./components/Tour.jsx'));
@@ -39,6 +40,13 @@ const LOADERS = {
   perfil: () => import('./pages/Perfil.jsx')
 };
 const PAGES = Object.fromEntries(Object.entries(LOADERS).map(([k, load]) => [k, lazy(load)]));
+
+// Quien no ha entrado nunca en este dispositivo verá primero el acceso: se descarga ya
+try {
+  if (!JSON.parse(localStorage.getItem('kynetia-sync'))?.user) LOADERS.acceso();
+} catch {
+  LOADERS.acceso();
+}
 
 /* Sin cobertura en el gimnasio: con conexión, a los pocos segundos se descargan por detrás todas
    las secciones (y quedan guardadas por el service worker), así se pueden abrir sin red */
@@ -152,6 +160,8 @@ export default function App() {
       {route !== 'acceso' && <Footer />}
       <RestTimer />
       <ConflictDialog />
+      <FriendWatcher />
+      <PullToRefresh />
       <Suspense fallback={null}>
         {!state.settings.onboarded && route !== 'acceso' && !hasAnyData(state) && <Welcome route={route} />}
         {palette && <CommandPalette open onClose={() => setPalette(false)} />}

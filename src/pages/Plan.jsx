@@ -108,13 +108,15 @@ export default function Plan() {
             </div>
           ))}
         </div>
-        <p className="mute small plan-routines-link">
-          Las rutinas de gimnasio, con sus ejercicios, se ven y se editan en{' '}
-          <a href="#entreno" onClick={() => sessionStorage.setItem('kynetia-tab', 'gym')}>
-            Entreno → Gimnasio
-          </a>
-          .
-        </p>
+        {template.some((t) => t.gym) && (
+          <p className="mute small plan-routines-link">
+            Las rutinas de gimnasio, con sus ejercicios, se ven y se editan en{' '}
+            <a href="#entreno" onClick={() => sessionStorage.setItem('kynetia-tab', 'gym')}>
+              Entreno → Gimnasio
+            </a>
+            .
+          </p>
+        )}
       </section>
 
       <section className="card">

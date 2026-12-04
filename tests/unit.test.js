@@ -421,3 +421,13 @@ test('otros deportes en el plan y en la misión', async () => {
   const { activityKcal } = await import('../src/data/sports.js');
   assert.ok(activityKcal({ s: 'futbol', min: 90 }, 75) > 700);
 });
+
+test('logros: solo los de tus deportes', async () => {
+  const { badges } = await import('../src/lib/progress.js');
+  const { generatePlan } = await import('../src/lib/generator.js');
+  const st = base({ plan: generatePlan({ gym: false, run: false, hyrox: false, swim: true, swimDays: 3 }), swims: [{ id: 's', d: '2026-12-01', m: 1600 }] });
+  const ids = badges(st).map((b) => b.id);
+  assert.ok(ids.includes('n1500') && badges(st).find((b) => b.id === 'n1500').done);
+  assert.ok(!ids.includes('k5') && !ids.includes('hyrox') && !ids.includes('primera'), ids.join());
+  assert.ok(ids.includes('r7'), 'los generales salen siempre');
+});

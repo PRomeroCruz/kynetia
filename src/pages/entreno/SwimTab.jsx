@@ -5,12 +5,12 @@ import { DAY_NAMES, addDays, dowOf, progWeek, today, weekLabel, weekOf, weekStar
 import { nf } from '../../lib/training.js';
 import HistoryList from '../../components/HistoryList.jsx';
 import SwimBuilder, { newSet, pace100 } from '../../components/SwimBuilder.jsx';
-import { DRILLS, FOCUS, drillsIn, planSwim, setText, setsSummary, swimLevel } from '../../lib/swim.js';
+import { DRILLS, FOCUS, SWIM_STYLES, drillsIn, planSwim, setText, setsSummary, swimLevel } from '../../lib/swim.js';
 
 const DAY_FULL = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
 
 export default function SwimTab() {
-  const { state, removeItem, updateSettings } = useStore();
+  const { state, removeItem, updateItem, updateSettings } = useStore();
   const [draft, setDraft] = useState(() => ({ name: '', sets: [newSet()] }));
   const [open, setOpen] = useState(null);
   const d = today();
@@ -37,8 +37,8 @@ export default function SwimTab() {
     setDraft({ name: workout.focus ? FOCUS[workout.focus].n : 'Sesión del plan', sets: workout.sets.map((x) => ({ ...newSet(), ...x, id: newSet().id })) });
     document.getElementById('apuntar-natacion')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
-  const repeat = (x) => {
-    setDraft({ name: x.name || '', sets: x.sets.map((s) => newSet(s)) });
+  const repeat = (x, edit = false) => {
+    setDraft({ name: x.name || '', sets: x.sets.map((s) => newSet(s)), ...(edit ? { editId: x.id, d: x.d, min: x.min, nota: x.nota } : {}) });
     document.getElementById('apuntar-natacion')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
@@ -135,7 +135,17 @@ export default function SwimTab() {
             <HistoryList
               empty="Aún no has apuntado natación."
               onRemove={(id) => removeItem('swims', id)}
+              onEdit={(id, patch) => updateItem('swims', id, patch)}
+              fields={[
+                { k: 'd', label: 'Fecha', type: 'date' },
+                { k: 'name', label: 'Nombre', type: 'text' },
+                { k: 'm', label: 'Metros', type: 'num' },
+                { k: 'min', label: 'Minutos', type: 'num' },
+                { k: 't', label: 'Estilo', type: 'select', options: [...SWIM_STYLES, 'Mixto'].map((x) => [x, x]) },
+                { k: 'nota', label: 'Nota', type: 'text' }
+              ]}
               items={swims.map((x) => ({
+                raw: x,
                 id: x.id,
                 d: x.d,
                 title: x.name || (x.sets?.length > 1 ? setsSummary(x.sets) : x.t) || 'Natación',
@@ -149,9 +159,14 @@ export default function SwimTab() {
                         <li key={i}>{setText(st)}</li>
                       ))}
                     </ul>
-                    <button type="button" className="btn small-btn ghost" onClick={() => repeat(x)}>
-                      Repetir esta sesión
-                    </button>
+                    <div className="row">
+                      <button type="button" className="btn small-btn ghost" onClick={() => repeat(x, true)}>
+                        Editar series
+                      </button>
+                      <button type="button" className="btn small-btn ghost" onClick={() => repeat(x)}>
+                        Repetir esta sesión
+                      </button>
+                    </div>
                   </details>
                 ) : null
               }))}

@@ -4,7 +4,7 @@ const UPDATED = '2 de diciembre de 2026';
 const CONTACT = 'parocruz18@gmail.com';
 
 /* Política de privacidad, cookies y aviso legal (RGPD y LSSI) */
-export default function Privacidad() {
+export default function Privacidad({ onClose }) {
   return (
     <div className="page legal">
       <article className="card legal-card">
@@ -106,14 +106,20 @@ export default function Privacidad() {
             Titular del sitio: Pablo Andrés Romero Cruz · Contacto: <a href={`mailto:${CONTACT}`}>{CONTACT}</a>. Kynetia es un proyecto académico, gratuito y sin ánimo de lucro.
           </p>
           <p>
-            <b>Salud:</b> los planes, calorías y consejos de Kynetia son orientativos y no sustituyen el consejo de un médico, nutricionista o entrenador. Consulta a un profesional antes de empezar si tienes alguna lesión o problema de salud, y para si sientes dolor.
+            <b>Salud:</b> los planes, calorías y consejos de Kynetia son orientativos y no sustituyen el consejo de un médico, nutricionista o entrenador. Consulta a un profesional antes de empezar si tienes alguna lesión o problema de salud. Detente si sientes dolor.
           </p>
         </section>
 
         <footer className="legal-foot">
-          <a className="btn" href="#hoy">
-            Volver a Kynetia
-          </a>
+          {onClose ? (
+            <button type="button" className="btn primary" onClick={onClose}>
+              Volver al registro
+            </button>
+          ) : (
+            <a className="btn" href="#hoy">
+              Volver a Kynetia
+            </a>
+          )}
         </footer>
       </article>
     </div>

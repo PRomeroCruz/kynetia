@@ -25,7 +25,7 @@ function show(v, unit) {
 const seenText = (d) => {
   if (!d) return '';
   const min = Math.round((Date.now() - new Date(d)) / 60000);
-  if (min < 3) return 'En línea';
+  if (min < 1) return 'Hace un momento';
   if (min < 60) return `Hace ${min} min`;
   if (min < 1440) return `Hace ${Math.round(min / 60)} h`;
   return `Hace ${Math.round(min / 1440)} d`;
@@ -50,14 +50,31 @@ export default function Amigos() {
       const r = await api('/friends');
       setData(r);
       setError('');
-      setSel((s) => s ?? r.friends[0]?.id ?? null);
     } catch (e) {
       setError(e.message);
     }
   }, []);
+  // Se actualiza solo: al abrir, cuando cambia algo de tus amigos (llega con el pulso) y cada 20 s
+  const [, tick] = useState(0);
   useEffect(() => {
-    if (user) load();
+    if (!user) return undefined;
+    load();
+    const onChange = () => load();
+    window.addEventListener('kynetia-friends', onChange);
+    window.addEventListener('focus', onChange);
+    const id = setInterval(() => {
+      if (document.visibilityState === 'visible') load();
+      tick((n) => n + 1);
+    }, 20000);
+    return () => {
+      window.removeEventListener('kynetia-friends', onChange);
+      window.removeEventListener('focus', onChange);
+      clearInterval(id);
+    };
   }, [user, load]);
+  // Conectado / desconectado al momento, con el pulso de la app
+  const { friendsLive } = useAccount();
+  const onlineNow = new Set((friendsLive?.online || []).map((x) => x.id));
 
   if (!user)
     return (
@@ -120,7 +137,7 @@ export default function Amigos() {
     }
   };
 
-  const friend = data?.friends.find((f) => f.id === sel) || data?.friends[0] || null;
+  const friend = data?.friends.find((f) => f.id === sel) || null;
   const rows = friend?.stats ? COMPARE_ROWS.map(([k, label, unit, higher]) => ({ k, label, unit, a: mine[k], b: friend.stats[k], w: winner(mine[k], friend.stats[k], higher) })).filter((r) => r.a || r.b) : [];
   const lifts = friend?.stats ? sharedLifts(mine.lifts, friend.stats.lifts) : [];
   const wins = rows.filter((r) => r.w === 1).length + lifts.filter((l) => l.mine > l.theirs).length;
@@ -179,19 +196,87 @@ export default function Amigos() {
         </section>
       ) : (
         data && (
-          <div className="friends-layout">
+          <div className="friends-one">
             <section className="card friends-list">
               <h2>Tus amigos</h2>
               <ul>
                 {data.friends.map((f) => (
                   <li key={f.id}>
-                    <button type="button" className={`friend-item ${sel === f.id ? 'on' : ''}`} aria-pressed={sel === f.id} onClick={() => setSel(f.id)}>
+                    <button type="button" className={`friend-item ${sel === f.id ? 'on' : ''}`} aria-expanded={sel === f.id} aria-controls={`cmp-${f.id}`} onClick={() => setSel(sel === f.id ? null : f.id)}>
                       <Avatar name={f.name} size={38} />
                       <span className="grow">
                         <b>{f.name}</b>
-                        <small className={seenText(f.seen) === 'En línea' ? 'online' : ''}>{seenText(f.seen) || `${f.stats?.sessions30 ?? 0} sesiones este mes`}</small>
+                        <small className={onlineNow.has(f.id) ? 'online' : ''}>
+                          {onlineNow.has(f.id) ? 'En línea' : seenText(f.seen) || 'Sin conectarse aún'} · {f.stats?.sessions30 ?? 0} sesiones este mes
+                        </small>
                       </span>
+                      <span className="friend-cta">{sel === f.id ? 'Ocultar' : 'Compararme'}</span>
                     </button>
+                  {sel === f.id && friend && (
+                    <div className="friend-compare" id={`cmp-${f.id}`}>
+                      <div className="row between">
+                        <div>
+                          <p className="eyebrow">Tú contra {friend.name}</p>
+                          <h2 className="no-margin">{wins > losses ? 'Vas ganando' : wins < losses ? `Gana ${friend.name}` : 'Empate'}</h2>
+                          <p className="mute small no-margin">
+                            Ganas en {wins} · {friend.name} gana en {losses}
+                          </p>
+                        </div>
+                        <button type="button" className="btn small-btn ghost" onClick={() => remove(friend, 'friend')}>
+                          Quitar amigo
+                        </button>
+                      </div>
+
+                      <div className="cmp-table" role="table" aria-label={`Comparación con ${friend.name}`}>
+                        <div className="cmp-row cmp-head" role="row">
+                          <span role="columnheader">Tú</span>
+                          <span role="columnheader" />
+                          <span role="columnheader">{friend.name}</span>
+                        </div>
+                        {rows.map((r) => (
+                          <div key={r.k} className="cmp-row" role="row">
+                            <b role="cell" className={r.w === 1 ? 'win' : ''}>
+                              {show(r.a, r.unit)}
+                            </b>
+                            <span role="cell" className="cmp-label">
+                              {r.label}
+                            </span>
+                            <b role="cell" className={r.w === -1 ? 'win' : ''}>
+                              {show(r.b, r.unit)}
+                            </b>
+                          </div>
+                        ))}
+                      </div>
+
+                      <h3 className="section-label">Fuerza (1RM estimado)</h3>
+                      {lifts.length ? (
+                        <ul className="cmp-lifts">
+                          {lifts.slice(0, 8).map((l) => {
+                            const max = Math.max(l.mine, l.theirs) || 1;
+                            return (
+                              <li key={l.n}>
+                                <span className="cmp-lift-name">{l.n}</span>
+                                <span className="cmp-bars">
+                                  <span className={`cmp-bar me ${l.mine >= l.theirs ? 'lead' : ''}`}>
+                                    <i style={{ width: `${(l.mine / max) * 100}%` }} />
+                                    <small>Tú {nf(l.mine)} kg</small>
+                                  </span>
+                                  <span className={`cmp-bar them ${l.theirs >= l.mine ? 'lead' : ''}`}>
+                                    <i style={{ width: `${(l.theirs / max) * 100}%` }} />
+                                    <small>
+                                      {friend.name} {nf(l.theirs)} kg
+                                    </small>
+                                  </span>
+                                </span>
+                              </li>
+                            );
+                          })}
+                        </ul>
+                      ) : (
+                        <p className="mute small">Cuando hayáis hecho los dos algún ejercicio de gimnasio con peso, aquí veréis quién levanta más.</p>
+                      )}
+                    </div>
+                  )}
                   </li>
                 ))}
               </ul>
@@ -210,71 +295,6 @@ export default function Amigos() {
               )}
             </section>
 
-            {friend && (
-              <section className="card friend-compare">
-                <div className="row between">
-                  <div>
-                    <p className="eyebrow">Tú contra {friend.name}</p>
-                    <h2 className="no-margin">{wins > losses ? 'Vas ganando' : wins < losses ? `Gana ${friend.name}` : 'Empate'}</h2>
-                    <p className="mute small no-margin">
-                      Ganas en {wins} · {friend.name} gana en {losses}
-                    </p>
-                  </div>
-                  <button type="button" className="btn small-btn ghost" onClick={() => remove(friend, 'friend')}>
-                    Quitar amigo
-                  </button>
-                </div>
-
-                <div className="cmp-table" role="table" aria-label={`Comparación con ${friend.name}`}>
-                  <div className="cmp-row cmp-head" role="row">
-                    <span role="columnheader">Tú</span>
-                    <span role="columnheader" />
-                    <span role="columnheader">{friend.name}</span>
-                  </div>
-                  {rows.map((r) => (
-                    <div key={r.k} className="cmp-row" role="row">
-                      <b role="cell" className={r.w === 1 ? 'win' : ''}>
-                        {show(r.a, r.unit)}
-                      </b>
-                      <span role="cell" className="cmp-label">
-                        {r.label}
-                      </span>
-                      <b role="cell" className={r.w === -1 ? 'win' : ''}>
-                        {show(r.b, r.unit)}
-                      </b>
-                    </div>
-                  ))}
-                </div>
-
-                <h3 className="section-label">Fuerza (1RM estimado)</h3>
-                {lifts.length ? (
-                  <ul className="cmp-lifts">
-                    {lifts.slice(0, 8).map((l) => {
-                      const max = Math.max(l.mine, l.theirs) || 1;
-                      return (
-                        <li key={l.n}>
-                          <span className="cmp-lift-name">{l.n}</span>
-                          <span className="cmp-bars">
-                            <span className={`cmp-bar me ${l.mine >= l.theirs ? 'lead' : ''}`}>
-                              <i style={{ width: `${(l.mine / max) * 100}%` }} />
-                              <small>Tú {nf(l.mine)} kg</small>
-                            </span>
-                            <span className={`cmp-bar them ${l.theirs >= l.mine ? 'lead' : ''}`}>
-                              <i style={{ width: `${(l.theirs / max) * 100}%` }} />
-                              <small>
-                                {friend.name} {nf(l.theirs)} kg
-                              </small>
-                            </span>
-                          </span>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                ) : (
-                  <p className="mute small">Cuando hayáis hecho los dos algún ejercicio de gimnasio con peso, aquí veréis quién levanta más.</p>
-                )}
-              </section>
-            )}
           </div>
         )
       )}

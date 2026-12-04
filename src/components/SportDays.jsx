@@ -1,5 +1,6 @@
 import { DAY_KEY, DAY_RANGE } from '../lib/generator.js';
 import { OTHER_SPORTS } from '../data/sports.js';
+import SportPicker from './SportPicker.jsx';
 
 const LABEL = { gym: 'Gimnasio', run: 'Correr', bike: 'Ciclismo', swim: 'Natación', hyrox: 'HYROX (estaciones)', other: 'Otro deporte' };
 const HINT = {
@@ -14,26 +15,27 @@ const HINT = {
 /* Cuántos días a la semana de cada deporte elegido */
 export default function SportDays({ sports, cfg, onChange }) {
   const list = ['gym', 'run', 'bike', 'swim', 'hyrox', 'other'].filter((s) => sports.includes(s));
-  const total = list.reduce((a, s) => a + (cfg[DAY_KEY[s]] || DAY_RANGE[s][0]), 0);
+  const total = list.reduce((a, s) => a + (cfg[DAY_KEY[s]] || 0), 0);
   return (
     <div className="sport-days">
       {list.map((s) => {
         const [lo, hi] = DAY_RANGE[s];
-        const v = cfg[DAY_KEY[s]] || lo;
+        const v = cfg[DAY_KEY[s]] || null; // sin elegir: ninguno marcado
         return (
           <div key={s} className="sport-days-row">
             <span className="sport-days-name">
               <b>{LABEL[s]}</b>
               {s === 'other' ? (
-                <select className="sport-days-select" value={cfg.otherSport || 'padel'} onChange={(e) => onChange({ ...cfg, otherSport: e.target.value })} aria-label="Qué deporte">
-                  {Object.entries(OTHER_SPORTS)
-                    .filter(([k]) => k !== 'otro')
-                    .map(([k, o]) => (
-                      <option key={k} value={k}>
-                        {o.n}
-                      </option>
-                    ))}
-                </select>
+                <span className="sport-days-select">
+                  <SportPicker
+                    value={cfg.otherSport}
+                    options={Object.entries(OTHER_SPORTS)
+                      .filter(([k]) => k !== 'otro')
+                      .map(([k, o]) => [k, o.n, o.e])}
+                    onChange={(v) => onChange({ ...cfg, otherSport: v })}
+                    title="¿Qué otro deporte haces?"
+                  />
+                </span>
               ) : (
                 <small>{HINT[s]}</small>
               )}

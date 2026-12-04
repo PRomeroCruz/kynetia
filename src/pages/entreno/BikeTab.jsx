@@ -11,11 +11,11 @@ const EMPTY = { d: today(), t: 'Rodaje', km: '', min: '', desnivel: '', nota: ''
 const speed = (km, min) => (km && min ? `${nf(Math.round((km / (min / 60)) * 10) / 10)} km/h` : '');
 
 export default function BikeTab() {
-  const { state, addItem, removeItem, notify } = useStore();
+  const { state, addItem, removeItem, updateItem, notify } = useStore();
   const [form, setForm] = useState(EMPTY);
   const [draft, setDraft] = useState(emptyDraft);
-  const repeat = (x) => {
-    setDraft(draftFrom(x));
+  const repeat = (x, edit = false) => {
+    setDraft(draftFrom(x, edit));
     document.getElementById('bloques-bike')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
   const setsExtra = (x) =>
@@ -27,9 +27,14 @@ export default function BikeTab() {
             <li key={i}>{blockText(st)}</li>
           ))}
         </ul>
-        <button type="button" className="btn small-btn ghost" onClick={() => repeat(x)}>
-          Repetir esta sesión
-        </button>
+        <div className="row">
+          <button type="button" className="btn small-btn ghost" onClick={() => repeat(x, true)}>
+            Editar bloques
+          </button>
+          <button type="button" className="btn small-btn ghost" onClick={() => repeat(x)}>
+            Repetir esta sesión
+          </button>
+        </div>
       </details>
     ) : null;
   const d = today();
@@ -126,7 +131,16 @@ export default function BikeTab() {
             <HistoryList
               empty="Aún no has apuntado ninguna salida."
               onRemove={(id) => removeItem('rides', id)}
+              onEdit={(id, patch) => updateItem('rides', id, patch)}
+              fields={[
+                { k: 'd', label: 'Fecha', type: 'date' },
+                { k: 'name', label: 'Nombre', type: 'text' },
+                { k: 'km', label: 'Km', type: 'num' },
+                { k: 'min', label: 'Minutos', type: 'num' },
+                { k: 'nota', label: 'Nota', type: 'text' }
+              ]}
               items={rides.map((r) => ({
+                raw: r,
                 id: r.id,
                 d: r.d,
                 title: r.name || r.t,

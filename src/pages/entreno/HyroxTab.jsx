@@ -8,7 +8,7 @@ import { hyroxBest, hyroxEstimate, mmss, parseTime } from '../../lib/training.js
 const stationName = (id) => STATIONS.find(([s]) => s === id)?.[1] || '';
 
 export default function HyroxTab() {
-  const { state, addItem, removeItem, notify } = useStore();
+  const { state, addItem, removeItem, updateItem, notify } = useStore();
   const [test, setTest] = useState({ st: STATIONS[0][0], t: '', d: today() });
   const [sim, setSim] = useState({ t: '', d: today() });
   const best = hyroxBest(state.hyroxTests);
@@ -124,7 +124,16 @@ export default function HyroxTab() {
             const x = log.find((q) => q.id === id);
             if (x) removeItem(x.list, id);
           }}
-          items={log.map((x) => ({ id: x.id, d: x.d, title: x.label, highlight: mmss(x.sec), note: x.nota }))}
+          onEdit={(id, patch) => {
+            const x = log.find((q) => q.id === id);
+            if (x) updateItem(x.list, id, patch);
+          }}
+          fields={[
+            { k: 'd', label: 'Fecha', type: 'date' },
+            { k: 'sec', label: 'Tiempo', type: 'time' },
+            { k: 'nota', label: 'Nota', type: 'text' }
+          ]}
+          items={log.map((x) => ({ raw: x, id: x.id, d: x.d, title: x.label, highlight: mmss(x.sec), note: x.nota }))}
         />
       </section>
     </>

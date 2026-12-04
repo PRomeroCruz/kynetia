@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useStore } from '../../store/StoreContext.jsx';
 import { dayPlan, kmPlan, sportsOf } from '../../lib/plan.js';
-import { DAY_NAMES, addDays, dowOf, formatShort, today, weekLabel, weekOf, weekStart } from '../../lib/dates.js';
+import { DAY_NAMES, addDays, dowOf, today, weekLabel, weekOf, weekStart } from '../../lib/dates.js';
 import { nf, pace, toNum } from '../../lib/training.js';
 import HistoryList from '../../components/HistoryList.jsx';
 import IntervalBuilder, { blockText, draftFrom, emptyDraft } from '../../components/IntervalBuilder.jsx';
@@ -10,11 +10,11 @@ const TYPES = ['Suave', 'Correr/andar', 'Series', 'Tempo', 'Larga', 'Rondas Hyro
 const EMPTY = { d: today(), t: 'Suave', km: '', min: '', rpe: '', nota: '' };
 
 export default function RunTab() {
-  const { state, addItem, removeItem, notify } = useStore();
+  const { state, addItem, removeItem, updateItem, notify } = useStore();
   const [form, setForm] = useState(EMPTY);
   const [draft, setDraft] = useState(emptyDraft);
-  const repeat = (x) => {
-    setDraft(draftFrom(x));
+  const repeat = (x, edit = false) => {
+    setDraft(draftFrom(x, edit));
     document.getElementById('bloques-run')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
   const setsExtra = (x) =>
@@ -26,9 +26,14 @@ export default function RunTab() {
             <li key={i}>{blockText(st)}</li>
           ))}
         </ul>
-        <button type="button" className="btn small-btn ghost" onClick={() => repeat(x)}>
-          Repetir esta sesión
-        </button>
+        <div className="row">
+          <button type="button" className="btn small-btn ghost" onClick={() => repeat(x, true)}>
+            Editar bloques
+          </button>
+          <button type="button" className="btn small-btn ghost" onClick={() => repeat(x)}>
+            Repetir esta sesión
+          </button>
+        </div>
       </details>
     ) : null;
   const d = today();
@@ -130,7 +135,17 @@ export default function RunTab() {
             <HistoryList
               empty="Aún no hay carreras."
               onRemove={(id) => removeItem('runs', id)}
+              onEdit={(id, patch) => updateItem('runs', id, patch)}
+              fields={[
+                { k: 'd', label: 'Fecha', type: 'date' },
+                { k: 'name', label: 'Nombre', type: 'text' },
+                { k: 'km', label: 'Km', type: 'num' },
+                { k: 'min', label: 'Minutos', type: 'num' },
+                { k: 'rpe', label: 'Esfuerzo (1-10)', type: 'num' },
+                { k: 'nota', label: 'Nota', type: 'text' }
+              ]}
               items={runs.map((r) => ({
+                raw: r,
                 id: r.id,
                 d: r.d,
                 title: r.name || r.t,

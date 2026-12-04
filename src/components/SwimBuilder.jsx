@@ -25,7 +25,7 @@ export const pace100 = (m, min) => {
  * resistencia, fuerza, técnica) o desde una plantilla tuya, y guardarla como plantilla.
  */
 export default function SwimBuilder({ draft, setDraft, planSets, level, hint }) {
-  const { state, addItem, updateSettings, notify } = useStore();
+  const { state, addItem, updateItem, updateSettings, notify } = useStore();
   const [d, setD] = useState(today());
   const [min, setMin] = useState('');
   const [nota, setNota] = useState('');
@@ -35,7 +35,15 @@ export default function SwimBuilder({ draft, setDraft, planSets, level, hint }) 
   const sets = draft.sets;
   const total = setsTotal(sets);
 
-  const put = (next, name = draft.name) => setDraft({ name, sets: next });
+  const put = (next, name = draft.name) => setDraft({ ...draft, name, sets: next });
+  // Editando una sesión del historial: fecha, minutos y nota de esa sesión
+  const [editKey, setEditKey] = useState(null);
+  if (draft.editId && editKey !== draft.editId) {
+    setEditKey(draft.editId);
+    setD(draft.d || today());
+    setMin(draft.min != null ? String(draft.min) : '');
+    setNota(draft.nota || '');
+  }
   const edit = (id, k) => (e) => put(sets.map((s) => (s.id === id ? { ...s, [k]: ['reps', 'dist', 'rest'].includes(k) ? Math.max(0, Math.round(toNum(e.target.value) || 0)) : e.target.value } : s)));
   const move = (i, dir) => {
     const j = i + dir;
@@ -52,11 +60,13 @@ export default function SwimBuilder({ draft, setDraft, planSets, level, hint }) 
     const m = setsTotal(clean);
     const mins = toNum(min);
     if (!m && !mins) return notify('Pon al menos una serie con metros, o los minutos');
-    addItem('swims', { d: d || today(), t: mainStyle(clean), m, min: mins, nota: nota.trim(), name: draft.name || '', sets: clean.map(({ id, ...s }) => s) });
-    notify(`Natación guardada · ${nf(m)} m${m && mins ? ` · ${pace100(m, mins)}` : ''}`);
+    const payload = { d: d || today(), t: mainStyle(clean), m, min: mins, nota: nota.trim(), name: draft.name || '', sets: clean.map(({ id, ...s }) => s) };
+    if (draft.editId) updateItem('swims', draft.editId, payload);
+    else addItem('swims', payload);
+    notify(`${draft.editId ? 'Sesión actualizada' : 'Natación guardada'} · ${nf(m)} m${m && mins ? ` · ${pace100(m, mins)}` : ''}`);
     setMin('');
     setNota('');
-    put([newSet()], '');
+    setDraft({ name: '', sets: [newSet()] });
   }
 
   function saveTemplate() {
@@ -73,7 +83,7 @@ export default function SwimBuilder({ draft, setDraft, planSets, level, hint }) 
   return (
     <section className="card swim-builder" id="apuntar-natacion">
       <div className="row between">
-        <h2 className="no-margin">Apuntar natación</h2>
+        <h2 className="no-margin">{draft.editId ? 'Editar sesión' : 'Apuntar natación'}</h2>
         <span className="swim-total">{nf(total)} m</span>
       </div>
       <p className="mute small swim-builder-d">Apunta tu sesión por series (por ejemplo 1.000 m crol y 500 m mariposa), con descansos y tiempos. {hint}</p>
@@ -193,7 +203,12 @@ export default function SwimBuilder({ draft, setDraft, planSets, level, hint }) 
             Nota
             <input value={nota} onChange={(e) => setNota(e.target.value)} maxLength={120} placeholder="Cómo te has sentido…" />
           </label>
-          <button className="btn primary full">Guardar como hecha · {nf(total)} m</button>
+          {draft.editId && (
+            <button type="button" className="btn ghost" onClick={() => setDraft({ name: '', sets: [newSet()] })}>
+              Cancelar edición
+            </button>
+          )}
+          <button className={`btn primary ${draft.editId ? '' : 'full'}`}>{draft.editId ? 'Guardar cambios' : `Guardar como hecha · ${nf(total)} m`}</button>
         </div>
       </form>
 

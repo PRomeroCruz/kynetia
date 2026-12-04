@@ -32,16 +32,20 @@
     {
       "source": "/api/(.*)",
       "destination": "/api"
+    },
+    {
+      "source": "/((?!api/|assets/).*)",
+      "destination": "/index.html"
     }
   ],
   "crons": [
     {
       "path": "/api/cron/morning",
-      "schedule": "0 7 * * *"
+      "schedule": "30 8 * * *"
     },
     {
       "path": "/api/cron/reminders",
-      "schedule": "0 18 * * *"
+      "schedule": "30 16 * * *"
     }
   ]
 }

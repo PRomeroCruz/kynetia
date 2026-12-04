@@ -10,11 +10,72 @@ const DOW = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
  * fecha a la izquierda, título y datos en «chips», la nota aparte
  * y borrar con un icono discreto (pide confirmación).
  *
- * items: [{ id, d, title, stats: [texto], highlight?: texto, note?: texto, extra?: nodo, detail?: nodo (a todo el ancho) }]
+ * items: [{ id, d, title, stats: [texto], highlight?: texto, note?: texto, extra?: nodo, detail?: nodo (a todo el ancho), raw?: objeto }]
+ * fields + onEdit: para editar cada registro ahí mismo.
+ *   fields: [{ k, label, type: 'date' | 'num' | 'text' | 'select' | 'time', options?: [[valor, texto]] }]
+ *   onEdit(id, cambios)
  */
-export default function HistoryList({ items, onRemove, empty = 'Aún no hay nada apuntado.', limit = 30 }) {
+const toTime = (sec) => (sec == null ? '' : `${Math.floor(sec / 60)}:${String(Math.round(sec % 60)).padStart(2, '0')}`);
+const fromTime = (t) => {
+  const m = String(t).trim().match(/^(\d+):(\d{1,2})$/);
+  if (m) return Number(m[1]) * 60 + Number(m[2]);
+  const n = Number(String(t).replace(',', '.'));
+  return Number.isFinite(n) ? Math.round(n * 60) : null;
+};
+
+function EditForm({ x, fields, onSave, onCancel }) {
+  const [v, setV] = useState(() => Object.fromEntries(fields.map((f) => [f.k, f.type === 'time' ? toTime(x.raw?.[f.k]) : (x.raw?.[f.k] ?? '')])));
+  const submit = (e) => {
+    e.preventDefault();
+    const patch = {};
+    fields.forEach((f) => {
+      const val = v[f.k];
+      if (f.type === 'num') patch[f.k] = val === '' ? null : Number(String(val).replace(',', '.')) || 0;
+      else if (f.type === 'time') patch[f.k] = val === '' ? null : fromTime(val);
+      else patch[f.k] = typeof val === 'string' ? val.trim() : val;
+    });
+    if (!patch.d) delete patch.d;
+    onSave(patch);
+  };
+  return (
+    <form className="form form-grid hist-edit" onSubmit={submit}>
+      {fields.map((f) => (
+        <label key={f.k} className={f.type === 'text' ? 'full' : ''}>
+          {f.label}
+          {f.type === 'select' ? (
+            <select value={v[f.k]} onChange={(e) => setV({ ...v, [f.k]: e.target.value })}>
+              {f.options.map(([val, txt]) => (
+                <option key={val} value={val}>
+                  {txt}
+                </option>
+              ))}
+            </select>
+          ) : (
+            <input
+              type={f.type === 'date' ? 'date' : 'text'}
+              inputMode={f.type === 'num' ? 'decimal' : undefined}
+              placeholder={f.type === 'time' ? 'mm:ss' : ''}
+              value={v[f.k] ?? ''}
+              maxLength={f.type === 'text' ? 120 : undefined}
+              onChange={(e) => setV({ ...v, [f.k]: e.target.value })}
+            />
+          )}
+        </label>
+      ))}
+      <div className="row full hist-edit-actions">
+        <button type="button" className="btn ghost" onClick={onCancel}>
+          Cancelar
+        </button>
+        <button className="btn primary">Guardar cambios</button>
+      </div>
+    </form>
+  );
+}
+
+export default function HistoryList({ items, onRemove, onEdit, fields, empty = 'Aún no hay nada apuntado.', limit = 30 }) {
   const ask = useConfirm();
   const [all, setAll] = useState(false);
+  const [editing, setEditing] = useState(null);
   if (!items.length) return <p className="mute">{empty}</p>;
   const shown = all ? items : items.slice(0, limit);
   return (
@@ -48,6 +109,11 @@ export default function HistoryList({ items, onRemove, empty = 'Aún no hay nada
                   </p>
                 )}
                 {x.extra}
+                {onEdit && fields && editing !== x.id && (
+                  <button type="button" className="chip-btn hist-toggle" onClick={() => setEditing(x.id)}>
+                    Editar
+                  </button>
+                )}
               </div>
               {onRemove && (
                 <button
@@ -63,6 +129,19 @@ export default function HistoryList({ items, onRemove, empty = 'Aún no hay nada
                 </button>
               )}
               {x.detail && <div className="hist-detail">{x.detail}</div>}
+              {editing === x.id && (
+                <div className="hist-detail">
+                  <EditForm
+                    x={x}
+                    fields={fields}
+                    onCancel={() => setEditing(null)}
+                    onSave={(patch) => {
+                      onEdit(x.id, patch);
+                      setEditing(null);
+                    }}
+                  />
+                </div>
+              )}
             </li>
           );
         })}

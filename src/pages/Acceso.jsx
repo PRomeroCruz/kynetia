@@ -1,9 +1,11 @@
-import { useEffect, useState } from 'react';
+import { Suspense, lazy, useEffect, useState } from 'react';
 import { api } from '../lib/api.js';
 import Logo from '../components/Logo.jsx';
 import Icon from '../components/Icon.jsx';
 import { useAccount } from '../store/AccountContext.jsx';
 import { useStore } from '../store/StoreContext.jsx';
+
+const Privacidad = lazy(() => import('./Privacidad.jsx'));
 
 const PERKS = [
   ['calendario', 'Móvil y ordenador', 'siempre iguales'],
@@ -23,6 +25,18 @@ export default function Acceso() {
   const [show, setShow] = useState(false);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  // La política se abre encima del formulario: no se pierde lo escrito
+  const [legal, setLegal] = useState(false);
+  useEffect(() => {
+    if (!legal) return undefined;
+    const onKey = (e) => e.key === 'Escape' && setLegal(false);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [legal]);
+  const openLegal = (e) => {
+    e.preventDefault();
+    setLegal(true);
+  };
 
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
 
@@ -158,7 +172,11 @@ export default function Acceso() {
                   <label className="check-row">
                     <input type="checkbox" checked={form.privacy} onChange={(e) => setForm({ ...form, privacy: e.target.checked })} />
                     <span>
-                      He leído y acepto la <a href="#privacidad">política de privacidad</a>. Kynetia guarda datos de salud (peso, medidas, comida) solo para darte el servicio.
+                      He leído y acepto la{' '}
+                      <a href="#privacidad" onClick={openLegal}>
+                        política de privacidad
+                      </a>
+                      . Kynetia guarda datos de salud (peso, medidas, comida) solo para darte el servicio.
                     </span>
                   </label>
                 )}
@@ -184,7 +202,9 @@ export default function Acceso() {
             )}
             <p className="skip-link auth-legal">
               Es gratis y tus datos se guardan en la nube.
-              <a href="#privacidad">Privacidad y aviso legal</a>
+              <a href="#privacidad" onClick={openLegal}>
+                Privacidad y aviso legal
+              </a>
             </p>
           </>
         )}
@@ -200,6 +220,18 @@ export default function Acceso() {
           </li>
         ))}
       </ul>
+      {legal && (
+        <div className="legal-modal" role="dialog" aria-modal="true" aria-label="Privacidad y aviso legal" onClick={(e) => e.target === e.currentTarget && setLegal(false)}>
+          <div className="legal-modal-box">
+            <button type="button" className="icon-btn legal-modal-x" aria-label="Cerrar" onClick={() => setLegal(false)}>
+              ×
+            </button>
+            <Suspense fallback={<div className="page-loading" role="status" aria-label="Cargando" />}>
+              <Privacidad onClose={() => setLegal(false)} />
+            </Suspense>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

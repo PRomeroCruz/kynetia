@@ -5,11 +5,12 @@ import { DAY_NAMES, addDays, dowOf, today, weekLabel, weekOf, weekStart } from '
 import { nf, toNum } from '../../lib/training.js';
 import { currentWeight } from '../../lib/nutrition.js';
 import HistoryList from '../../components/HistoryList.jsx';
+import SportPicker from '../../components/SportPicker.jsx';
 import { OTHER_SPORTS, activityKcal, otherName } from '../../data/sports.js';
 
 /* Otros deportes: pádel, fútbol, tenis, escalada, yoga… (los del plan y cualquier otro) */
 export default function OtherTab() {
-  const { state, addItem, removeItem, notify } = useStore();
+  const { state, addItem, removeItem, updateItem, notify } = useStore();
   const d = today();
   const w = weekOf(d);
   const todayPlan = dayPlan(w, dowOf(d));
@@ -38,16 +39,10 @@ export default function OtherTab() {
         <h2>Apuntar otro deporte</h2>
         <p className="note">{todayPlan.other ? <>Hoy toca: <b>{todayPlan.other}</b></> : 'Pádel, fútbol, tenis, escalada, yoga… Apunta cualquier actividad: cuenta para tu semana y tu gasto de calorías.'}</p>
         <form className="form form-grid" onSubmit={submit}>
-          <label>
-            Deporte
-            <select value={form.s} onChange={set('s')}>
-              {Object.entries(OTHER_SPORTS).map(([k, s]) => (
-                <option key={k} value={k}>
-                  {s.n}
-                </option>
-              ))}
-            </select>
-          </label>
+          <div className="full other-sport-pick">
+            <span>Deporte</span>
+            <SportPicker value={form.s} options={Object.entries(OTHER_SPORTS).map(([k, o]) => [k, o.n, o.e])} onChange={(v) => setForm({ ...form, s: v })} />
+          </div>
           <label>
             Fecha
             <input type="date" value={form.d} onChange={set('d')} />
@@ -98,7 +93,17 @@ export default function OtherTab() {
           <HistoryList
             empty="Aún no has apuntado ninguna actividad."
             onRemove={(id) => removeItem('activities', id)}
+            onEdit={(id, patch) => updateItem('activities', id, patch)}
+            fields={[
+              { k: 'd', label: 'Fecha', type: 'date' },
+              { k: 's', label: 'Deporte', type: 'select', options: Object.entries(OTHER_SPORTS).map(([k, o]) => [k, o.n]) },
+              { k: 'min', label: 'Minutos', type: 'num' },
+              { k: 'rpe', label: 'Esfuerzo (1-10)', type: 'num' },
+              { k: 'km', label: 'Km', type: 'num' },
+              { k: 'nota', label: 'Nota', type: 'text' }
+            ]}
             items={list.slice(0, 40).map((a) => ({
+              raw: a,
               id: a.id,
               d: a.d,
               title: otherName(a.s),
