@@ -134,7 +134,7 @@ input, textarea, select, [contenteditable='true'] { -webkit-user-select: text; u
 
 /* ---------- Asistentes fijos (entreno y dieta) ---------- */
 .assist-dock { position: fixed; z-index: 40; left: 16px; top: 92px; width: clamp(260px, calc((100vw - 1240px) / 2 - 28px), 380px); max-height: calc(100dvh - 108px); overflow: auto; animation: none !important; }
-.assist-tab { position: fixed; z-index: 45; left: 0; top: 50%; transform: translateY(-50%); display: grid; place-items: center; width: 34px; min-height: 168px; padding: 12px 0; border: 1px solid var(--accent-line, var(--line)); border-left: 0; border-radius: 0 14px 14px 0; background: var(--grad); color: var(--on-accent); font: 700 13px var(--font); letter-spacing: 0.04em; cursor: pointer; box-shadow: 0 10px 30px rgb(0 0 0 / 0.35); animation: none !important; }
+.assist-tab { position: fixed; z-index: 45; left: 0; top: 50%; display: grid; place-items: center; width: 34px; min-height: 168px; padding: 12px 0; border: 1px solid var(--accent-line, var(--line)); border-left: 0; border-radius: 0 14px 14px 0; background: var(--grad); color: var(--on-accent); font: 700 13px var(--font); letter-spacing: 0.04em; cursor: pointer; box-shadow: 0 10px 30px rgb(0 0 0 / 0.35); animation: none !important; }
 .assist-tab span { writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; }
 .assist-tab:hover { width: 38px; }
 .assist-banner { display: none; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 16px; border: 1px solid var(--line); background: radial-gradient(90% 160% at 0% 0%, rgb(var(--accent-rgb) / 0.14), transparent 60%), var(--card); }
@@ -212,8 +212,15 @@ input, textarea, select, [contenteditable='true'] { -webkit-user-select: text; u
 .chl-lead.win { color: var(--g1); }
 .chl-bars { display: grid; gap: 4px; }
 .chl-del { justify-self: start; font-size: 12.5px; }
-.chl-new { display: grid; grid-template-columns: minmax(200px, 1.2fr) minmax(0, 1.4fr) auto; gap: 8px; align-items: center; }
-@media (max-width: 760px) { .chl-new { grid-template-columns: 1fr; } }
+.chl-new { display: grid; grid-template-columns: minmax(220px, 1fr) minmax(280px, 1.3fr) auto; gap: 14px; align-items: end; padding: 14px; border-radius: 14px; border: 1px dashed var(--line); }
+.chl-field { display: grid; gap: 6px; align-self: start; }
+.chl-field > span { font-size: 12.5px; font-weight: 700; color: var(--mute); }
+.chl-days { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.chl-days button { min-height: 44px; padding: 0 10px; border-radius: 12px; border: 1px solid var(--line); background: var(--card-2); color: var(--ink); font-weight: 700; font-size: 14px; white-space: nowrap; }
+.chl-days button:hover { border-color: var(--g1); }
+.chl-days button.on { border-color: var(--accent-line); background: rgb(var(--accent-rgb) / 0.14); color: var(--g1); }
+.chl-go { min-height: 44px; align-self: end; }
+@media (max-width: 860px) { .chl-new { grid-template-columns: 1fr; } .chl-go { width: 100%; } }
 .share-priv { display: grid; gap: 8px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
 .theme-seg { display: flex; gap: 6px; margin-top: 8px; max-width: 380px; }
 .theme-seg button { flex: 1; }
@@ -225,8 +232,23 @@ input, textarea, select, [contenteditable='true'] { -webkit-user-select: text; u
 :root[data-theme='light'] .wk-col.on { background: rgb(0 0 0 / 0.04); }
 :root[data-theme='light'] .assist-modal, :root[data-theme='light'] .assist-drawer, :root[data-theme='light'] .sport-pick-modal { background: rgb(30 24 12 / 0.35); }
 .chl .cmp-bar small { color: var(--ink); }
-.chl-new .seg-row button { white-space: nowrap; }
 @media (max-width: 560px) {
   .wk-col:nth-child(odd):not(:last-child) small { visibility: hidden; }
   .wk-col small { font-size: 10px; }
 }
+
+/* Desplegable en línea (asistentes y retos): la lista sale debajo, dentro del panel */
+.pick-inline { position: relative; display: grid; }
+.pick-inline.open .sport-pick-btn { border-color: var(--accent-line); }
+.pick-inline.open .sport-pick-chev { transform: rotate(180deg); }
+.pick-drop { display: grid; gap: 4px; margin-top: 6px; padding: 6px; max-height: 300px; overflow: auto; border-radius: 12px; border: 1px solid var(--line); background: var(--card-2); animation: drop-in 0.16s var(--ease); }
+@keyframes drop-in { from { opacity: 0; transform: translateY(-4px); } }
+.pick-drop button { display: grid; gap: 2px; text-align: left; padding: 9px 12px; border: 1px solid transparent; border-radius: 9px; background: none; color: var(--ink); font-size: 14px; }
+.pick-drop button b { font-weight: 600; }
+.pick-drop button small { color: var(--mute); font-size: 12px; font-weight: 400; line-height: 1.35; }
+.pick-drop button:hover { background: rgb(255 255 255 / 0.05); }
+.pick-drop button.on { border-color: var(--accent-line); background: rgb(var(--accent-rgb) / 0.1); }
+.pick-drop button.on b { color: var(--g1); }
+:root[data-theme='light'] .pick-drop button:hover { background: rgb(0 0 0 / 0.04); }
+.pick-drop .sport-pick-search { margin: 0 0 4px; }
+.sport-pick-modal { z-index: 110; }

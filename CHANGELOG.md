@@ -1,5 +1,13 @@
 # Cambios
 
+## 1.19.0 · 4 dic 2026
+- **Hoy**: los deportes del día llevan botón («Entrenar» en gimnasio, «Registrar» en el resto) que te lleva a apuntarlo; al registrarlo pasa solo a «Registrado».
+- **Claves para conseguirlo** (Metabolismo): pestañas con los tres objetivos (Definir, Mantener y Volumen limpio), tus números para cada uno (calorías, proteína y ritmo semanal en kilos) y sus cinco claves en lista.
+- **Asistentes y retos con desplegable en línea**: las opciones se abren debajo, dentro del panel (ya no en una ventana en medio). Arreglado el bloqueo del asistente de dieta en el móvil, donde la ventana quedaba por detrás del panel.
+- **El asistente fijo respeta el pie**: se acorta y sube cuando el pie entra en pantalla.
+- **Retos**: formulario más claro, con los días en botones anchos.
+- «Racha 1 d» pasa a «1 día» (y «Hace 1 día» en Amigos).
+
 ## 1.18.0 · 4 dic 2026
 - **Amigos · sesiones por semana**: gráfica de las últimas 8 semanas, tú y tu amigo lado a lado; al tocar una semana se ven los números exactos.
 - **Retos entre amigos**: más sesiones, más horas, más km corriendo o en bici, más metros nadando o más toneladas (solo de los deportes que compartís), de 3, 7, 14 o 30 días. Marcador en directo con lo que apuntáis los dos y aviso al momento cuando te retan.

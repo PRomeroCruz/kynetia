@@ -252,32 +252,72 @@ export default function Metabolismo() {
 
       <Measures />
 
-      {/* Consejos según tu objetivo */}
-      <section className="card tips-card">
-        <div className="row between">
-          <div>
-            <p className="eyebrow no-margin">Tu objetivo: {GOALS[s.objetivo]?.label || 'Volumen limpio'}</p>
-            <h2 className="no-margin">Claves para conseguirlo</h2>
-          </div>
-          <a className="btn ghost small-btn" href="#perfil" onClick={toAjustes}>
-            Cambiar objetivo
-          </a>
+      <GoalKeys state={state} goal={s.objetivo || 'volumen'} toAjustes={toAjustes} />
+    </div>
+  );
+}
+
+/* Claves de cada objetivo: pestañas con los 3 objetivos, tus números para cada uno y sus 5 claves */
+function GoalKeys({ state, goal, toAjustes }) {
+  const [tab, setTab] = useState(goal);
+  useEffect(() => setTab(goal), [goal]);
+  const t = targets(state);
+  const peso = currentWeight(state);
+  const g = GOALS[tab] || GOALS.volumen;
+  const kcal = t ? Math.round((t.tdee + g.delta) / 50) * 50 : null;
+  // Ritmo ideal: % de tu peso a la semana pasado a kilos
+  const [lo, hi] = g.rate.map((r) => (peso ? Math.abs((r * peso) / 100) : null)).sort((x, y) => x - y);
+  const rateText = !peso ? '—' : tab === 'mantener' ? `± ${kg(hi)} kg` : `${tab === 'definir' ? '−' : '+'}${kg(lo)} a ${kg(hi)} kg`;
+  const nums = [
+    ['Calorías al día', kcal ? `${fmt(kcal)} kcal` : '—', t ? (g.delta ? `${g.delta > 0 ? '+' : '−'}${Math.abs(g.delta)} sobre tu gasto (${fmt(t.tdee)})` : `Igual que tu gasto (${fmt(t.tdee)})`) : 'Apunta tu peso para calcularlas'],
+    ['Proteína al día', peso ? `${Math.round(peso * g.prot)} g` : '—', `${kg(g.prot)} g por kilo de peso`],
+    ['Ritmo semanal', rateText, tab === 'mantener' ? 'Más o menos estable' : tab === 'definir' ? 'Bajar sin perder músculo' : 'Ganar con la mínima grasa']
+  ];
+  return (
+    <section className="card tips-card">
+      <div className="row between tips-head">
+        <div>
+          <p className="eyebrow no-margin">Claves para conseguirlo</p>
+          <h2 className="no-margin">{g.label}</h2>
+          <p className="mute small no-margin">{g.hint}</p>
         </div>
-        <div className="tip-tiles">
-          {(TIPS[s.objetivo] || TIPS.volumen).map(([icon, h, p], i) => (
-            <div key={h} className="tip-tile">
-              <span className="tip-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
-              <span className="tip-ico">
-                <Icon name={icon} size={18} />
-              </span>
-              <b>{h}</b>
-              <small>{p}</small>
+        <a className="btn ghost small-btn" href="#perfil" onClick={toAjustes}>
+          Cambiar mi objetivo
+        </a>
+      </div>
+      <div className="tips-tabs" role="tablist" aria-label="Objetivos">
+        {Object.entries(GOALS).map(([k, x]) => (
+          <button key={k} type="button" role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>
+            {x.label}
+            {k === goal && <small>Tu objetivo</small>}
+          </button>
+        ))}
+      </div>
+      <div className="tips-body">
+        <div className="tips-nums">
+          {nums.map(([l, v, h]) => (
+            <div key={l}>
+              <small>{l}</small>
+              <b>{v}</b>
+              <span>{h}</span>
             </div>
           ))}
         </div>
-      </section>
-
-    </div>
+        <ol className="tips-list">
+          {(TIPS[tab] || TIPS.volumen).map(([icon, h, p]) => (
+            <li key={h}>
+              <span className="tip-ico">
+                <Icon name={icon} size={18} />
+              </span>
+              <div>
+                <b>{h}</b>
+                <small>{p}</small>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
   );
 }
 

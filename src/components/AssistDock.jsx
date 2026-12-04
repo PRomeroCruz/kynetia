@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 /**
  * Asistente siempre a mano, sin pestaña aparte:
@@ -11,6 +11,41 @@ import { useEffect, useState } from 'react';
 export default function AssistDock({ id, label, cta, intro, panel, result, ready, readyText, view, setView }) {
   const [drawer, setDrawer] = useState(false);
   const [wide, setWide] = useState(() => window.matchMedia('(min-width: 1780px)').matches);
+  const dock = useRef(null);
+  const tabRef = useRef(null);
+
+  // Lo fijo a la izquierda nunca pisa el pie: cuando el pie entra en pantalla, sube con él
+  useEffect(() => {
+    let raf = 0;
+    const place = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        const foot = document.querySelector('.foot')?.getBoundingClientRect().top ?? Infinity;
+        if (dock.current) {
+          // Primero se acorta (con su propio scroll); si ya no cabe, sube con el pie
+          const max = Math.max(240, Math.min(window.innerHeight - 108, foot - 16 - 92));
+          dock.current.style.maxHeight = `${max}px`;
+          dock.current.style.top = `${Math.min(92, foot - 16 - Math.min(max, dock.current.scrollHeight))}px`;
+        }
+        if (tabRef.current) {
+          const h = tabRef.current.offsetHeight;
+          const mid = window.innerHeight / 2 - h / 2;
+          tabRef.current.style.top = `${Math.min(mid, foot - 16 - h)}px`;
+        }
+      });
+    };
+    place();
+    window.addEventListener('scroll', place, { passive: true });
+    window.addEventListener('resize', place);
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(place) : null;
+    if (ro && dock.current) ro.observe(dock.current);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener('scroll', place);
+      window.removeEventListener('resize', place);
+      ro?.disconnect();
+    };
+  }, [wide]);
 
   useEffect(() => {
     const mq = window.matchMedia('(min-width: 1780px)');
@@ -58,7 +93,7 @@ export default function AssistDock({ id, label, cta, intro, panel, result, ready
 
       {!wide && (
         <>
-          <button type="button" className="assist-tab" aria-label={`Abrir ${label}`} onClick={() => setDrawer(true)}>
+          <button type="button" ref={tabRef} className="assist-tab" aria-label={`Abrir ${label}`} onClick={() => setDrawer(true)}>
             <span>{label}</span>
           </button>
           <div className="assist-banner">
@@ -74,7 +109,7 @@ export default function AssistDock({ id, label, cta, intro, panel, result, ready
       )}
 
       {wide ? (
-        <aside className="card assist-panel assist-dock" aria-label={label}>
+        <aside ref={dock} className="card assist-panel assist-dock" aria-label={label}>
           {panel}
         </aside>
       ) : (

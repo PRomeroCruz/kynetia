@@ -69,7 +69,7 @@ export default function Perfil() {
     { icon: 'pesa', label: 'Sesiones de gimnasio', value: state.workouts.length },
     { icon: 'ruta', label: 'Km corridos', value: nf(km) },
     { icon: 'trofeo', label: 'Toneladas levantadas', value: nf(totalTonnes(state)) },
-    { icon: 'fuego', label: `Racha (mejor ${streak.best})`, value: `${streak.current} d` },
+    { icon: 'fuego', label: `Días seguidos · tu mejor racha: ${streak.best}`, value: `${streak.current} ${streak.current === 1 ? 'día' : 'días'}` },
     { icon: 'calendario', label: 'Días apuntados', value: Object.keys(state.habits).length },
     { icon: 'balanza', label: 'Pesajes', value: state.body.filter((b) => b.peso != null).length },
     sports.includes('bike') || (state.rides || []).length
@@ -287,7 +287,7 @@ export default function Perfil() {
                 <div className="row between">
                   <h2 className="no-margin">Constancia</h2>
                   <span className="pill">
-                    Racha {streak.current} · mejor {streak.best}
+                    Racha de {streak.current} {streak.current === 1 ? 'día' : 'días'} · mejor {streak.best}
                   </span>
                 </div>
                 <p className="mute small">Las últimas 12 semanas. Cada cuadro es un día de la misión.</p>

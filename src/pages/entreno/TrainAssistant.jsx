@@ -111,11 +111,11 @@ export default function TrainAssistant({ onStarted }) {
         <div className="assist-fields">
           <div className="diet-field">
             <span>Qué quieres mejorar</span>
-            <CenterPicker value={o.objetivo} options={Object.entries(GOALS_T).map(([k, g]) => [k, g.n, g.d])} onChange={(v) => set('objetivo', v)} label="Objetivo" title="¿Qué quieres mejorar?" />
+            <CenterPicker inline value={o.objetivo} options={Object.entries(GOALS_T).map(([k, g]) => [k, g.n, g.d])} onChange={(v) => set('objetivo', v)} label="Objetivo" title="¿Qué quieres mejorar?" />
           </div>
           <div className="diet-field">
             <span>Para qué deporte</span>
-            <CenterPicker value={o.deporte} options={Object.entries(FOR_SPORT).map(([k, s]) => [k, s.n, s.d])} onChange={(v) => set('deporte', v)} title="¿Para qué deporte entrenas?" />
+            <CenterPicker inline value={o.deporte} options={Object.entries(FOR_SPORT).map(([k, s]) => [k, s.n, s.d])} onChange={(v) => set('deporte', v)} title="¿Para qué deporte entrenas?" />
           </div>
           <div className="diet-field">
             <span>Nivel</span>

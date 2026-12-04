@@ -33,7 +33,8 @@ const seenText = (d) => {
   if (min < 1) return 'Hace un momento';
   if (min < 60) return `Hace ${min} min`;
   if (min < 1440) return `Hace ${Math.round(min / 60)} h`;
-  return `Hace ${Math.round(min / 1440)} d`;
+  const days = Math.round(min / 1440);
+  return `Hace ${days} ${days === 1 ? 'día' : 'días'}`;
 };
 
 /**

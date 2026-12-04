@@ -471,7 +471,12 @@ function MissionAction({ item, d, isToday, h, setHabit, setWeight, notify, onSha
     case 'bike':
     case 'gym':
     case 'run':
-      return item.done ? <span className="pill ok">Registrado</span> : <span className="pill wait">Pendiente</span>;
+      if (item.done) return <span className="pill ok">Registrado</span>;
+      return (
+        <a className="btn small-btn primary" href="#entreno" onClick={() => sessionStorage.setItem('kynetia-tab', SPORT_TAB[item.key])}>
+          {item.key === 'gym' ? 'Entrenar' : 'Registrar'}
+        </a>
+      );
     case 'agua':
       return (
         <Stepper

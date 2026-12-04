@@ -130,15 +130,21 @@ export function Challenges({ friend, list, shared, reload, notify }) {
         </ul>
       )}
       <div className="chl-new">
-        <CenterPicker value={metric} options={opts.map(([k, c]) => [k, c.n])} onChange={setMetric} label="Reto" title={`¿A qué retas a ${first}?`} />
-        <div className="seg-row compact" role="radiogroup" aria-label="Duración">
-          {CHALLENGE_DAYS.map((n) => (
-            <button key={n} type="button" role="radio" aria-checked={days === n} className={days === n ? 'on' : ''} onClick={() => setDays(n)}>
-              {n} días
-            </button>
-          ))}
+        <div className="chl-field">
+          <span>Reto</span>
+          <CenterPicker inline value={metric} options={opts.map(([k, c]) => [k, c.n])} onChange={setMetric} label="Reto" title={`¿A qué retas a ${first}?`} />
         </div>
-        <button type="button" className="btn primary" disabled={busy} onClick={create}>
+        <div className="chl-field">
+          <span>Duración</span>
+          <div className="chl-days" role="radiogroup" aria-label="Duración">
+            {CHALLENGE_DAYS.map((n) => (
+              <button key={n} type="button" role="radio" aria-checked={days === n} className={days === n ? 'on' : ''} onClick={() => setDays(n)}>
+                {n} días
+              </button>
+            ))}
+          </div>
+        </div>
+        <button type="button" className="btn primary chl-go" disabled={busy} onClick={create}>
           Retar a {first}
         </button>
       </div>

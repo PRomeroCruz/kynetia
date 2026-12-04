@@ -243,56 +243,26 @@
   }
 }
 
-/* Metabolismo: claves según el objetivo */
-.tip-tiles {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 10px;
-  margin-top: 16px;
-}
-.tip-tile {
-  position: relative;
-  display: grid;
-  gap: 6px;
-  align-content: start;
-  padding: 14px;
-  border-radius: 16px;
-  background: var(--card-2);
-  border: 1px solid var(--line);
-  overflow: hidden;
-}
-.tip-num {
-  position: absolute;
-  right: 10px;
-  top: 6px;
-  font: 800 30px/1 var(--font-title);
-  color: rgb(var(--accent-rgb) / 0.1);
-}
-.tip-ico {
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
-  background: var(--accent-soft);
-  color: var(--accent);
-}
-.tip-tile b {
-  font-size: 14.5px;
-}
-.tip-tile small {
-  color: var(--mute);
-  font-size: 12.5px;
-  line-height: 1.45;
-}
-@media (max-width: 1000px) {
-  .tip-tiles {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .tip-tile:last-child {
-    grid-column: 1 / -1;
-  }
-}
+/* Metabolismo: claves de cada objetivo (pestañas, tus números y la lista) */
+.tips-head { gap: 12px; align-items: flex-start; }
+.tips-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 16px; padding: 4px; border-radius: 14px; background: var(--card-2); border: 1px solid var(--line); }
+.tips-tabs button { display: grid; gap: 1px; justify-items: center; min-height: 48px; padding: 6px; border: 1px solid transparent; border-radius: 10px; background: none; color: var(--mute); font-weight: 700; font-size: 14px; }
+.tips-tabs button small { font-size: 10.5px; font-weight: 700; color: var(--g1); letter-spacing: 0.02em; }
+.tips-tabs button.on { background: var(--card); border-color: var(--accent-line); color: var(--ink); }
+.tips-body { display: grid; grid-template-columns: minmax(220px, 0.8fr) minmax(0, 2fr); gap: 16px; margin-top: 16px; }
+.tips-nums { display: grid; gap: 8px; align-content: start; }
+.tips-nums div { display: grid; gap: 2px; padding: 12px 14px; border-radius: 14px; background: var(--card-2); border: 1px solid var(--line); }
+.tips-nums small { color: var(--mute); font-size: 12px; font-weight: 600; }
+.tips-nums b { font: 800 22px var(--font-title); color: var(--g1); }
+.tips-nums span { color: var(--mute); font-size: 12.5px; }
+.tips-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; counter-reset: tip; }
+.tips-list li { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--line); }
+.tips-list li > div { display: grid; gap: 2px; }
+.tips-list b { font-size: 14.5px; }
+.tips-list small { color: var(--mute); font-size: 13px; line-height: 1.45; }
+.tip-ico { display: grid; place-items: center; width: 34px; height: 34px; flex: none; border-radius: 10px; background: var(--accent-soft); color: var(--accent); }
+@media (max-width: 800px) { .tips-body { grid-template-columns: 1fr; } .tips-nums { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .tips-nums { grid-template-columns: 1fr; } .tips-tabs button { font-size: 13px; } }
 
 /* Medidas: fecha y botón juntos, alineados a la derecha */
 .measure-actions {

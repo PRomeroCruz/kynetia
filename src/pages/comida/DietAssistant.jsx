@@ -72,7 +72,7 @@ export default function DietAssistant({ onSent }) {
           </div>
           <label>
             Prioridad
-            <Select title="Prioridad" value={o.enfoque} onChange={(e) => set('enfoque', e.target.value)}>
+            <Select inline title="Prioridad" value={o.enfoque} onChange={(e) => set('enfoque', e.target.value)}>
               {Object.entries(FOCUS).map(([k, f]) => (
                 <option key={k} value={k}>
                   {f.n}
@@ -82,7 +82,7 @@ export default function DietAssistant({ onSent }) {
           </label>
           <label>
             Tipo de alimentación
-            <Select title="Tipo de alimentación" value={o.dieta} onChange={(e) => set('dieta', e.target.value)}>
+            <Select inline title="Tipo de alimentación" value={o.dieta} onChange={(e) => set('dieta', e.target.value)}>
               {Object.entries(DIETS).map(([k, f]) => (
                 <option key={k} value={k}>
                   {f.n}
@@ -92,7 +92,7 @@ export default function DietAssistant({ onSent }) {
           </label>
           <label>
             Tiempo para cocinar
-            <Select title="Tiempo para cocinar" value={o.tiempo} onChange={(e) => set('tiempo', e.target.value)}>
+            <Select inline title="Tiempo para cocinar" value={o.tiempo} onChange={(e) => set('tiempo', e.target.value)}>
               {Object.entries(TIMES).map(([k, [n]]) => (
                 <option key={k} value={k}>
                   {n}
@@ -102,7 +102,7 @@ export default function DietAssistant({ onSent }) {
           </label>
           <label>
             Presupuesto
-            <Select title="Presupuesto" value={o.presupuesto} onChange={(e) => set('presupuesto', e.target.value)}>
+            <Select inline title="Presupuesto" value={o.presupuesto} onChange={(e) => set('presupuesto', e.target.value)}>
               {Object.entries(BUDGETS).map(([k, [n]]) => (
                 <option key={k} value={k}>
                   {n}
@@ -189,7 +189,7 @@ export default function DietAssistant({ onSent }) {
           <div className="diet-send">
             <label>
               Pasarla a mi diario de
-              <Select title="Pasarla a mi diario de" value={day} onChange={(e) => setDay(e.target.value)}>
+              <Select inline title="Pasarla a mi diario de" value={day} onChange={(e) => setDay(e.target.value)}>
                 <option value={today()}>Hoy</option>
                 <option value={addDays(today(), 1)}>Mañana</option>
                 <option value={addDays(today(), 2)}>Pasado mañana</option>
