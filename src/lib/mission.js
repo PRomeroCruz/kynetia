@@ -68,7 +68,9 @@ export function dayItems(state, d) {
       key: 'comida',
       label: 'Comida',
       detail: `${fmt(Math.round(tot.k))} / ${fmt(t.k)} kcal · ${Math.round(tot.p)} / ${t.p} g de proteína`,
-      done: tot.p >= t.p * 0.9 && tot.k >= t.k * 0.9 && tot.k <= t.k * 1.15
+      // Cumplida al llegar a tus calorías y tu proteína (si te pasas, sigue contando; se avisa en el texto)
+      done: tot.p >= t.p * 0.9 && tot.k >= t.k * 0.9,
+      over: tot.k > t.k * 1.15 ? Math.round(tot.k - t.k) : 0
     });
   }
   if (s.peso !== false && WEIGH_DAYS.includes(dw)) {

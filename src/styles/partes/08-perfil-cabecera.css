@@ -384,4 +384,11 @@
 .main {
   padding-bottom: 30px;
 }
-.file-links { gap: 18px; flex-wrap: wrap; }
+/* Perfil → Datos: traer tus datos de otras apps */
+.import-opt { cursor: pointer; }
+.import-opt:focus-within { border-color: var(--accent-line); box-shadow: 0 0 0 3px rgb(var(--accent-rgb) / 0.12); }
+.import-help { margin-top: 14px; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--card-2); }
+.import-help summary { cursor: pointer; font-weight: 700; font-size: 14px; }
+.import-help ul { margin: 10px 0 0; padding-left: 18px; display: grid; gap: 8px; color: var(--mute); font-size: 13.5px; line-height: 1.5; }
+.import-help b { color: var(--ink); }
+.about-copy { margin-top: 16px; }

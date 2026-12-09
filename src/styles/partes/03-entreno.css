@@ -403,6 +403,10 @@ textarea {
   text-align: right;
 }
 
+.pill.warn {
+  background: rgb(var(--accent-rgb) / 0.16);
+  color: var(--g1);
+}
 .pill.ok {
   background: rgb(52 211 153 / 0.14);
   color: var(--ok-ink);

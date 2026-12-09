@@ -1,5 +1,13 @@
 # Cambios
 
+## 1.22.0 · 9 dic 2026
+- **Traer tus datos** (Perfil → Datos y copia): tarjetas para Hevy, Strava / Garmin / tu reloj (GPX, va solo a carrera o a bici) y copia de Kynetia, con instrucciones para sacar cada archivo.
+- **Franja «Entrenando»**: una sola fila (entreno, tiempo, series y «Volver») que se pega justo bajo la cabecera, entera, también en el iPhone (antes quedaba medio tapada y se veía una línea).
+- **Kilos y repeticiones**: al tocar un número queda seleccionado y lo que escribes lo sustituye (10 → 12 sin borrar).
+- **Comida en Hoy**: cuenta como cumplida al llegar a tus calorías y tu proteína, aunque te pases; si te pasas mucho, lo indica («Cumplida · +525 kcal»).
+- **Sobre Kynetia**: texto e información de producto (disponibilidad, actualización, privacidad y aviso legal), sin datos académicos ni tecnologías.
+- Fuera estilos sin uso.
+
 ## 1.21.0 · 9 dic 2026
 - **Fechas del servidor en hora de España**: los retos creados de madrugada ya empiezan el día correcto (el servidor de Vercel va en UTC).
 - **Accesibilidad**: revisión de contraste, nombres y tamaños pantalla por pantalla en los dos temas; el dorado del tema claro se oscurece para cumplir el contraste AA.

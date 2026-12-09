@@ -533,22 +533,6 @@
   font-size: 14px;
 }
 
-.stack-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 14px;
-}
-
-.stack-chips span {
-  padding: 5px 11px;
-  border-radius: 99px;
-  font-size: 12px;
-  font-weight: 700;
-  border: 1px solid var(--line-2);
-  color: var(--mute);
-}
-
 .goals {
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
 }
@@ -942,10 +926,6 @@
   border-color: var(--accent-line);
   transform: translateY(-3px);
   box-shadow: 0 14px 30px -18px rgb(var(--accent-rgb) / 0.6);
-}
-.file-link {
-  cursor: pointer;
-  font-size: 14px;
 }
 @media (max-width: 760px) {
   .download-grid {

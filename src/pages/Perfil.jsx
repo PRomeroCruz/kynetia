@@ -23,6 +23,7 @@ import { useStore } from '../store/StoreContext.jsx';
 import { resizeAvatar } from '../lib/image.js';
 import { hevyToWorkouts } from '../lib/hevy.js';
 import { uid } from '../lib/id.js';
+import { parseGpx } from '../lib/gpx.js';
 import { today } from '../lib/dates.js';
 
 const TABS = [
@@ -32,7 +33,7 @@ const TABS = [
 ];
 
 export default function Perfil() {
-  const { state, setState, updateSettings, importData, notify } = useStore();
+  const { state, setState, updateSettings, importData, addItem, notify } = useStore();
   const { settings } = state;
   const [form, setForm] = useState({ nombre: settings.nombre, bio: settings.bio });
   const [goals, setGoals] = useState({ aguaObj: settings.aguaObj, pasosObj: settings.pasosObj, suenoObj: settings.suenoObj });
@@ -215,6 +216,31 @@ export default function Perfil() {
     } catch {
       notify('El archivo no es una copia de Kynetia');
     }
+  }
+
+  /* GPX (Strava, Garmin…): según el archivo va a carrera o a bici */
+  async function onGpx(e) {
+    const files = [...(e.target.files || [])];
+    e.target.value = '';
+    let runs = 0;
+    let rides = 0;
+    for (const f of files) {
+      try {
+        const g = parseGpx(await f.text());
+        if (!g.km) throw new Error('No se ha podido medir la distancia.');
+        const base = { d: g.d || today(), km: g.km, min: g.min, nota: g.name ? `GPX: ${g.name}` : 'Importado de GPX' };
+        if (g.sport === 'bike') {
+          addItem('rides', { ...base, t: 'Rodaje', desnivel: g.desnivel || null });
+          rides += 1;
+        } else {
+          addItem('runs', { ...base, t: 'Suave' });
+          runs += 1;
+        }
+      } catch (err) {
+        notify(`${f.name}: ${err.message}`);
+      }
+    }
+    if (runs || rides) notify(`Importado: ${[runs && `${runs} ${runs === 1 ? 'carrera' : 'carreras'}`, rides && `${rides} ${rides === 1 ? 'salida en bici' : 'salidas en bici'}`].filter(Boolean).join(' y ')}`);
   }
 
   /* Historial de Hevy (CSV): se añade a tus entrenos sin duplicar */
@@ -743,17 +769,48 @@ export default function Perfil() {
                   <span className="download-go">Descargar .json · {nf(storageSize() / 1024)} KB →</span>
                 </button>
               </div>
-              <div className="row file-links">
-                <label className="link-btn file-link">
-                  Restaurar una copia
-                  <input type="file" accept="application/json,.json" onChange={onImport} hidden />
-                </label>
-                <label className="link-btn file-link">
-                  Importar mi historial de Hevy (.csv)
+            </section>
+
+            <section className="card span-2">
+              <h2>Traer tus datos</h2>
+              <p className="mute small">Si venías apuntando en otra app, pásalo aquí y empieza con todo tu historial: marcas, gráficas y 1RM desde el primer día. Nunca se borra nada de lo que ya tienes.</p>
+              <div className="download-grid">
+                <label className="download-opt import-opt">
+                  <span className="download-ico"><Icon name="pesa" size={26} /></span>
+                  <b>Hevy</b>
+                  <small>Tus entrenos de gimnasio con todas sus series. Los ejercicios se pasan a sus nombres en español y no se repite lo que ya tengas.</small>
+                  <span className="download-go">Elegir archivo .csv →</span>
                   <input type="file" accept=".csv,text/csv" onChange={onHevy} hidden />
                 </label>
+                <label className="download-opt import-opt">
+                  <span className="download-ico"><Icon name="ruta" size={26} /></span>
+                  <b>Strava, Garmin o tu reloj</b>
+                  <small>Carreras y salidas en bici en archivos GPX: fecha, distancia, tiempo y desnivel. Puedes elegir varios a la vez.</small>
+                  <span className="download-go">Elegir archivos .gpx →</span>
+                  <input type="file" accept=".gpx,application/gpx+xml" multiple onChange={onGpx} hidden />
+                </label>
+                <label className="download-opt import-opt">
+                  <span className="download-ico"><Icon name="escudo" size={26} /></span>
+                  <b>Copia de Kynetia</b>
+                  <small>Restaura una copia completa que descargaste antes (sustituye los datos actuales por los de la copia).</small>
+                  <span className="download-go">Elegir copia .json →</span>
+                  <input type="file" accept="application/json,.json" onChange={onImport} hidden />
+                </label>
               </div>
-              <p className="mute small no-margin">En Hevy: Perfil → Ajustes → Exportar e importar datos → Exportar entrenamientos. Se añaden tus series y marcas sin repetir lo que ya tengas.</p>
+              <details className="import-help">
+                <summary>Cómo sacar los archivos</summary>
+                <ul>
+                  <li>
+                    <b>Hevy:</b> Perfil → Ajustes → Exportar e importar datos → Exportar entrenamientos. Te llega un archivo .csv.
+                  </li>
+                  <li>
+                    <b>Strava:</b> abre la actividad en el ordenador → menú de los tres puntos → Exportar GPX. Para todo tu historial: Ajustes → Mi cuenta → Descarga o elimina tu cuenta → Solicitar archivo.
+                  </li>
+                  <li>
+                    <b>Garmin Connect:</b> abre la actividad → rueda dentada → Exportar a GPX.
+                  </li>
+                </ul>
+              </details>
             </section>
 
             <section className="card span-2 about-card">
@@ -766,34 +823,30 @@ export default function Perfil() {
                 <span className="chip gold about-version">v{pkg.version}</span>
               </div>
               <p className="about-text">
-                Kynetia junta en un solo sitio todo lo que haces para mejorar: un plan por semanas hacia tu prueba, las rutinas de gimnasio, tus sesiones de carrera, bici, natación, HYROX u otros deportes, lo que comes y cómo cambia tu cuerpo.
+                Kynetia reúne tu entrenamiento, tu alimentación y tu evolución en un solo lugar: un plan por semanas hacia tu objetivo, rutinas de gimnasio, carrera, ciclismo, natación, HYROX y otros deportes, con el seguimiento de tu cuerpo y tu metabolismo.
               </p>
-              <p className="mute about-text">
-                Tú apuntas y la app hace las cuentas: te dice qué toca hoy, ajusta la carga, avisa de los descansos y te enseña cuánto has avanzado. Funciona en el móvil como una app, también sin cobertura, y lo sincroniza con tu cuenta en cuanto vuelves a tener conexión.
-              </p>
+              <p className="mute about-text">Funciona en el móvil como una app, también sin conexión, y mantiene tus datos sincronizados en todos tus dispositivos.</p>
               <div className="about-grid">
                 <div>
-                  <small>Hecho por</small>
-                  <b>Pablo Andrés Romero Cruz</b>
+                  <small>Disponible en</small>
+                  <b>Móvil, tablet y ordenador</b>
                 </div>
                 <div>
-                  <small>Proyecto</small>
-                  <b>Trabajo de Fin de Grado · DAW</b>
+                  <small>Última actualización</small>
+                  <b>Diciembre de 2026</b>
                 </div>
                 <div>
-                  <small>Tus datos</small>
-                  <b>Privados, en tu cuenta y en tu móvil</b>
+                  <small>Privacidad</small>
+                  <b>Tus datos son solo tuyos</b>
                 </div>
                 <div>
-                  <small>Versión</small>
-                  <b>{pkg.version} · diciembre de 2026</b>
+                  <small>Legal</small>
+                  <b>
+                    <a href="#privacidad">Privacidad y aviso legal</a>
+                  </b>
                 </div>
               </div>
-              <div className="stack-chips" role="group" aria-label="Tecnologías">
-                {['React 19', 'Vite', 'PWA', 'Node.js', 'Express', 'PostgreSQL', 'Neon', 'Vercel'].map((t) => (
-                  <span key={t}>{t}</span>
-                ))}
-              </div>
+              <p className="mute small no-margin about-copy">© 2026 Kynetia. Todos los derechos reservados.</p>
             </section>
 
           </div>

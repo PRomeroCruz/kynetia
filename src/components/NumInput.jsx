@@ -28,7 +28,21 @@ export default function NumInput({ value, onChange, decimals = true, ...props })
       value={text}
       onFocus={(e) => {
         setFocus(true);
+        // Al tocar, el número queda seleccionado: lo que escribas lo sustituye (10 → 12, sin borrar)
+        const el = e.target;
+        setTimeout(() => {
+          try {
+            if (document.activeElement === el) el.setSelectionRange(0, el.value.length);
+          } catch {
+            /* algunos campos no dejan seleccionar */
+          }
+        }, 0);
         props.onFocus?.(e);
+      }}
+      onMouseUp={(e) => {
+        // En Safari el «mouseup» quitaría la selección recién hecha
+        e.preventDefault();
+        props.onMouseUp?.(e);
       }}
       onBlur={(e) => {
         setFocus(false);

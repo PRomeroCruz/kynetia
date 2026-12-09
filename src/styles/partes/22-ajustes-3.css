@@ -438,13 +438,6 @@ button.day.sel {
 .main.auth-main {
   padding-top: calc(env(safe-area-inset-top) + 18px);
 }
-/* Franja «Entrenando en tu iPhone»: fija bajo la cabecera y con fondo opaco (no se transparenta lo de debajo) */
-.live-strip {
-  background:
-    linear-gradient(90deg, rgb(var(--accent-rgb) / 0.2), rgb(var(--accent-rgb) / 0.08)),
-    var(--bg);
-  box-shadow: 0 8px 18px -12px rgb(0 0 0 / 0.8);
-}
 
 /* Buscador de «Añadir ejercicio»: un solo marco (el del cuadro), sin el recuadro del campo por dentro */
 .ex-picker-search input,

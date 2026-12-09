@@ -17,6 +17,18 @@ export default function Header({ route, onSearch }) {
   // Cierra el menú del móvil al cambiar de sección
   useEffect(() => setOpen(false), [route]);
 
+  // Alto real de la cabecera (cambia con la barra del iPhone y al encogerse al bajar):
+  // la franja «Entrenando» se pega justo debajo, entera, sin quedar medio tapada
+  useEffect(() => {
+    const top = document.querySelector('.top');
+    if (!top || typeof ResizeObserver === 'undefined') return undefined;
+    const set = () => document.documentElement.style.setProperty('--head-h', `${top.offsetHeight}px`);
+    set();
+    const ro = new ResizeObserver(set);
+    ro.observe(top);
+    return () => ro.disconnect();
+  }, []);
+
   // Si las secciones no caben en una línea, se pasan al botón de menú (nunca se parten en dos filas)
   // Para que el menú quepa en una línea: 0 = completo, 1 = compacto (buscador solo con icono),
   // 2 = secciones más juntas, 3 = botón de menú. Se prueba del más grande al más pequeño antes de pintar.

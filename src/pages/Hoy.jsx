@@ -533,9 +533,17 @@ function MissionAction({ item, d, isToday, h, setHabit, setWeight, notify, onSha
       if (h.sueno != null) return <span className="pill ok">Registrado</span>;
       return <SleepInput onSave={(n) => setHabit(d, { sueno: n })} notify={notify} />;
     case 'comida':
+      if (item.done)
+        return (
+          <div className="action-pair">
+            <span className={`pill ${item.over ? 'warn' : 'ok'}`} title={item.over ? `${item.over} kcal por encima de tu objetivo` : undefined}>
+              {item.over ? `Cumplida · +${item.over} kcal` : 'Cumplida'}
+            </span>
+          </div>
+        );
       return (
         <div className="action-pair">
-          {onShake && !item.done && (
+          {onShake && (
             <button type="button" className="btn small-btn primary" onClick={onShake} title={`Añadir ${shakeName}`}>
               + {shakeName.split(' ')[0]}
             </button>
