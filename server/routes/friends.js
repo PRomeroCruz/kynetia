@@ -111,13 +111,13 @@ router.get(
     const datas = Object.fromEntries(rows.filter((r) => r.status === 'accepted').map((r) => [r.id, r.data || {}]));
     const mine = await query('SELECT data FROM user_data WHERE user_id = $1', [me]);
     datas[me] = mine.rows[0]?.data || {};
+    const d = today(); // fecha de España (no la del servidor de la base de datos)
     const ch = await query(
       `SELECT id, from_id, to_id, metric, days, to_char(start_day, 'YYYY-MM-DD') AS start
-         FROM challenges WHERE (from_id = $1 OR to_id = $1) AND start_day > current_date - 60
+         FROM challenges WHERE (from_id = $1 OR to_id = $1) AND start_day > $2::date - 60
         ORDER BY start_day DESC, created_at DESC`,
-      [me]
+      [me, d]
     );
-    const d = today();
     const challenges = ch.rows
       .filter((c) => datas[c.from_id === me ? c.to_id : c.from_id])
       .map((c) => {
@@ -152,7 +152,7 @@ router.post(
     if (!CHALLENGE_DAYS.includes(days)) throw new HttpError(400, 'Elige cuántos días dura.');
     const f = await query(`SELECT 1 FROM friendships WHERE status = 'accepted' AND ((user_id = $1 AND friend_id = $2) OR (user_id = $2 AND friend_id = $1))`, [me, to]);
     if (!f.rows[0]) throw new HttpError(403, 'Solo puedes retar a tus amigos.');
-    const open = await query(`SELECT count(*)::int AS n FROM challenges WHERE ((from_id = $1 AND to_id = $2) OR (from_id = $2 AND to_id = $1)) AND start_day + days > current_date`, [me, to]);
+    const open = await query(`SELECT count(*)::int AS n FROM challenges WHERE ((from_id = $1 AND to_id = $2) OR (from_id = $2 AND to_id = $1)) AND start_day + days > $3::date`, [me, to, today()]);
     if (open.rows[0].n >= 5) throw new HttpError(400, 'Ya tenéis 5 retos en marcha. Espera a que acabe alguno.');
     const r = await query('INSERT INTO challenges (from_id, to_id, metric, days, start_day) VALUES ($1, $2, $3, $4, $5) RETURNING id', [me, to, metric, days, today()]);
     res.status(201).json({ ok: true, id: r.rows[0].id });

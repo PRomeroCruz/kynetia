@@ -458,3 +458,67 @@ test('lista de la compra del asistente de dieta', async () => {
   assert.deepEqual(l.map((x) => [x.n, x.amount]), [['Arroz', '1,3 kg'], ['Leche', '2,1 l']]);
   assert.equal(shoppingList(plan, 1)[0].amount, '180 g');
 });
+
+test('plan que se reajusta: propone mover la sesión saltada a un día libre', async () => {
+  const { missedProposal, swapDays } = await import('../src/lib/adapt.js');
+  const { setActivePlan } = await import('../src/lib/plan.js');
+  const { addDays } = await import('../src/lib/dates.js');
+  // Plan: carrera el lunes y nada el resto de la semana
+  const template = Array.from({ length: 7 }, (_, i) => (i === 0 ? { run: 'a' } : {}));
+  const base = { workouts: [], runs: [], rides: [], swims: [], activities: [], habits: {}, food: {}, body: [], settings: { deportes: ['run'] }, plan: { template, created: '2020-01-01' } };
+  const wed = addDays('2026-11-30', 2); // miércoles
+  setActivePlan(base);
+  const p = missedProposal(base, wed);
+  assert.equal(p.from, '2026-11-30', 'la carrera del lunes');
+  assert.equal(p.to, wed, 'a hoy, que no hay nada');
+  assert.equal(p.toName, 'hoy');
+  // Si ya lo descartaste, no insiste
+  assert.equal(missedProposal({ ...base, settings: { ...base.settings, ajusteVisto: { '2026-11-30': true } } }, wed), null);
+  // Si la hiciste, no hay nada que proponer
+  const hecho = { ...base, runs: [{ id: 'r', d: '2026-11-30', km: 5, min: 25 }] };
+  assert.equal(missedProposal(hecho, wed), null);
+  // Intercambio de días
+  assert.deepEqual(swapDays({}, 'a', 'b'), { a: 'b', b: 'a' });
+  assert.deepEqual(swapDays({ a: 'b', b: 'a' }, 'a', 'b'), {});
+});
+
+test('GPX: distancia, tiempo, desnivel y fecha', async () => {
+  const { parseGpx } = await import('../src/lib/gpx.js');
+  const gpx = `<?xml version="1.0"?><gpx version="1.1"><trk><name>Rodaje Linares</name><type>running</type><trkseg>
+    <trkpt lat="38.0950" lon="-3.6360"><ele>420</ele><time>2026-12-01T08:00:00Z</time></trkpt>
+    <trkpt lat="38.1040" lon="-3.6360"><ele>430</ele><time>2026-12-01T08:05:00Z</time></trkpt>
+    <trkpt lat="38.1130" lon="-3.6360"><ele>425</ele><time>2026-12-01T08:10:00Z</time></trkpt>
+  </trkseg></trk></gpx>`;
+  const g = parseGpx(gpx);
+  assert.ok(g.km > 1.9 && g.km < 2.1, `unos 2 km (${g.km})`);
+  assert.equal(g.min, 10);
+  assert.equal(g.desnivel, 10);
+  assert.equal(g.d, '2026-12-01');
+  assert.equal(g.sport, 'run');
+  assert.throws(() => parseGpx('<html></html>'), /no es un GPX/);
+});
+
+test('importar Hevy: agrupa por entreno, traduce nombres y no duplica', async () => {
+  const { hevyToWorkouts, parseCsv } = await import('../src/lib/hevy.js');
+  const csv = `"title","start_time","end_time","description","exercise_title","superset_id","exercise_notes","set_index","set_type","weight_kg","reps","distance_km","duration_seconds","rpe"
+"Push","1 Dec 2026, 18:00","1 Dec 2026, 19:10","","Bench Press (Barbell)","","","0","warmup","40","10","","",""
+"Push","1 Dec 2026, 18:00","1 Dec 2026, 19:10","","Bench Press (Barbell)","","","1","normal","80","8","","",""
+"Push","1 Dec 2026, 18:00","1 Dec 2026, 19:10","","Bench Press (Barbell)","","","2","normal","80","7","","",""
+"Push","1 Dec 2026, 18:00","1 Dec 2026, 19:10","","Mi ejercicio, raro","","","0","normal","20","12","","",""
+"Legs","3 Dec 2026, 10:00","3 Dec 2026, 11:00","Bien","Squat (Barbell)","","","0","normal","100","5","","",""
+"Cardio","3 Dec 2026, 12:00","3 Dec 2026, 12:30","","Treadmill","","","0","normal","","","5","1800",""`;
+  assert.equal(parseCsv(csv)[4][4], 'Mi ejercicio, raro', 'respeta las comas entre comillas');
+  const r = hevyToWorkouts(csv, []);
+  assert.equal(r.workouts.length, 2, 'el cardio sin repeticiones no cuenta');
+  const push = r.workouts[0];
+  assert.equal(push.d, '2026-12-01');
+  assert.equal(push.dur, 70 * 60);
+  assert.equal(push.ex[0].n, 'Press banca con barra');
+  assert.deepEqual(push.ex[0].sets, [{ kg: 80, r: 8 }, { kg: 80, r: 7 }], 'sin el calentamiento');
+  assert.deepEqual(r.custom, ['Mi ejercicio, raro']);
+  assert.equal(r.workouts[1].ex[0].n, 'Sentadilla con barra');
+  // Importar otra vez no duplica
+  const again = hevyToWorkouts(csv, r.workouts);
+  assert.equal(again.workouts.length, 0);
+  assert.equal(again.skipped, 2);
+});

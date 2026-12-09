@@ -32,6 +32,7 @@ import { useWorkout } from '../store/WorkoutContext.jsx';
 import WeeklyCard from '../components/WeeklyCard.jsx';
 import ChallengeStrip from '../components/ChallengeStrip.jsx';
 import { weeklySummary } from '../lib/weekly.js';
+import { missedProposal, swapDays } from '../lib/adapt.js';
 import { currentMeal, templateMacros, templatesOf } from '../lib/nutrition.js';
 
 const fmt = (n) => Number(n).toLocaleString('es-ES');
@@ -91,6 +92,7 @@ export default function Hoy() {
       {party > 0 && <Confetti key={party} />}
 
       <NextStep items={todayItems} />
+      <MissedCard />
       <ChallengeStrip />
 
       {/* Cabecera: tu prueba, cuántos días quedan y cómo vas en el plan. Solo lo importante. */}
@@ -272,6 +274,45 @@ function SleepInput({ onSave, notify }) {
 
 /* «Lo siguiente»: una sola cosa que hacer ahora, con su botón */
 const SPORT_TAB = { gym: 'gym', run: 'run', bike: 'bike', swim: 'swim', other: 'otros' };
+/* Plan que se reajusta: te saltaste una sesión esta semana → moverla a un día libre */
+function MissedCard() {
+  const { state, setState, updateSettings, notify } = useStore();
+  const p = missedProposal(state);
+  if (!p) return null;
+  const what = p.items.map((i) => i.label.split(' · ')[0].toLowerCase()).join(' y ');
+  const dismiss = () => updateSettings({ ajusteVisto: { ...(state.settings.ajusteVisto || {}), [p.from]: true } });
+  return (
+    <section className="card missed-card" role="status">
+      <span className="next-ico">
+        <Icon name="calendario" size={20} />
+      </span>
+      <div className="grow">
+        <b>
+          El {p.fromName} te quedó sin hacer: {what}
+        </b>
+        <small className="mute block">{p.to ? `Puedes ${p.items.length > 1 ? 'moverlas' : 'moverla'} ${p.toWhere}, que no tienes nada del plan. Se intercambian los dos días.` : 'Esta semana ya no te queda ningún día libre. Mejor sigue con lo que toca.'}</small>
+      </div>
+      <div className="row missed-actions">
+        {p.to && (
+          <button
+            type="button"
+            className="btn primary small-btn"
+            onClick={() => {
+              setState((s) => ({ ...s, daySwaps: swapDays(s.daySwaps, p.from, p.to) }));
+              notify(`Hecho: lo del ${p.fromName} pasa ${p.toWhere}`);
+            }}
+          >
+            Mover {p.toWhere}
+          </button>
+        )}
+        <button type="button" className="btn ghost small-btn" onClick={dismiss}>
+          Dejarlo
+        </button>
+      </div>
+    </section>
+  );
+}
+
 function NextStep({ items }) {
   const { draft, counts } = useWorkout();
   if (draft)

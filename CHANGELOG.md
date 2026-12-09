@@ -1,5 +1,17 @@
 # Cambios
 
+## 1.21.0 · 9 dic 2026
+- **Fechas del servidor en hora de España**: los retos creados de madrugada ya empiezan el día correcto (el servidor de Vercel va en UTC).
+- **Accesibilidad**: revisión de contraste, nombres y tamaños pantalla por pantalla en los dos temas; el dorado del tema claro se oscurece para cumplir el contraste AA.
+- **Carga más ligera**: las pestañas de Entreno (carrera, bici, natación, HYROX, otros, ejercicios) y los dos asistentes se descargan al abrirlos.
+- **Pruebas automáticas en GitHub con base de datos**: el primer trabajo levanta PostgreSQL y pasa también las pruebas de la API. Arreglado el fallo que lo podía tumbar (pedía un `package-lock.json` que el proyecto no tiene).
+- **Documentación técnica**: diagrama de la base de datos, tabla por tabla, decisiones de diseño y rutas nuevas.
+- **Importar el historial de Hevy** (Perfil → Datos y copia): CSV con tus entrenos, traduce los nombres de los ejercicios, salta los calentamientos y no duplica si lo importas dos veces.
+- **Aviso de fin de descanso con la app en segundo plano**: si no hay aviso del servidor, el navegador programa el suyo a la hora exacta. Se piden los permisos la primera vez que marcas una serie.
+- **Plan que se reajusta**: si esta semana te saltaste una sesión, Hoy te propone moverla a un día libre (hoy o el siguiente sin entreno), o dejarlo.
+- **Importar GPX** en Carrera y Bici (Strava, Garmin, Coros…): fecha, km, tiempo y desnivel.
+- Fuera código sin uso (marcas manuales de los deportes de Hoy) y corregido el aviso de carrera de la tarde, que nunca llegaba a salir.
+
 ## 1.20.0 · 4 dic 2026
 - **«Pésate en ayunas» te lleva a pesarte**: abre Progreso → Cuerpo y metabolismo, baja hasta Peso y deja el cursor en la casilla (también desde la notificación). Nuevo atajo `#pesar`.
 - **Asistente de dieta en el móvil**: arreglado el desplegable que se quedaba abierto. Era porque cada opción estaba dentro de una etiqueta `<label>` y el toque «rebotaba» al botón y volvía a abrirlo (el de entreno no usaba `<label>`, por eso iba bien). Corregido en el asistente y en el selector para todos los casos.

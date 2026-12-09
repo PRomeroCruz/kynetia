@@ -101,7 +101,6 @@ async function subscribers() {
 function checkCron(req) {
   const secret = process.env.CRON_SECRET;
   if (!secret || req.headers.authorization !== `Bearer ${secret}`) throw new HttpError(401, 'No autorizado.');
-  process.env.TZ = 'Europe/Madrid'; // las horas de los avisos son las de España
 }
 
 /**

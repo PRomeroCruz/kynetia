@@ -21,6 +21,8 @@ import { notifyPending } from '../lib/reminders.js';
 import { subscribePush, testPush, unsubscribePush, pushStatus } from '../lib/push.js';
 import { useStore } from '../store/StoreContext.jsx';
 import { resizeAvatar } from '../lib/image.js';
+import { hevyToWorkouts } from '../lib/hevy.js';
+import { uid } from '../lib/id.js';
 import { today } from '../lib/dates.js';
 
 const TABS = [
@@ -30,7 +32,7 @@ const TABS = [
 ];
 
 export default function Perfil() {
-  const { state, updateSettings, importData, notify } = useStore();
+  const { state, setState, updateSettings, importData, notify } = useStore();
   const { settings } = state;
   const [form, setForm] = useState({ nombre: settings.nombre, bio: settings.bio });
   const [goals, setGoals] = useState({ aguaObj: settings.aguaObj, pasosObj: settings.pasosObj, suenoObj: settings.suenoObj });
@@ -212,6 +214,25 @@ export default function Perfil() {
       notify('Datos restaurados');
     } catch {
       notify('El archivo no es una copia de Kynetia');
+    }
+  }
+
+  /* Historial de Hevy (CSV): se añade a tus entrenos sin duplicar */
+  async function onHevy(e) {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    try {
+      const r = hevyToWorkouts(await file.text(), state.workouts, uid);
+      if (!r.workouts.length) return notify(r.skipped ? 'Ya tenías todos esos entrenos importados' : 'No hay entrenos de fuerza en ese archivo');
+      setState((s) => {
+        const known = new Set(s.customExercises.map((x) => x.n));
+        const nuevos = r.custom.filter((n) => !known.has(n)).map((n) => ({ n, m: [], u: 'kg', rest: 90, steps: [] }));
+        return { ...s, workouts: [...s.workouts, ...r.workouts], customExercises: [...s.customExercises, ...nuevos] };
+      });
+      notify(`${r.workouts.length} entrenos importados de Hevy${r.custom.length ? ` · ${r.custom.length} ejercicios nuevos en «Mis ejercicios»` : ''}`);
+    } catch (err) {
+      notify(err.message || 'No se ha podido leer el archivo');
     }
   }
 
@@ -722,10 +743,17 @@ export default function Perfil() {
                   <span className="download-go">Descargar .json · {nf(storageSize() / 1024)} KB →</span>
                 </button>
               </div>
-              <label className="link-btn file-link">
-                Restaurar una copia
-                <input type="file" accept="application/json,.json" onChange={onImport} hidden />
-              </label>
+              <div className="row file-links">
+                <label className="link-btn file-link">
+                  Restaurar una copia
+                  <input type="file" accept="application/json,.json" onChange={onImport} hidden />
+                </label>
+                <label className="link-btn file-link">
+                  Importar mi historial de Hevy (.csv)
+                  <input type="file" accept=".csv,text/csv" onChange={onHevy} hidden />
+                </label>
+              </div>
+              <p className="mute small no-margin">En Hevy: Perfil → Ajustes → Exportar e importar datos → Exportar entrenamientos. Se añaden tus series y marcas sin repetir lo que ya tengas.</p>
             </section>
 
             <section className="card span-2 about-card">

@@ -1,5 +1,5 @@
 import CountUp from '../components/CountUp.jsx';
-import { useRef, useState } from 'react';
+import { Suspense, lazy, useRef, useState } from 'react';
 import Icon from '../components/Icon.jsx';
 import Ring from '../components/Ring.jsx';
 import Meter from '../components/Meter.jsx';
@@ -7,7 +7,6 @@ import MyMeals from './comida/MyMeals.jsx';
 import HomePlates from './comida/HomePlates.jsx';
 import Dinners from './comida/Dinners.jsx';
 import FoodSearch from './comida/FoodSearch.jsx';
-import DietAssistant from './comida/DietAssistant.jsx';
 import { useStore } from '../store/StoreContext.jsx';
 import { MEALS } from '../data/foods.js';
 import { addDays, formatLong, formatShort, today } from '../lib/dates.js';
@@ -16,6 +15,9 @@ import { targets } from '../lib/metabolism.js';
 import { uid } from '../lib/id.js';
 import Select from '../components/Select.jsx';
 import { toNum } from '../lib/training.js';
+
+// El asistente (y sus recetas) se descarga aparte, sin retrasar el diario
+const DietAssistant = lazy(() => import('./comida/DietAssistant.jsx'));
 
 const HOURS = { Desayuno: '7-10 h', 'Media mañana': '11-12 h', Comida: '14-15 h', Merienda: '17-18 h', Cena: '21-22 h', Otros: 'Picoteo y extras' };
 const fmt = (n) => Math.round(n).toLocaleString('es-ES');
@@ -110,7 +112,9 @@ export default function Comida() {
 
   return (
     <div className="page">
-      <DietAssistant onSent={(day) => setD(day)} />
+      <Suspense fallback={null}>
+        <DietAssistant onSent={(day) => setD(day)} />
+      </Suspense>
       {/* Resumen del día */}
       <section className="card food-summary">
         <div className="day-nav">

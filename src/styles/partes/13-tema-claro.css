@@ -10,16 +10,16 @@
   --mute: #5d6577;
   --line: #e5dfd3;
   --line-2: #d3cab9;
-  --g1: #a8792a;
+  --g1: #8a611c; /* más oscuro para leerse bien sobre blanco (contraste AA) */
   --g2: #cfa65a;
   --g3: #e7cd94;
-  --accent: #946a1f;
+  --accent: #7d5814;
   --accent-ink: #6e4c12;
   --on-accent: #1b1406;
   --accent-rgb: 176 130 48;
   --blue: #3d5fd6;
   --blue-rgb: 61 95 214;
-  --ok: #17946c;
+  --ok: #0f7a58;
   --danger: #d23a50;
   --sunk-rgb: 236 230 218;
   --hi-rgb: 0 0 0;

@@ -13,6 +13,16 @@ import { useStore } from '../store/StoreContext.jsx';
 let ctx = null;
 /* El navegador solo deja sonar audio tras un toque: se prepara al marcar la serie */
 export function primeAudio() {
+  // La primera vez que marcas una serie se piden los avisos del sistema (hace falta un toque),
+  // para que el fin del descanso te avise también con la app en segundo plano
+  try {
+    if (typeof Notification !== 'undefined' && Notification.permission === 'default' && !localStorage.getItem('kynetia-rest-ask')) {
+      localStorage.setItem('kynetia-rest-ask', '1');
+      Notification.requestPermission().catch(() => {});
+    }
+  } catch {
+    /* sin permisos */
+  }
   try {
     ctx ??= new (window.AudioContext || window.webkitAudioContext)();
     if (ctx.state === 'suspended') ctx.resume();
@@ -91,6 +101,30 @@ export default function RestTimer() {
 
   const left = rest ? Math.max(0, (rest.end - now) / 1000) : 0;
 
+  // App en segundo plano (otra app, pantalla bloqueada…): un temporizador exacto para la hora de fin.
+  // El intervalo de arriba el navegador lo frena en segundo plano; este se dispara a su hora.
+  useEffect(() => {
+    if (!rest || serverAlarm) return undefined;
+    let id = 0;
+    const arm = () => {
+      clearTimeout(id);
+      if (document.visibilityState === 'hidden' && rest.end > Date.now()) {
+        id = setTimeout(() => {
+          if (document.visibilityState === 'hidden') {
+            localAlarm(next);
+            navigator.vibrate?.([300, 120, 300]);
+          }
+        }, rest.end - Date.now());
+      }
+    };
+    arm();
+    document.addEventListener('visibilitychange', arm);
+    return () => {
+      clearTimeout(id);
+      document.removeEventListener('visibilitychange', arm);
+    };
+  }, [rest, serverAlarm, next]);
+
   useEffect(() => {
     if (!rest || rest.end > now) return;
     const late = now - rest.end > 4000; // ha terminado mientras estabas en otra app
@@ -98,7 +132,7 @@ export default function RestTimer() {
       if (!late) beep();
       navigator.vibrate?.([300, 120, 300]);
       notify(late ? 'El descanso terminó mientras estabas fuera. ¡A por la siguiente serie!' : '¡Descanso terminado! A por la siguiente serie');
-    } else if (!serverAlarm) localAlarm(next);
+    }
     setDraft((d) => (d && d.rest?.token === rest.token ? { ...d, rest: null } : d));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [rest, now]);

@@ -12,6 +12,7 @@
 - [API](#api)
 - [Base de datos](#base-de-datos)
 - [Seguridad](#seguridad)
+- [Decisiones de diseño](#decisiones-de-diseño)
 - [Pruebas](#pruebas)
 - [Estructura del proyecto](#estructura-del-proyecto)
 
@@ -32,7 +33,7 @@ Los datos se guardan primero en el dispositivo (funciona sin conexión) y se sub
 | PWA | Manifest y service worker propio (red primero para páginas, caché para recursos) |
 | Backend | Node.js 20+ y Express 4 |
 | Base de datos | PostgreSQL 16 en Neon (Frankfurt) |
-| Despliegue | Vercel: web estática, API como función y dos crons diarios |
+| Despliegue | Vercel: web estática, API como función y 6 tareas programadas (3 avisos, cada uno con su hora de invierno y de verano) |
 | Correo | API de Resend (sin SDK) |
 | Pruebas | node:test (lógica y API), Playwright (interfaz en Chromium) y GitHub Actions |
 
@@ -114,11 +115,40 @@ Todas las rutas empiezan por `/api` y responden JSON.
 | GET · POST | `/push/key` · `/push/subscribe` · `/push/unsubscribe` · `/push/test` | Avisos push |
 | GET · POST | `/friends` | Tu código, tus amigos con su resumen e invitaciones; invitar con código o correo |
 | POST · DELETE | `/friends/:id/accept` · `/friends/:id` | Aceptar una invitación; quitar amigo, rechazar o cancelar |
-| GET | `/cron/morning` · `/cron/reminders` | Avisos push diarios: por la mañana el entreno del día y por la tarde lo que falta (los invoca Vercel) |
+| POST · DELETE | `/friends/challenges` · `/friends/challenges/:id` | Proponer un reto a un amigo; quitarlo (cualquiera de los dos) |
+| GET | `/cron/morning` · `/cron/reminders` · `/cron/evening` | Avisos push: 9 h el entreno del día, 17 h lo que falta y 20 h si queda una sesión sin apuntar (los invoca Vercel) |
 
 ## Base de datos
 
-El esquema completo está en [`server/schema.sql`](../server/schema.sql).
+El esquema completo está en [`server/schema.sql`](../server/schema.sql). Las tablas nuevas se crean solas al arrancar (`CREATE TABLE IF NOT EXISTS`).
+
+```mermaid
+erDiagram
+  users ||--o{ sessions : "inicia"
+  users ||--|| user_data : "documento con todos sus datos (versionado)"
+  users ||--o{ workouts : "copia para estadísticas"
+  workouts ||--o{ workout_sets : "series"
+  users ||--o{ runs : ""
+  users ||--o{ body_weights : ""
+  users ||--o{ daily_nutrition : ""
+  users ||--o{ push_subscriptions : "móviles con avisos"
+  users ||--o{ password_resets : "enlaces de un solo uso"
+  users ||--o| live_sessions : "entreno en curso y fin del descanso"
+  users ||--o{ friendships : "invita / acepta"
+  users ||--o{ challenges : "reta (from_id) / es retado (to_id)"
+```
+
+| Tabla | Para qué sirve |
+|---|---|
+| `users` | Cuenta: correo, hash de la contraseña, rol, bloqueo, código de amigo y última conexión |
+| `sessions` | Sesiones abiertas (solo el hash del token) |
+| `user_data` | Todos los datos de la app en un JSON con número de versión (sincronización sin conflictos) |
+| `workouts`, `workout_sets`, `runs`, `body_weights`, `daily_nutrition` | Copia relacional para las estadísticas del administrador |
+| `push_subscriptions` | Dispositivos que reciben avisos |
+| `password_resets` | Recuperación de contraseña |
+| `live_sessions` | Entreno en curso (para verlo en otro dispositivo) y hora de fin del descanso |
+| `friendships` | Amistades: pendiente o aceptada |
+| `challenges` | Retos: quién reta a quién, qué se mide, cuántos días y desde cuándo |
 
 ## Seguridad
 
@@ -130,37 +160,52 @@ El esquema completo está en [`server/schema.sql`](../server/schema.sql).
 - Cada usuario solo accede a sus datos; el rol de administrador se comprueba en el servidor.
 - Política de privacidad y aviso legal, con consentimiento explícito al registrarse.
 
+## Decisiones de diseño
+
+- **Un documento JSON por usuario, no solo tablas.** La app funciona sin conexión: todo se guarda primero en el móvil y se sube entero con un número de versión. Si dos dispositivos guardan a la vez, el servidor responde `409` y la app pregunta qué copia quedarse. Las tablas relacionales son una copia para las estadísticas.
+- **Asistentes de dieta y entreno con reglas, no con IA generativa.** Funcionan sin conexión, al momento, sin coste por uso y siempre dan cantidades coherentes (gramos, series, descansos) que se pueden comprobar con pruebas unitarias.
+- **Retos y comparación calculados en el servidor con los datos de cada uno.** Así nadie puede inventarse su marcador y cada usuario decide qué deportes comparte (lo oculto no sale de su cuenta).
+- **Dos tareas por aviso.** Vercel programa en UTC y España cambia de hora. Cada aviso tiene una tarea de invierno y otra de verano; solo envía la que cae en la hora de España que toca.
+- **Fechas del servidor en hora de España** (`TZ=Europe/Madrid`), para que «hoy» en los retos y los avisos sea el mismo día que ve el usuario.
+- **Aviso de fin de descanso por dos vías.** El servidor manda un push a la hora exacta y, si no hay push, el propio navegador programa un aviso al pasar la app a segundo plano.
+- **Carga por partes.** Cada sección, cada pestaña de Entreno y los asistentes se descargan al abrirlos, para que la primera carga en el móvil sea ligera.
+- **Estilos en 29 archivos** (`src/styles/partes/`), cargados en orden desde `src/styles/index.js`: el orden importa porque lo de abajo manda.
+- **Importaciones sin librerías.** GPX (carrera y bici) y CSV de Hevy se leen con código propio y tienen sus pruebas.
+
 ## Accesibilidad
 
 - Toda la interfaz en español (`lang="es"`), con un solo `h1` por pantalla y navegación con teclado (Tab, Esc en diálogos, Ctrl + K).
 - Todos los botones, interruptores y pestañas tienen nombre accesible y todos los campos tienen etiqueta; los dibujos decorativos están ocultos a los lectores de pantalla.
 - Zona táctil mínima de 24 px (WCAG 2.5.8) y respeto de «reducir movimiento» del sistema.
 - Diálogos con `role="dialog"`/`alertdialog`, y avisos con `role="status"`.
+- Contraste AA del texto en los dos temas, revisado pantalla por pantalla (el dorado del tema claro se oscureció para cumplirlo).
 
 ## Pruebas
 
 ```bash
-npm test                                      # lógica: 1RM, metabolismo, plan, generador, objetivos, récords, resumen semanal, preparación, Excel y cifrado
+npm test                                      # lógica: 1RM, metabolismo, plan, generador, objetivos, récords, resumen semanal, preparación, Excel, amigos y retos, GPX, Hevy, lista de la compra y plan que se reajusta
 TEST_DATABASE_URL=postgresql://... npm test   # además, la API contra una base de datos de pruebas vacía
 DATABASE_URL=postgresql://... npm run test:e2e  # la interfaz de principio a fin en Chromium
 ```
 
 La prueba de la interfaz (`tests/e2e/app.e2e.js`) hace lo mismo que un usuario nuevo. Crea una cuenta, pasa la bienvenida y la guía, marca su preparación, apunta agua, empieza un entreno, marca una serie y lo descarta confirmando. Después abre Comida, cierra sesión, vuelve a entrar y comprueba que sus datos siguen ahí. Falla si la página o el servidor dan algún error.
 
-GitHub Actions lo ejecuta en cada push con dos trabajos. El primero lanza las pruebas de la lógica y compila. El segundo levanta un PostgreSQL 16 temporal, crea las tablas, instala Chromium y hace la prueba de la interfaz.
+Las pruebas de la API (`tests/api.test.js`) cubren registro, sesiones, conflictos de versión, permisos de administración, bloqueo por intentos, amistades, retos con su marcador y privacidad por deporte.
+
+GitHub Actions lo ejecuta en cada push con dos trabajos. El primero levanta un PostgreSQL 16 vacío, lanza las pruebas de la lógica y de la API y compila. El segundo levanta un PostgreSQL 16 temporal, crea las tablas, instala Chromium y hace la prueba de la interfaz.
 
 ## Estructura del proyecto
 
 ```
 api/index.js          La API como función de Vercel
 server/               Express: app, autenticación, correo, avisos push, límites y esquema SQL
-  routes/             auth, data, admin, push y live (entreno en directo)
+  routes/             auth, data, admin, push (avisos), live (entreno en directo) y friends (amigos y retos)
 src/
   main.jsx · App.jsx  Entrada y puerta de acceso (cuenta obligatoria)
-  pages/              Hoy, Entreno, Comida, Progreso, Plan, Perfil, Admin, Acceso, Privacidad e Informe
+  pages/              Hoy, Entreno, Comida, Progreso, Amigos, Plan, Perfil, Admin, Acceso, Privacidad e Informe
   components/         Cabecera, gráficas, iconos, buscador Ctrl + K, bienvenida, guía, temporizador, diálogos…
   store/              StoreContext (datos) y AccountContext (cuenta y sincronización)
-  lib/                Fechas, plan, generador, entrenos, preparación, resumen semanal, comida, metabolismo, progreso, Excel, PWA y push
+  lib/                Fechas, plan y su reajuste, generador, asistentes, entrenos, comida, metabolismo, progreso, amigos y retos, GPX, Hevy, Excel, PWA y push
   data/               Plan, ejercicios, alimentos, recetas, frases y Hyrox
   styles/index.js     Carga los estilos en orden (styles/partes/: uno por pantalla o tema)
 tests/                Pruebas unitarias y de la API (node:test)

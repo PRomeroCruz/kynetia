@@ -14,6 +14,9 @@ import { rateLimit } from './rate-limit.js';
    Todas las rutas empiezan por /api. La usa Vite en local y
    Vercel en producción (api/index.js).
    ========================================================= */
+// Todas las fechas del servidor («hoy», retos, avisos) en hora de España, aunque Vercel funcione en UTC
+process.env.TZ = 'Europe/Madrid';
+
 export function createApp() {
   const app = express();
   app.disable('x-powered-by');

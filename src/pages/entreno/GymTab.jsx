@@ -16,6 +16,7 @@ import { DAY_NAMES, addDays, dowOf, formatShort, today, weekLabel, weekOf, weekS
 import { sessionSets, sessionVolume } from '../../lib/training.js';
 import { fmtRest, needsLighter, newDraft, restOf, routineOf } from '../../lib/workout.js';
 import { useGuide } from '../../components/Guide.jsx';
+import { swapDays } from '../../lib/adapt.js';
 import { habitOf } from '../../lib/mission.js';
 
 export default function GymTab() {
@@ -232,15 +233,7 @@ function TodayCard({ state, plan, onStart }) {
     if (pickDay === x.day) return setPickDay(null);
     const a = pickDay;
     const b = x.day;
-    setState((s) => {
-      const sw = { ...(s.daySwaps || {}) };
-      const srcA = sw[a] || a;
-      const srcB = sw[b] || b;
-      sw[a] = srcB;
-      sw[b] = srcA;
-      [a, b].forEach((k) => sw[k] === k && delete sw[k]);
-      return { ...s, daySwaps: sw };
-    });
+    setState((s) => ({ ...s, daySwaps: swapDays(s.daySwaps, a, b) }));
     setPickDay(null);
     notify('Días cambiados');
   }

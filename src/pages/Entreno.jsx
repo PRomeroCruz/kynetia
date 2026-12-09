@@ -1,12 +1,15 @@
-import { useEffect, useState } from 'react';
+import { Suspense, lazy, useEffect, useState } from 'react';
 import GymTab from './entreno/GymTab.jsx';
-import RunTab from './entreno/RunTab.jsx';
-import HyroxTab from './entreno/HyroxTab.jsx';
-import SwimTab from './entreno/SwimTab.jsx';
-import BikeTab from './entreno/BikeTab.jsx';
-import OtherTab from './entreno/OtherTab.jsx';
-import TrainAssistant from './entreno/TrainAssistant.jsx';
-import Ejercicios from './Ejercicios.jsx';
+
+// El gimnasio va en la primera carga; el resto de pestañas y el asistente se descargan al abrirlos
+const RunTab = lazy(() => import('./entreno/RunTab.jsx'));
+const HyroxTab = lazy(() => import('./entreno/HyroxTab.jsx'));
+const SwimTab = lazy(() => import('./entreno/SwimTab.jsx'));
+const BikeTab = lazy(() => import('./entreno/BikeTab.jsx'));
+const OtherTab = lazy(() => import('./entreno/OtherTab.jsx'));
+const TrainAssistant = lazy(() => import('./entreno/TrainAssistant.jsx'));
+const Ejercicios = lazy(() => import('./Ejercicios.jsx'));
+const Loading = () => <div className="page-loading" role="status" aria-label="Cargando" />;
 import { useStore } from '../store/StoreContext.jsx';
 import { sportsOf } from '../lib/plan.js';
 
@@ -33,7 +36,9 @@ export default function Entreno() {
 
   return (
     <div className="page">
-      <TrainAssistant onStarted={() => setTab('gym')} />
+      <Suspense fallback={null}>
+        <TrainAssistant onStarted={() => setTab('gym')} />
+      </Suspense>
       <div className="tabs" role="tablist" aria-label="Tipo de entreno">
         {tabs.map(([id, label]) => (
           <button key={id} role="tab" type="button" aria-selected={current === id} className={current === id ? 'on' : ''} onClick={() => setTab(id)}>
@@ -42,12 +47,14 @@ export default function Entreno() {
         ))}
       </div>
       {current === 'gym' && <GymTab />}
-      {current === 'run' && <RunTab />}
-      {current === 'bike' && <BikeTab />}
-      {current === 'hyrox' && <HyroxTab />}
-      {current === 'swim' && <SwimTab />}
-      {current === 'otros' && <OtherTab />}
-      {current === 'ejercicios' && <Ejercicios embedded />}
+      <Suspense fallback={<Loading />}>
+        {current === 'run' && <RunTab />}
+        {current === 'bike' && <BikeTab />}
+        {current === 'hyrox' && <HyroxTab />}
+        {current === 'swim' && <SwimTab />}
+        {current === 'otros' && <OtherTab />}
+        {current === 'ejercicios' && <Ejercicios embedded />}
+      </Suspense>
     </div>
   );
 }

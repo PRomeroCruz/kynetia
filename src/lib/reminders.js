@@ -20,10 +20,10 @@ export function reminders(state, now = new Date()) {
   if (s.peso !== false && WEIGH_DAYS.includes(dowOf(d)) && hour >= 7 && hour < 13 && !state.body.some((b) => b.d === d && b.peso != null))
     out.push({ key: 'peso', icon: 'balanza', title: 'Toca pesarte', text: 'En ayunas y después del baño. Tarda 10 segundos.', href: '#pesar' });
 
-  if (plan.gym && hour >= 17 && !h.gymDone && !state.workouts.some((w) => w.d === d))
+  if (plan.gym && hour >= 17 && !state.workouts.some((w) => w.d === d))
     out.push({ key: 'gym', icon: 'pesa', title: `Te falta el gimnasio`, text: `Hoy toca ${plan.gym} · ${routineName(plan.gym)}.`, href: '#entreno' });
 
-  if (plan.run && plan.run !== 'Descanso' && plan.run !== '—' && hour >= 18 && !h.runDone && !state.runs.some((r) => r.d === d))
+  if (plan.run && plan.run !== 'Descanso' && plan.run !== '—' && hour >= 17 && !state.runs.some((r) => r.d === d))
     out.push({ key: 'run', icon: 'ruta', title: 'Te falta la carrera', text: plan.run, href: '#entreno' });
 
   if (state.settings?.creatina !== false && !h.crea && hour >= 13) out.push({ key: 'crea', icon: 'escudo', title: 'Creatina', text: 'Aún no la has marcado: 3-5 g con cualquier comida.', href: '#hoy' });

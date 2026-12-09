@@ -5,6 +5,7 @@ import { DAY_NAMES, addDays, dowOf, today, weekLabel, weekOf, weekStart } from '
 import { nf, pace, toNum } from '../../lib/training.js';
 import HistoryList from '../../components/HistoryList.jsx';
 import Select from '../../components/Select.jsx';
+import GpxImport from '../../components/GpxImport.jsx';
 import IntervalBuilder, { blockText, draftFrom, emptyDraft } from '../../components/IntervalBuilder.jsx';
 
 const TYPES = ['Suave', 'Correr/andar', 'Series', 'Tempo', 'Larga', 'Rondas Hyrox', 'Competición'];
@@ -129,7 +130,10 @@ export default function RunTab() {
           </section>
 
           <section className="card">
-            <h2>Historial</h2>
+            <div className="row between">
+              <h2>Historial</h2>
+              <GpxImport kind="run" />
+            </div>
             <HistoryList
               empty="Aún no hay carreras."
               onRemove={(id) => removeItem('runs', id)}

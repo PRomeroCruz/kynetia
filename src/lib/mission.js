@@ -24,7 +24,7 @@ export function dayItems(state, d) {
   const items = [];
 
   if (plan.gym) {
-    const done = h.gymDone || state.workouts.some((x) => x.d === d);
+    const done = state.workouts.some((x) => x.d === d);
     items.push({
       key: 'gym',
       label: `Gimnasio · ${plan.gym} ${routineName(plan.gym)}`,
@@ -33,12 +33,12 @@ export function dayItems(state, d) {
     });
   }
   if (plan.run && plan.run !== 'Descanso' && plan.run !== '—') {
-    const done = h.runDone || state.runs.some((x) => x.d === d);
+    const done = state.runs.some((x) => x.d === d);
     items.push({ key: 'run', label: 'Carrera', detail: plan.run, done });
   }
-  if (plan.bike) items.push({ key: 'bike', label: 'Bici', detail: plan.bike, done: !!h.bikeDone || (state.rides || []).some((x) => x.d === d) });
-  if (plan.other) items.push({ key: 'other', label: otherName(plan.otherKey), detail: plan.other.split(' · ')[1] || plan.other, done: !!h.otherDone || (state.activities || []).some((x) => x.d === d) });
-  if (plan.swim) items.push({ key: 'swim', label: 'Natación', detail: plan.swim.replace('Natación ', ''), done: !!h.swimDone || (state.swims || []).some((x) => x.d === d) });
+  if (plan.bike) items.push({ key: 'bike', label: 'Bici', detail: plan.bike, done: (state.rides || []).some((x) => x.d === d) });
+  if (plan.other) items.push({ key: 'other', label: otherName(plan.otherKey), detail: plan.other.split(' · ')[1] || plan.other, done: (state.activities || []).some((x) => x.d === d) });
+  if (plan.swim) items.push({ key: 'swim', label: 'Natación', detail: plan.swim.replace('Natación ', ''), done: (state.swims || []).some((x) => x.d === d) });
   // Lo que no quieras contar (pasos, agua, sueño, peso, creatina) se quita en Perfil → Preferencias
   if (s.pasos !== false) items.push({
     key: 'pasos',

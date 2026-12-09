@@ -5,6 +5,7 @@ import { DAY_NAMES, addDays, dowOf, progWeek, today, weekLabel, weekOf, weekStar
 import { nf, toNum } from '../../lib/training.js';
 import HistoryList from '../../components/HistoryList.jsx';
 import Select from '../../components/Select.jsx';
+import GpxImport from '../../components/GpxImport.jsx';
 import IntervalBuilder, { blockText, draftFrom, emptyDraft } from '../../components/IntervalBuilder.jsx';
 
 const TYPES = ['Rodaje', 'Series', 'Salida larga', 'Rodillo', 'MTB', 'Competición'];
@@ -125,7 +126,10 @@ export default function BikeTab() {
           </section>
 
           <section className="card">
-            <h2>Historial</h2>
+            <div className="row between">
+              <h2>Historial</h2>
+              <GpxImport kind="bike" />
+            </div>
             <HistoryList
               empty="Aún no has apuntado ninguna salida."
               onRemove={(id) => removeItem('rides', id)}

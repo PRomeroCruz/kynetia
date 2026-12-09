@@ -201,7 +201,7 @@ input, textarea, select, [contenteditable='true'] { -webkit-user-select: text; u
 .wk-col small { font-size: 11px; text-align: center; white-space: nowrap; padding-bottom: 4px; }
 .wk-col.on small { color: var(--ink); font-weight: 700; }
 :root { --cmp-me: #b88a3e; --cmp-them: #6b84d9; }
-:root[data-theme='light'] { --cmp-me: #a8792a; --cmp-them: #4f67c4; }
+:root[data-theme='light'] { --cmp-me: #a8792a; --cmp-them: #4f67c4; } /* barras: no son texto */
 
 /* Retos */
 .chl { display: grid; gap: 10px; }

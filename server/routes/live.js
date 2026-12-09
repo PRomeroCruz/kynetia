@@ -3,6 +3,7 @@ import { query } from '../db.js';
 import { handle } from '../http.js';
 import { requireUser } from '../auth.js';
 import { pushConfigured } from '../push.js';
+import { today } from '../../src/lib/dates.js';
 import { sendToUser } from './push.js';
 
 /* =========================================================
@@ -82,7 +83,7 @@ router.get(
         [req.user.id]
       );
       // Retos que te han propuesto (para avisar al momento)
-      const ch = await query(`SELECT c.id, u.name FROM challenges c JOIN users u ON u.id = c.from_id WHERE c.to_id = $1 AND c.start_day + c.days > current_date`, [req.user.id]).catch(() => ({ rows: [] }));
+      const ch = await query(`SELECT c.id, u.name FROM challenges c JOIN users u ON u.id = c.from_id WHERE c.to_id = $1 AND c.start_day + c.days > $2::date`, [req.user.id, today()]).catch(() => ({ rows: [] }));
       friends = {
         sig: [...f.rows.map((r) => `${r.id}:${r.status}:${r.incoming ? 'i' : 'o'}`), ...ch.rows.map((c) => `c:${c.id}`)].sort().join('|'),
         challenges: ch.rows.map((c) => ({ id: c.id, name: c.name })),

@@ -455,3 +455,9 @@
     display: none;
   }
 }
+
+/* Hoy: sesión saltada que se puede mover */
+.missed-card { display: flex; align-items: center; gap: 14px; padding: 14px 18px; border-color: var(--accent-line); }
+.missed-card b { font-size: 15px; }
+.missed-actions { gap: 8px; flex: none; }
+@media (max-width: 640px) { .missed-card { flex-wrap: wrap; } .missed-actions { width: 100%; } .missed-actions .btn { flex: 1; } }
