@@ -131,6 +131,35 @@ const words = (text, table) => {
   return found;
 };
 
+/* Peticiones libres («más pierna», «sin saltos», «abdomen»): qué añadir o quitar a cada día */
+const REQ_WORDS = [
+  [/pierna|cuadricep|cuádricep|muslo/, 'add', 'squat', 'pierna'],
+  [/gl[uú]teo|culo|femoral|isquio/, 'add', 'hinge', 'glúteo y femoral'],
+  [/pecho|pectoral/, 'add', 'pushH', 'pecho'],
+  [/espalda|dorsal/, 'add', 'pullV', 'espalda'],
+  [/hombro|deltoide/, 'add', 'pushV', 'hombro'],
+  [/brazo|b[ií]ceps|tr[ií]ceps/, 'add', 'arms', 'brazos'],
+  [/abdom|abs\b|core|tableta/, 'add', 'core', 'abdomen'],
+  [/gemelo|pantorrilla/, 'add', 'calf', 'gemelos'],
+  [/sin saltos|no (puedo )?saltar|nada de saltos|sin impacto/, 'avoid', 'plyo', 'sin saltos'],
+  [/sin cardio|nada de cardio|no (quiero )?cardio/, 'avoid', 'cond', 'sin cardio']
+];
+export function parseRequest(text) {
+  const t = String(text || '').toLowerCase();
+  const out = { add: [], avoid: [], said: [] };
+  if (!t.trim()) return out;
+  // «sin X»: quitar, nunca añadir
+  REQ_WORDS.forEach(([re, kind, pat, label]) => {
+    if (!re.test(t)) return;
+    if (kind === 'add' && new RegExp(`(sin|nada de|no)\\s+(\\w+\\s+)?(${re.source})`).test(t)) return;
+    if (!out[kind].includes(pat)) {
+      out[kind].push(pat);
+      out.said.push(label);
+    }
+  });
+  return out;
+}
+
 /* Material y lesiones finales: lo marcado más lo que hayas escrito */
 export function withExtras(o) {
   const material = [...new Set([...(o.material || []), ...words(o.otroMaterial, MAT_WORDS)])];
@@ -189,13 +218,15 @@ export function generateTraining(input) {
   const circuit = o.objetivo === 'resistencia';
   const types = circuit ? Array(dias).fill('circuit') : SPLITS[dias];
   const adjSets = (s) => Math.max(2, s + (lvl === 'principiante' ? -1 : lvl === 'avanzado' ? 1 : 0));
+  const req = parseRequest(input.peticion);
 
   const days = types.map((type0, di) => {
     // Si una lesión o el material dejan el día sin su ejercicio principal (p. ej. empuje con hombro lesionado), pasa a cuerpo completo
     const type = options(DAY_TYPES[type0].pats[0], o).length ? type0 : 'full';
     const dt = DAY_TYPES[type];
     // Orden: lo específico del objetivo (saltos, agilidad) primero, luego fuerza, luego lo del deporte y el cardio al final
-    const pats = [...(goal.pre || []), ...dt.pats, ...sport.extra.filter((p, i) => i === di % sport.extra.length), ...(goal.post || [])];
+    // Lo que pides se mete antes del cardio final (para que quepa en tu tiempo); lo que no quieres, fuera
+    const pats = [...(goal.pre || []), ...dt.pats, ...req.add, ...sport.extra.filter((p, i) => i === di % sport.extra.length), ...(goal.post || [])].filter((p) => !req.avoid.includes(p));
     const used = new Set();
     const items = [];
     let time = 8; // calentamiento
@@ -209,7 +240,7 @@ export function generateTraining(input) {
       const [sets, reps, rest] = special || (isMain ? goal.main : goal.acc);
       const s = special ? sets : adjSets(sets);
       const cost = (s * (Math.min(rest, 240) + 45)) / 60;
-      if (time + cost > minutos && items.length >= 3) return;
+      if (time + cost > minutos && items.length >= 3 && !req.add.includes(pat)) return;
       used.add(n);
       time += cost;
       items.push({ n, sets: s, reps, rest: circuit && !special ? 30 : rest, note: pat === 'plyo' ? 'máxima potencia, para si pierdes altura' : pat === 'agility' ? 'pies rápidos, descansa andando' : isMain && lvl === 'principiante' ? 'aprende la técnica con poco peso' : '' });
@@ -223,6 +254,8 @@ export function generateTraining(input) {
     circuit ? 'Hazlo en circuito: un ejercicio detrás de otro con poco descanso; descansa 2 minutos al acabar cada vuelta.' : 'Calienta 5-8 minutos y haz 1-2 series suaves del primer ejercicio.',
     sport.tip,
     (o.lesiones || []).length ? `Hemos quitado los ejercicios que más cargan: ${(o.lesiones || []).map((l) => INJURIES[l]?.toLowerCase()).join(', ')}. Si algo molesta, para y consulta a un fisioterapeuta.` : null,
+    req.said.length ? `Lo que pediste: ${req.said.join(', ')}. ${req.add.length ? 'Cada día lleva un ejercicio más para eso.' : ''}`.trim() : null,
+    String(input.peticion || '').trim() && !req.said.length ? `Hemos leído «${String(input.peticion).trim().slice(0, 80)}», pero no sabemos ajustarlo solo: revisa la rutina y cambia lo que quieras al guardarla.` : null,
     String(input.otraLesion || '').trim() && !words(input.otraLesion, INJ_WORDS).length ? `Sobre «${String(input.otraLesion).trim().slice(0, 60)}»: no sabemos qué ejercicios cargan esa zona, así que revisa la rutina y cambia lo que te moleste.` : null
   ].filter(Boolean);
 

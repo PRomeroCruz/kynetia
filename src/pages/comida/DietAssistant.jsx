@@ -9,7 +9,7 @@ import { ALLERGENS, BUDGETS, DIETS, FOCUS, TIMES, generateDiet, rerollMeal, shop
 
 const fmt = (n) => Math.round(n).toLocaleString('es-ES');
 const label = (n) => n.replace(' (ml)', '');
-const DEFAULTS = { comidas: 5, enfoque: 'equilibrada', dieta: 'omnivora', tiempo: 'normal', presupuesto: 'medio', alergias: [], evitar: '' };
+const DEFAULTS = { comidas: 5, enfoque: 'equilibrada', dieta: 'omnivora', tiempo: 'normal', presupuesto: 'medio', alergias: [], evitar: '', peticion: '' };
 
 /**
  * Asistente de dieta: con tus calorías y lo que eliges (comidas al día, prioridad,
@@ -125,6 +125,11 @@ export default function DietAssistant({ onSent }) {
             Alimentos que no quieres (separados por comas)
             <input value={o.evitar} maxLength={120} placeholder="Por ejemplo: salmón, champiñones, garbanzos" onChange={(e) => set('evitar', e.target.value)} />
           </label>
+          <label className="assist-ask">
+            ¿Algo más que quieras?
+            <textarea rows={3} maxLength={300} value={o.peticion || ''} placeholder="Por ejemplo: sin lactosa, más proteína, algo rápido y barato, no me gusta el brócoli…" onChange={(e) => set('peticion', e.target.value)} />
+            <small className="mute">Lo aplicamos a tu dieta y te decimos qué hemos entendido.</small>
+          </label>
         </div>
         <button type="button" className="btn primary diet-go" onClick={() => make(seed)}>
           {plan ? 'Volver a generar con estos datos' : 'Generar mi dieta'}
@@ -153,6 +158,7 @@ export default function DietAssistant({ onSent }) {
               Otra propuesta
             </button>
           </div>
+          {plan.note && <p className="note assist-note">{plan.note}</p>}
           {plan.missing.length > 0 && <p className="note">Con esos filtros no hay opciones para: {plan.missing.join(', ')}. Quita alguna alergia o algún alimento a evitar.</p>}
 
           <ol className="diet-meals">

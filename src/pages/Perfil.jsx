@@ -846,7 +846,7 @@ export default function Perfil() {
                   </b>
                 </div>
               </div>
-              <p className="mute small no-margin about-copy">© 2026 Kynetia. Todos los derechos reservados.</p>
+              <p className="mute small about-copy">© 2026 Kynetia. Todos los derechos reservados.</p>
             </section>
 
           </div>

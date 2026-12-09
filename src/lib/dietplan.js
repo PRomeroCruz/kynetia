@@ -100,6 +100,44 @@ function rng(seed) {
   };
 }
 
+/* Peticiones libres para la dieta («sin lactosa», «vegetariana», «más proteína», «barato», «rápido»…) */
+const DIET_WORDS = [
+  [/sin lactosa|intoleran\w* a la lactosa|no (tomo|puedo) l[aá]cteos|sin l[aá]cteos/, (o) => ({ alergias: [...new Set([...(o.alergias || []), 'lactosa'])] }), 'sin lactosa'],
+  [/sin gluten|cel[ií]ac/, (o) => ({ alergias: [...new Set([...(o.alergias || []), 'gluten'])] }), 'sin gluten'],
+  [/sin huevo/, (o) => ({ alergias: [...new Set([...(o.alergias || []), 'huevo'])] }), 'sin huevo'],
+  [/sin frutos secos|alergi\w* a los frutos secos/, (o) => ({ alergias: [...new Set([...(o.alergias || []), 'frutos'])] }), 'sin frutos secos'],
+  [/sin marisco/, (o) => ({ alergias: [...new Set([...(o.alergias || []), 'marisco'])] }), 'sin marisco'],
+  [/vegan/, () => ({ dieta: 'vegana' }), 'vegana'],
+  [/vegetarian/, (o) => (o.dieta === 'vegana' ? {} : { dieta: 'vegetariana' }), 'vegetariana'],
+  [/sin cerdo|no como cerdo|halal/, (o) => (o.dieta && o.dieta !== 'omnivora' ? {} : { dieta: 'sinCerdo' }), 'sin cerdo'],
+  [/m[aá]s prote[ií]na|alta en prote[ií]na|ganar m[uú]sculo/, () => ({ enfoque: 'proteina' }), 'más proteína'],
+  [/m[aá]s hidratos|carbohidratos|rendimiento/, () => ({ enfoque: 'hidratos' }), 'más hidratos'],
+  [/poca grasa|baja en grasa|menos grasa/, () => ({ enfoque: 'bajaGrasa' }), 'baja en grasa'],
+  [/r[aá]pid|poco tiempo|sin cocinar|no tengo tiempo/, () => ({ tiempo: 'rapido' }), 'rápida de preparar'],
+  [/barat|econ[oó]mic|poco dinero|estudiante/, () => ({ presupuesto: 'bajo' }), 'económica']
+];
+/* Aplica lo que has escrito sobre las opciones elegidas; devuelve también qué se ha entendido */
+export function applyDietRequest(o) {
+  const t = String(o.peticion || '').toLowerCase();
+  let out = { ...o };
+  const said = [];
+  if (t.trim()) {
+    DIET_WORDS.forEach(([re, fn, label]) => {
+      if (re.test(t)) {
+        out = { ...out, ...fn(out) };
+        said.push(label);
+      }
+    });
+    // «no me gusta el salmón» / «odio las setas» → a la lista de alimentos que no quieres
+    const dislike = /(?:no me gusta(?:n)?|odio|no quiero)\s+(?:el |la |los |las )?([a-zñáéíóú ]{3,30})/.exec(t);
+    if (dislike) {
+      out.evitar = [out.evitar, dislike[1].trim()].filter(Boolean).join(', ');
+      said.push(`sin ${dislike[1].trim()}`);
+    }
+  }
+  return { o: out, said };
+}
+
 /** Platos que cumplen tus filtros, por tipo (B desayuno, S tentempié, M plato) */
 export function candidates(kind, o = {}) {
   const base = kind === 'B' ? BREAKFASTS : kind === 'S' ? SNACKS : MAINS;
@@ -152,18 +190,22 @@ const totalOf = (meals) => sum(meals.map((m) => ({ k: m.k || 0, p: m.p || 0, c: 
  * Genera un día de comidas.
  * @param {{kcal:number, comidas:number, enfoque:string, dieta:string, tiempo:string, presupuesto:string, alergias:string[], evitar:string, semilla:number}} o
  */
-export function generateDiet(o) {
+export function generateDiet(input) {
+  const { o, said } = applyDietRequest(input);
   const kcal = Math.max(1200, Math.min(5000, Number(o.kcal) || 2200));
   const split = MEAL_SPLITS[o.comidas] || MEAL_SPLITS[4];
   const focus = FOCUS[o.enfoque] || FOCUS.equilibrada;
   const rand = rng(Number(o.semilla) || 1);
   const used = new Set();
   const meals = split.map((slot) => buildMeal(slot, o, kcal, focus, used, rand));
-  return { meals, total: totalOf(meals), target: kcal, missing: meals.filter((m) => m.empty).map((m) => m.meal) };
+  const asked = String(input.peticion || '').trim();
+  const note = said.length ? `Lo que pediste: ${said.join(', ')}.` : asked ? `Hemos leído «${asked.slice(0, 80)}», pero no sabemos ajustarlo solo: cambia los platos que no te encajen con «Cambiar».` : '';
+  return { meals, total: totalOf(meals), target: kcal, missing: meals.filter((m) => m.empty).map((m) => m.meal), note };
 }
 
 /* Cambia solo una comida por otra opción distinta */
-export function rerollMeal(plan, i, o, seed) {
+export function rerollMeal(plan, i, input, seed) {
+  const { o } = applyDietRequest(input);
   const kcal = plan.target;
   const focus = FOCUS[o.enfoque] || FOCUS.equilibrada;
   const used = new Set(plan.meals.map((m) => m.n));

@@ -522,3 +522,20 @@ test('importar Hevy: agrupa por entreno, traduce nombres y no duplica', async ()
   assert.equal(again.workouts.length, 0);
   assert.equal(again.skipped, 2);
 });
+
+test('asistentes: lo que escribes cambia la rutina y la dieta', async () => {
+  const { parseRequest, generateTraining } = await import('../src/lib/trainplan.js');
+  assert.deepEqual(parseRequest('más pierna y abdomen, sin saltos'), { add: ['squat', 'core'], avoid: ['plyo'], said: ['pierna', 'abdomen', 'sin saltos'] });
+  assert.deepEqual(parseRequest('sin pecho').add, [], '«sin» nunca añade');
+  const r = generateTraining({ objetivo: 'hipertrofia', dias: 3, minutos: 45, material: ['gym'], lesiones: [], peticion: 'más brazos' });
+  assert.ok(r.tips.some((t) => t.includes('brazos')));
+  const { applyDietRequest, generateDiet, FOODS } = { ...(await import('../src/lib/dietplan.js')), ...(await import('../src/data/foods.js')) };
+  const a = applyDietRequest({ peticion: 'Soy vegetariano, sin lactosa, algo barato. No me gusta el brócoli' });
+  assert.equal(a.o.dieta, 'vegetariana');
+  assert.deepEqual(a.o.alergias, ['lactosa']);
+  assert.equal(a.o.presupuesto, 'bajo');
+  assert.equal(a.o.evitar, 'brócoli');
+  assert.match(generateDiet({ kcal: 2500, comidas: 4, peticion: 'más proteína' }).note, /más proteína/);
+  assert.ok(FOODS.length >= 600 && FOODS.length <= 750, `entre 600 y 750 alimentos (${FOODS.length})`);
+  assert.equal(new Set(FOODS.map((f) => f.n.toLowerCase())).size, FOODS.length, 'sin repetidos');
+});

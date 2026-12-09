@@ -391,4 +391,4 @@
 .import-help summary { cursor: pointer; font-weight: 700; font-size: 14px; }
 .import-help ul { margin: 10px 0 0; padding-left: 18px; display: grid; gap: 8px; color: var(--mute); font-size: 13.5px; line-height: 1.5; }
 .import-help b { color: var(--ink); }
-.about-copy { margin-top: 16px; }
+.about-copy { margin: 22px 0 0; padding-top: 16px; border-top: 1px solid var(--line); }

@@ -1,5 +1,10 @@
 # Cambios
 
+## 1.23.0 · 9 dic 2026
+- **683 alimentos** (antes 377): más verdura, fruta, carnes, pescado y marisco, lácteos y quesos, panes y cereales, legumbres, frutos secos, salsas, dulces, platos caseros y preparados, bebidas y nutrición deportiva, sin repetidos (`src/data/foods-world.js`).
+- **«¿Algo más que quieras?» en los dos asistentes**: se escribe libremente y se aplica. En entreno entiende zonas para reforzar («más pierna y abdomen»: un ejercicio más cada día) y lo que no quieres («sin saltos», «sin cardio»). En dieta entiende «sin lactosa», «sin gluten», «vegetariana», «más proteína», «rápido», «barato» o «no me gusta el brócoli». Siempre te dice qué ha entendido.
+- **Sobre Kynetia**: el «© 2026 Kynetia» con más aire y separado por una línea.
+
 ## 1.22.0 · 9 dic 2026
 - **Traer tus datos** (Perfil → Datos y copia): tarjetas para Hevy, Strava / Garmin / tu reloj (GPX, va solo a carrera o a bici) y copia de Kynetia, con instrucciones para sacar cada archivo.
 - **Franja «Entrenando»**: una sola fila (entreno, tiempo, series y «Volver») que se pega justo bajo la cabecera, entera, también en el iPhone (antes quedaba medio tapada y se veía una línea).
