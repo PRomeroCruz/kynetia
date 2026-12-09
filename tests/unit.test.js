@@ -539,3 +539,35 @@ test('asistentes: lo que escribes cambia la rutina y la dieta', async () => {
   assert.ok(FOODS.length >= 600 && FOODS.length <= 750, `entre 600 y 750 alimentos (${FOODS.length})`);
   assert.equal(new Set(FOODS.map((f) => f.n.toLowerCase())).size, FOODS.length, 'sin repetidos');
 });
+
+test('código de barras: lee EAN-13 y UPC-A en una imagen con ruido, sombra y al revés', async () => {
+  const { decodeRow, renderEan13, checksumOk, decodeImage } = await import('../src/lib/barcode.js');
+  assert.equal(checksumOk('8410188012092'), true);
+  assert.equal(checksumOk('8410188012093'), false);
+  // Pseudoaleatorio fijo para que la prueba siempre dé lo mismo
+  let seed = 7;
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  for (const code of ['8410188012092', '5449000000996', '0012345678905']) {
+    const base = renderEan13(code, 3);
+    const n = Math.round(base.length * 1.37); // escala no entera, como en una foto
+    const row = Uint8Array.from({ length: n }, (_, i) => Math.max(0, Math.min(255, base[Math.floor((i * base.length) / n)] + (rnd() - 0.5) * 60 + i * 0.08)));
+    assert.equal(decodeRow(row), code);
+    assert.equal(decodeRow(Uint8Array.from([...row].reverse())), code, 'también boca abajo');
+  }
+  // Imagen completa (RGBA): el código ocupa las líneas centrales
+  const line = renderEan13('8480000123459', 3);
+  const w = line.length;
+  const h = 40;
+  const data = new Uint8ClampedArray(w * h * 4);
+  for (let y = 0; y < h; y += 1) for (let x = 0; x < w; x += 1) data.set([line[x], line[x], line[x], 255], (y * w + x) * 4);
+  assert.equal(decodeImage({ width: w, height: h, data }), '8480000123459');
+  assert.equal(decodeRow(Uint8Array.from({ length: 300 }, () => 200)), null, 'sin código no inventa nada');
+});
+
+test('Open Food Facts: producto → alimento por 100 g', async () => {
+  const { offToFood } = await import('../src/lib/openfood.js');
+  const f = offToFood({ product_name: 'Yogur natural', brands: 'Hacendado,Mercadona', quantity: '4 x 125 g', serving_quantity: 125, nutriments: { 'energy-kcal_100g': 61.3, proteins_100g: 3.6, carbohydrates_100g: 4.8, fat_100g: 3.1 } }, '8480000123459');
+  assert.deepEqual(f, { n: 'Yogur natural (Hacendado)', k: 61, p: 3.6, c: 4.8, f: 3.1, g: 125, ean: '8480000123459' });
+  assert.equal(offToFood({ product_name: 'Agua', quantity: '1,5 l', nutriments: { energy_100g: 0 } }, '1').n, 'Agua (ml)');
+  assert.equal(offToFood({ product_name: 'Sin datos', nutriments: {} }, '1'), null);
+});

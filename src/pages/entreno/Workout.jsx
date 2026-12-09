@@ -53,6 +53,13 @@ export default function Workout() {
   const [history, setHistory] = useState(null);
   const [pr, setPr] = useState(null);
 
+  // Sin cobertura en el gimnasio: se avisa al empezar de que todo se guarda en el móvil
+  useEffect(() => {
+    if (!draft?.start || Date.now() - draft.start > 5000) return;
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) notify('Sin conexión: el entreno se guarda en el móvil y se sube solo cuando vuelva la cobertura');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [draft?.start]);
+
   // El aviso de récord se va solo a los 4,5 s
   useEffect(() => {
     if (!pr) return undefined;
@@ -134,6 +141,8 @@ export default function Workout() {
     setDraft(null);
     notify(records.length ? `Sesión guardada. Récord en ${records.slice(0, 2).join(' y ')}` : 'Sesión guardada');
     finishedNotice(draft, ex, records);
+    // Confirmación de que ha llegado a tu cuenta (o de que se subirá al volver la conexión)
+    window.dispatchEvent(new Event('kynetia-await-upload'));
   }
 
   function addExercise(n) {

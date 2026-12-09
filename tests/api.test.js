@@ -120,3 +120,10 @@ test('amigos: retos con marcador y privacidad por deporte', { skip }, async () =
   [s, j] = await call('a', 'GET', '/api/friends');
   assert.equal(j.challenges.length, 0);
 });
+
+test('código de barras: valida el número antes de consultar la base de datos de productos', { skip }, async () => {
+  let [s] = await call('a', 'GET', '/api/food/barcode/12ab');
+  assert.equal(s, 400);
+  [s] = await call('anon', 'GET', '/api/food/barcode/8410188012092');
+  assert.equal(s, 401, 'hace falta sesión');
+});

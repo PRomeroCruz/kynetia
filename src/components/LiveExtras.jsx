@@ -2,6 +2,35 @@ import { useEffect, useRef, useState } from 'react';
 import { useAccount } from '../store/AccountContext.jsx';
 import { useStore } from '../store/StoreContext.jsx';
 
+/* Tras guardar un entreno: avisa cuando ya está subido a tu cuenta, o de que espera a la conexión */
+export function UploadWatcher() {
+  const { user, sync } = useAccount();
+  const { notify } = useStore();
+  const waiting = useRef(false);
+  const warned = useRef(false);
+  useEffect(() => {
+    const on = () => {
+      waiting.current = true;
+      warned.current = false;
+    };
+    window.addEventListener('kynetia-await-upload', on);
+    return () => window.removeEventListener('kynetia-await-upload', on);
+  }, []);
+  useEffect(() => {
+    if (!waiting.current || !user) return;
+    if (sync.status === 'saved') {
+      // «saved» llega después de «saving»: la sesión ya está en el servidor
+      waiting.current = false;
+      notify('Entreno subido a tu cuenta');
+    } else if ((sync.status === 'offline' || sync.status === 'error') && !warned.current) {
+      warned.current = true;
+      notify('Entreno guardado en el móvil. Se subirá solo cuando vuelva la conexión');
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sync.status, sync.at]);
+  return null;
+}
+
 /* Avisa al momento cuando un amigo se conecta o te invita (llega con el pulso de cada 4 s) */
 export function FriendWatcher() {
   const { friendsLive } = useAccount();

@@ -116,6 +116,7 @@ Todas las rutas empiezan por `/api` y responden JSON.
 | GET · POST | `/friends` | Tu código, tus amigos con su resumen e invitaciones; invitar con código o correo |
 | POST · DELETE | `/friends/:id/accept` · `/friends/:id` | Aceptar una invitación; quitar amigo, rechazar o cancelar |
 | POST · DELETE | `/friends/challenges` · `/friends/challenges/:id` | Proponer un reto a un amigo; quitarlo (cualquiera de los dos) |
+| GET | `/food/barcode/:código` | Producto del súper por su código de barras (Open Food Facts, con caché en memoria) |
 | GET | `/cron/morning` · `/cron/reminders` · `/cron/evening` | Avisos push: 9 h el entreno del día, 17 h lo que falta y 20 h si queda una sesión sin apuntar (los invoca Vercel) |
 
 ## Base de datos
@@ -170,6 +171,7 @@ erDiagram
 - **Aviso de fin de descanso por dos vías.** El servidor manda un push a la hora exacta y, si no hay push, el propio navegador programa un aviso al pasar la app a segundo plano.
 - **Carga por partes.** Cada sección, cada pestaña de Entreno y los asistentes se descargan al abrirlos, para que la primera carga en el móvil sea ligera.
 - **Estilos en 29 archivos** (`src/styles/partes/`), cargados en orden desde `src/styles/index.js`: el orden importa porque lo de abajo manda.
+- **Lector de códigos de barras propio.** Safari (iPhone) no trae `BarcodeDetector`; el lector lee varias líneas de la imagen de la cámara, mide las barras y comprueba el dígito de control. Donde el navegador sí lo trae (Android), se usa el suyo. La consulta a Open Food Facts pasa por el servidor para identificarse como piden sus normas.
 - **Importaciones sin librerías.** GPX (carrera y bici) y CSV de Hevy se leen con código propio y tienen sus pruebas.
 
 ## Accesibilidad

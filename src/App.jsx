@@ -17,7 +17,7 @@ import { notifyPending } from './lib/reminders.js';
 const IDS = SECTIONS.map((s) => s.id);
 
 /* El buscador (Ctrl K) y la bienvenida de usuarios nuevos se descargan solo si hacen falta */
-import { FriendWatcher, PullToRefresh } from './components/LiveExtras.jsx';
+import { FriendWatcher, PullToRefresh, UploadWatcher } from './components/LiveExtras.jsx';
 const CommandPalette = lazy(() => import('./components/CommandPalette.jsx'));
 const Welcome = lazy(() => import('./components/Welcome.jsx'));
 const Tour = lazy(() => import('./components/Tour.jsx'));
@@ -161,6 +161,7 @@ export default function App() {
       <RestTimer />
       <ConflictDialog />
       <FriendWatcher />
+      <UploadWatcher />
       <PullToRefresh />
       <Suspense fallback={null}>
         {!state.settings.onboarded && route !== 'acceso' && !hasAnyData(state) && <Welcome route={route} />}

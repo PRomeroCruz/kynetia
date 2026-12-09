@@ -1,4 +1,6 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
+import { api } from '../../lib/api.js';
+import BarcodeScanner from '../../components/BarcodeScanner.jsx';
 import { useStore } from '../../store/StoreContext.jsx';
 import { addDays, today } from '../../lib/dates.js';
 import { allFoods, findFood, portion, recentFoods, unitOf } from '../../lib/nutrition.js';
@@ -42,7 +44,7 @@ const words = (s) =>
     .split(/[^a-z0-9]+/)
     .filter(Boolean)
     .map(stem);
-function searchFoods(list, query) {
+export function searchFoods(list, query) {
   const qw = words(query);
   const qn = norm(query);
   if (!qw.length) return [];
@@ -68,7 +70,15 @@ const norm = (s) =>
     .replace(/[^a-z0-9]/g, '');
 
 export default function FoodSearch({ meal, onAdd }) {
-  const { state, setState, notify } = useStore();
+  const { state, setState, updateSettings, notify } = useStore();
+  const [scan, setScan] = useState(false);
+  const favs = state.settings?.favFoods || [];
+  const isFav = (n) => favs.includes(n);
+  const toggleFav = (n) => {
+    updateSettings({ favFoods: isFav(n) ? favs.filter((x) => x !== n) : [n, ...favs].slice(0, 24) });
+    notify(isFav(n) ? 'Quitado de favoritos' : 'Añadido a favoritos');
+  };
+  const favFoods = favs.map((n) => findFood(state, n)).filter(Boolean);
   const [query, setQuery] = useState('');
   const [picked, setPicked] = useState(null);
   const [grams, setGrams] = useState('');
@@ -94,11 +104,37 @@ export default function FoodSearch({ meal, onAdd }) {
     setPicked(null);
   }
 
+  /* Código de barras → Open Food Facts → alimento propio listo para apuntar */
+  const onCode = useCallback(
+    async (code) => {
+      setScan(false);
+      const known = state.customFoods.find((x) => x.ean === code);
+      if (known) return pick(known);
+      notify('Buscando el producto…');
+      try {
+        const r = await api(`/food/barcode/${code}`);
+        if (r.found) {
+          setState((s) => ({ ...s, customFoods: [r.food, ...s.customFoods.filter((x) => x.ean !== code && x.n !== r.food.n)] }));
+          pick(r.food);
+          notify(`Encontrado: ${r.food.n}`);
+        } else {
+          setCustom({ ...EMPTY_CUSTOM, n: `Producto ${code}`, ean: code });
+          setCustomOpen(true);
+          notify(r.partial ? 'Está, pero sin valores nutricionales: cópialos de la etiqueta' : 'No está en la base de datos: copia los valores de la etiqueta');
+        }
+      } catch (err) {
+        notify(err.message || 'No se ha podido buscar el producto');
+      }
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [state.customFoods]
+  );
+
   function createFood(e) {
     e.preventDefault();
     const n = custom.n.trim();
     if (!n) return notify('Ponle un nombre');
-    const food = { n, k: toNum(custom.k) || 0, p: toNum(custom.p) || 0, c: toNum(custom.c) || 0, f: toNum(custom.f) || 0, g: toNum(custom.g) || 100 };
+    const food = { n, k: toNum(custom.k) || 0, p: toNum(custom.p) || 0, c: toNum(custom.c) || 0, f: toNum(custom.f) || 0, g: toNum(custom.g) || 100, ...(custom.ean ? { ean: custom.ean } : {}) };
     setState((s) => ({ ...s, customFoods: [food, ...s.customFoods.filter((x) => x.n !== n)] }));
     setCustom(EMPTY_CUSTOM);
     setCustomOpen(false);
@@ -108,6 +144,18 @@ export default function FoodSearch({ meal, onAdd }) {
 
   return (
     <>
+      {favFoods.length > 0 && (
+        <>
+          <p className="eyebrow food-chips-label">Favoritos</p>
+          <div className="chips fav-chips">
+            {favFoods.map((f) => (
+              <button key={f.n} type="button" onClick={() => onAdd({ n: f.n, g: f.g || 100, ...portion(f, f.g || 100) })}>
+                {f.n} · {f.g || 100} {unitOf(f.n)}
+              </button>
+            ))}
+          </div>
+        </>
+      )}
       {recents.length > 0 && (
         <>
           <div className="chips">
@@ -124,16 +172,28 @@ export default function FoodSearch({ meal, onAdd }) {
               </button>
             ))}
           </div>
-          <p className="mute small">Recientes: un toque y se añaden con la misma cantidad.</p>
+          <p className="mute small">Recientes: un toque y se añaden con la misma cantidad. Marca con ★ lo que comes siempre.</p>
         </>
       )}
 
-      <input type="search" placeholder="Busca: pollo, avena, arroz…" aria-label="Buscar alimento" value={query} onChange={(e) => { setQuery(e.target.value); setPicked(null); }} />
+      <div className="food-search-row">
+        <input type="search" placeholder="Busca: pollo, avena, arroz…" aria-label="Buscar alimento" value={query} onChange={(e) => { setQuery(e.target.value); setPicked(null); }} />
+        <button type="button" className="btn scan-btn" onClick={() => setScan(true)} aria-label="Escanear código de barras">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+            <path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8v8M10 8v8M13 8v8M17 8v8" />
+          </svg>
+          <span>Escanear</span>
+        </button>
+      </div>
+      {scan && <BarcodeScanner onCode={onCode} onClose={() => setScan(false)} />}
       {results.length > 0 && (
         <div className="results">
           {results.map((f) => (
             <button key={f.n} type="button" onClick={() => pick(f)}>
-              <span>{f.n}</span>
+              <span>
+                {isFav(f.n) && <i className="fav-star" aria-label="favorito">★ </i>}
+                {f.n}
+              </span>
               <span className="mute small">
                 {f.k} kcal · {f.p.toLocaleString('es-ES')} g prot / 100 g
               </span>
@@ -160,11 +220,16 @@ export default function FoodSearch({ meal, onAdd }) {
 
       {picked && (
         <form className="form form-grid picked" onSubmit={addPicked}>
-          <div className="full">
+          <div className="full row between picked-head">
+            <span>
             <b>{picked.n}</b>{' '}
             <span className="mute small">
               {picked.k} kcal · P {picked.p.toLocaleString('es-ES')} · H {picked.c.toLocaleString('es-ES')} · G {picked.f.toLocaleString('es-ES')} por 100 {unitOf(picked.n)}
             </span>
+            </span>
+            <button type="button" className={`fav-btn ${isFav(picked.n) ? 'on' : ''}`} aria-pressed={isFav(picked.n)} aria-label={isFav(picked.n) ? 'Quitar de favoritos' : 'Añadir a favoritos'} onClick={() => toggleFav(picked.n)}>
+              ★
+            </button>
           </div>
           <label>
             {unitOf(picked.n) === 'ml' ? 'Mililitros' : 'Gramos'}

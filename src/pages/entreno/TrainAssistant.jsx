@@ -158,7 +158,14 @@ export default function TrainAssistant({ onStarted }) {
             <input value={o.otraLesion || ''} maxLength={120} placeholder="¿Otra? Por ejemplo: tendinitis en el codo" aria-label="Otra lesión o molestia" onChange={(e) => set('otraLesion', e.target.value)} />
           </div>
           <label className="assist-ask">
-            ¿Algo más que quieras?
+            <span className="row between assist-ask-head">
+              ¿Algo más que quieras?
+              {state.settings.trainPrefs?.peticion && o.peticion === state.settings.trainPrefs.peticion && (
+                <button type="button" className="link-btn" onClick={() => set('peticion', '')}>
+                  Es lo de la última vez · Borrar
+                </button>
+              )}
+            </span>
             <textarea rows={3} maxLength={300} value={o.peticion || ''} placeholder="Por ejemplo: más pierna y abdomen, sin saltos, que el viernes sea más corto…" onChange={(e) => set('peticion', e.target.value)} />
             <small className="mute">Lo tenemos en cuenta al montar la rutina y te decimos qué hemos cambiado.</small>
           </label>

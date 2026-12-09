@@ -1,5 +1,12 @@
 # Cambios
 
+## 1.24.0 · 9 dic 2026
+- **Escanear el código de barras** (Comida → Buscar → «Escanear»): con la cámara o escribiendo el número. Los datos vienen de Open Food Facts a través de nuestro servidor (`/api/food/barcode/:código`) y el producto queda guardado como alimento propio. En el iPhone, que no trae lector de códigos en el navegador, se usa un lector EAN-13/EAN-8/UPC-A propio (`src/lib/barcode.js`).
+- **Favoritos**: estrella en cada alimento; los favoritos salen arriba del buscador y se apuntan de un toque con su ración.
+- **Recetas propias** (Comida → Mis comidas → «Crear una receta propia»): ingredientes con sus gramos y cuántas raciones salen; se guarda una ración lista para apuntar.
+- **Los asistentes recuerdan lo que pediste** la última vez («Es lo de la última vez · Borrar»).
+- **Entreno sin cobertura**: aviso al empezar si no hay conexión y, al terminar, confirmación de que el entreno se ha subido a tu cuenta (o de que se subirá al volver la conexión).
+
 ## 1.23.0 · 9 dic 2026
 - **683 alimentos** (antes 377): más verdura, fruta, carnes, pescado y marisco, lácteos y quesos, panes y cereales, legumbres, frutos secos, salsas, dulces, platos caseros y preparados, bebidas y nutrición deportiva, sin repetidos (`src/data/foods-world.js`).
 - **«¿Algo más que quieras?» en los dos asistentes**: se escribe libremente y se aplica. En entreno entiende zonas para reforzar («más pierna y abdomen»: un ejercicio más cada día) y lo que no quieres («sin saltos», «sin cardio»). En dieta entiende «sin lactosa», «sin gluten», «vegetariana», «más proteína», «rápido», «barato» o «no me gusta el brócoli». Siempre te dice qué ha entendido.

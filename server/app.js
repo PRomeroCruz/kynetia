@@ -5,6 +5,7 @@ import adminRoutes from './routes/admin.js';
 import pushRoutes, { cron, cronEvening, cronMorning } from './routes/push.js';
 import liveRoutes from './routes/live.js';
 import friendRoutes from './routes/friends.js';
+import foodRoutes from './routes/food.js';
 import { loadUser } from './auth.js';
 import { HttpError } from './http.js';
 import { rateLimit } from './rate-limit.js';
@@ -57,6 +58,7 @@ export function createApp() {
   app.use('/api/push', pushRoutes);
   app.use('/api/live', liveRoutes);
   app.use('/api/friends', friendRoutes);
+  app.use('/api/food', foodRoutes);
   app.get('/api/cron/reminders', cron);
   app.get('/api/cron/morning', cronMorning);
   app.get('/api/cron/evening', cronEvening);

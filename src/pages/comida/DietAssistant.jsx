@@ -126,7 +126,14 @@ export default function DietAssistant({ onSent }) {
             <input value={o.evitar} maxLength={120} placeholder="Por ejemplo: salmón, champiñones, garbanzos" onChange={(e) => set('evitar', e.target.value)} />
           </label>
           <label className="assist-ask">
-            ¿Algo más que quieras?
+            <span className="row between assist-ask-head">
+              ¿Algo más que quieras?
+              {state.settings.dietPrefs?.peticion && o.peticion === state.settings.dietPrefs.peticion && (
+                <button type="button" className="link-btn" onClick={() => set('peticion', '')}>
+                  Es lo de la última vez · Borrar
+                </button>
+              )}
+            </span>
             <textarea rows={3} maxLength={300} value={o.peticion || ''} placeholder="Por ejemplo: sin lactosa, más proteína, algo rápido y barato, no me gusta el brócoli…" onChange={(e) => set('peticion', e.target.value)} />
             <small className="mute">Lo aplicamos a tu dieta y te decimos qué hemos entendido.</small>
           </label>

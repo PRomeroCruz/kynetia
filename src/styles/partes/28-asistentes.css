@@ -269,3 +269,4 @@ input, textarea, select, [contenteditable='true'] { -webkit-user-select: text; u
 .assist-ask textarea { resize: vertical; min-height: 76px; font: inherit; font-weight: 400; color: var(--ink); }
 .assist-ask small { font-weight: 400; font-size: 12px; }
 .assist-note { margin-top: 10px; }
+.assist-ask-head { gap: 8px; } .assist-ask-head .link-btn { font-size: 12px; font-weight: 600; }
