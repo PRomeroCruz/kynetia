@@ -82,7 +82,7 @@ export default function WeightChart({ data }) {
               {formatShort(p.d)}
             </text>
           ))}
-          <path d={geo.line} className="trend" />
+          <path d={geo.line} className="trend draw" pathLength="1" />
           {geo.pts.map((p) => (
             <circle key={p.d} cx={p.x} cy={p.yp} r="4" className="dot" />
           ))}

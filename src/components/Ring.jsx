@@ -28,7 +28,8 @@ export default function Ring({ value, size = 120, stroke = 12, children }) {
           strokeLinecap="round"
           strokeDasharray={`${c * v} ${c}`}
           transform={`rotate(-90 ${size / 2} ${size / 2})`}
-          style={{ transition: 'stroke-dasharray .5s ease' }}
+          className="ring-val"
+          style={{ transition: 'stroke-dasharray .5s ease', '--c': `${c}` }}
         />
         )}
       </svg>

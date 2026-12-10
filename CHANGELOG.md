@@ -1,5 +1,9 @@
 # Cambios
 
+## 1.25.0 · 10 dic 2026
+- **Movimiento al estilo de los dashboards modernos**: los bloques de cada pantalla entran escalonados con un ligero desenfoque que se aclara; las barras de las gráficas crecen desde abajo una tras otra; los anillos (misión, preparación) se dibujan; las líneas de peso y tendencias se trazan; en ordenador, lo que se puede tocar se levanta un poco al pasar el ratón.
+- Todo se apaga con «Reducir movimiento» del móvil y no retrasa nada: se puede tocar desde el primer momento.
+
 ## 1.24.0 · 9 dic 2026
 - **Escanear el código de barras** (Comida → Buscar → «Escanear»): con la cámara o escribiendo el número. Los datos vienen de Open Food Facts a través de nuestro servidor (`/api/food/barcode/:código`) y el producto queda guardado como alimento propio. En el iPhone, que no trae lector de códigos en el navegador, se usa un lector EAN-13/EAN-8/UPC-A propio (`src/lib/barcode.js`).
 - **Favoritos**: estrella en cada alimento; los favoritos salen arriba del buscador y se apuntan de un toque con su ración.

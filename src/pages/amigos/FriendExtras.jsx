@@ -45,8 +45,8 @@ export function WeekChart({ mine = [], theirs = [], name }) {
         {weeks.map((w, i) => (
           <button type="button" key={w} className={`wk-col ${hover === i ? 'on' : ''}`} onMouseEnter={() => setHover(i)} onFocus={() => setHover(i)} onClick={() => setHover(i)} aria-label={`Semana del ${formatShort(w)}: tú ${mine[i] ?? 0}, ${name} ${theirs[i] ?? 0}`}>
             <span className="wk-pair">
-              <i className="me" style={{ height: `${((mine[i] || 0) / max) * 100}%` }} />
-              <i className="them" style={{ height: `${((theirs[i] || 0) / max) * 100}%` }} />
+              <i className="me" style={{ height: `${((mine[i] || 0) / max) * 100}%`, animationDelay: `${i * 40}ms` }} />
+              <i className="them" style={{ height: `${((theirs[i] || 0) / max) * 100}%`, animationDelay: `${i * 40 + 20}ms` }} />
             </span>
             <small>{i === 7 ? 'Esta' : formatShort(w).replace('.', '')}</small>
           </button>

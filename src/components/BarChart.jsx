@@ -48,7 +48,7 @@ export default function BarChart({ data, unit = '', format = (n) => n.toLocaleSt
             return (
               <g key={p.label} onPointerEnter={() => setHover({ ...p, x: cx })}>
                 <rect x={cx - step / 2} y={PAD.t} width={step} height={H - PAD.t - PAD.b} fill="transparent" />
-                {v > 0 && <path d={roundTop(cx - bw / 2, top, bw, y(0) - top)} className={`bar ${p.current ? 'current' : ''} ${hover?.label === p.label ? 'hl' : ''}`} />}
+                {v > 0 && <path d={roundTop(cx - bw / 2, top, bw, y(0) - top)} className={`bar ${p.current ? 'current' : ''} ${hover?.label === p.label ? 'hl' : ''}`} style={{ animationDelay: `${i * 35}ms` }} />}
                 {p.target != null && <line x1={cx - bw / 2 - 3} x2={cx + bw / 2 + 3} y1={y(p.target)} y2={y(p.target)} className="target" />}
                 {showLabel && (
                   <text x={cx} y={H - 8} textAnchor="middle" className="axis">

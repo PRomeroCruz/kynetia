@@ -60,7 +60,7 @@ export default function LineChart({ data, unit = '', label = 'Valor' }) {
             {formatShort(geo.pts.at(-1).d)}
           </text>
           <path d={geo.area} fill="url(#area-fill)" />
-          <path d={geo.line} className="trend" />
+          <path d={geo.line} className="trend draw" pathLength="1" />
           {geo.pts.map((p) => (
             <circle key={p.d + p.v} cx={p.x} cy={p.y} r="4" className="trend-dot" />
           ))}

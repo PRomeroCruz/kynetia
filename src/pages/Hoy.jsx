@@ -429,7 +429,7 @@ function ReadyPanel({ state, day, isToday, dayLabel, h, plan, setHabit, side = f
         <div className="ready-score">
           <svg viewBox="0 0 120 120" className="ready-ring" aria-hidden="true">
             <circle cx="60" cy="60" r={R} className="ready-track" />
-            <circle cx="60" cy="60" r={R} className="ready-val" strokeDasharray={C} strokeDashoffset={C * (1 - r.score / 100)} />
+            <circle cx="60" cy="60" r={R} className="ready-val" strokeDasharray={C} strokeDashoffset={C * (1 - r.score / 100)} style={{ '--c': `${C}` }} />
           </svg>
           <div className="ready-num">
             <b>{r.score}</b>
