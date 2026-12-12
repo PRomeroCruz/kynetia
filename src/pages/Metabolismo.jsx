@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import WeightChart from '../components/WeightChart.jsx';
 import Measures from './metabolismo/Measures.jsx';
 import { useStore } from '../store/StoreContext.jsx';
-import { addDays, diffDays, today } from '../lib/dates.js';
+import { addDays, diffDays, today, formatShort } from '../lib/dates.js';
 import { currentWeight } from '../lib/nutrition.js';
 import { toNum } from '../lib/training.js';
 import Icon from '../components/Icon.jsx';
@@ -64,7 +64,9 @@ export default function Metabolismo() {
   const chart = trend(list).filter((p) => diffDays(p.d, today()) <= 90);
   const last7 = list.filter((p) => diffDays(p.d, today()) < 7);
   const avg7 = last7.length ? last7.reduce((a, p) => a + p.peso, 0) / last7.length : null;
-  const month = list.filter((p) => p.d <= addDays(today(), -28)).at(-1);
+  // Cambio en 4 semanas; si aún no llevas 4 semanas, desde tu primer pesaje
+  const month = list.filter((p) => p.d <= addDays(today(), -28)).at(-1) || (list.length > 1 && list[0].d < today() ? list[0] : null);
+  const sinceLabel = month && month.d > addDays(today(), -28) ? `desde el ${formatShort(month.d)}` : 'en 4 semanas';
 
   function saveData(e) {
     e.preventDefault();
@@ -252,7 +254,7 @@ export default function Metabolismo() {
           </div>
           <div>
             <b>{month && w ? `${w - month.peso >= 0 ? '+' : ''}${kg(w - month.peso)}` : '—'}</b>
-            <small>en 4 semanas</small>
+            <small>{sinceLabel}</small>
           </div>
           <div>
             <b>{w && s.altura ? kg(w / (s.altura / 100) ** 2) : '—'}</b>

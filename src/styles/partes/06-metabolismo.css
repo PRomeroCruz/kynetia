@@ -356,8 +356,13 @@
   border: 1px solid var(--line-2);
   font-size: 12px;
   white-space: nowrap;
+  width: max-content; /* si no, cerca del borde derecho el navegador la estrecha */
   pointer-events: none;
+  z-index: 2;
 }
+/* Cerca de los bordes, la etiqueta se abre hacia dentro de la gráfica */
+.chart-tip.right { transform: translateX(calc(-100% - 10px)); }
+.chart-tip.left { transform: translateX(10px); }
 
 /* =========================================================
    Arreglo: casilla de fecha

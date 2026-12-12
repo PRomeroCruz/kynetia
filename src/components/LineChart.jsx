@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useWidth } from '../hooks/useWidth.js';
+import { tipSide } from '../lib/chart.js';
 import { diffDays, formatShort } from '../lib/dates.js';
 
 const H = 200;
@@ -67,7 +68,7 @@ export default function LineChart({ data, unit = '', label = 'Valor' }) {
           {hover && <line x1={hover.x} x2={hover.x} y1={PAD.t} y2={H - PAD.b} className="cross" />}
         </svg>
         {hover && (
-          <div className="chart-tip" style={{ left: `${(hover.x / W) * 100}%` }}>
+          <div className={`chart-tip ${tipSide(hover.x / W)}`} style={{ left: `${(hover.x / W) * 100}%` }}>
             <b>{formatShort(hover.d)}</b>
             <span>
               {label}: {f1(hover.v)} {unit}

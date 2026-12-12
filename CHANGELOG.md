@@ -1,5 +1,10 @@
 # Cambios
 
+## 1.25.2 · 12 dic 2026
+- **Gráficas**: la etiqueta que sale al tocar un punto ya no se corta en los bordes; cerca del borde derecho se abre hacia la izquierda y viceversa (peso, tendencias y barras).
+- **Peso**: si aún no llevas 4 semanas pesándote, el cambio se cuenta desde tu primer pesaje («desde el 2 dic») en vez de salir «—».
+- Instrucciones de exportación de Hevy y Strava más claras en Perfil → Datos y copia.
+
 ## 1.25.1 · 10 dic 2026
 - **Avisos («Carrera borrada · Deshacer»)**: en una sola línea, centrados y con el botón bien separado. Antes el navegador los estrechaba a media pantalla y partía el texto; además ahora salen justo bajo la cabecera también en el iPhone.
 

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { tipSide } from '../lib/chart.js';
 import { diffDays, formatShort } from '../lib/dates.js';
 
 const H = 240;
@@ -94,7 +95,7 @@ export default function WeightChart({ data }) {
           )}
         </svg>
         {hover && (
-          <div className="chart-tip" style={{ left: `${(hover.x / W) * 100}%` }}>
+          <div className={`chart-tip ${tipSide(hover.x / W)}`} style={{ left: `${(hover.x / W) * 100}%` }}>
             <b>{formatShort(hover.d)}</b>
             <span>Pesaje: {nf(hover.peso)} kg</span>
             <span>Tendencia: {nf(hover.media)} kg</span>

@@ -801,10 +801,10 @@ export default function Perfil() {
                 <summary>Cómo sacar los archivos</summary>
                 <ul>
                   <li>
-                    <b>Hevy:</b> Perfil → Ajustes → Exportar e importar datos → Exportar entrenamientos. Te llega un archivo .csv.
+                    <b>Hevy:</b> en la app, Perfil → Ajustes (rueda dentada) → Exportar e importar datos → Exportar datos → «Exportar entrenamientos». Guarda el archivo .csv en Archivos y elígelo aquí.
                   </li>
                   <li>
-                    <b>Strava:</b> abre la actividad en el ordenador → menú de los tres puntos → Exportar GPX. Para todo tu historial: Ajustes → Mi cuenta → Descarga o elimina tu cuenta → Solicitar archivo.
+                    <b>Strava:</b> solo desde la web (strava.com, no desde la app): abre la actividad → menú de los tres puntos → «Exportar GPX». Se hace actividad por actividad; la descarga de toda la cuenta trae muchas sesiones en otro formato (.fit) que aún no se puede leer.
                   </li>
                   <li>
                     <b>Garmin Connect:</b> abre la actividad → rueda dentada → Exportar a GPX.

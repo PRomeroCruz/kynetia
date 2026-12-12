@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { tipSide } from '../lib/chart.js';
 import { useWidth } from '../hooks/useWidth.js';
 
 const H = 200;
@@ -60,7 +61,7 @@ export default function BarChart({ data, unit = '', format = (n) => n.toLocaleSt
           })}
         </svg>
         {hover && (
-          <div className="chart-tip" style={{ left: `${(hover.x / W) * 100}%` }}>
+          <div className={`chart-tip ${tipSide(hover.x / W)}`} style={{ left: `${(hover.x / W) * 100}%` }}>
             <b>{hover.title || hover.label}</b>
             <span>
               {format(hover.v || 0)} {unit}
