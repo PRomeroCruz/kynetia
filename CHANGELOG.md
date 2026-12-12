@@ -1,5 +1,8 @@
 # Cambios
 
+## 1.25.1 · 10 dic 2026
+- **Avisos («Carrera borrada · Deshacer»)**: en una sola línea, centrados y con el botón bien separado. Antes el navegador los estrechaba a media pantalla y partía el texto; además ahora salen justo bajo la cabecera también en el iPhone.
+
 ## 1.25.0 · 10 dic 2026
 - **Movimiento al estilo de los dashboards modernos**: los bloques de cada pantalla entran escalonados con un ligero desenfoque que se aclara; las barras de las gráficas crecen desde abajo una tras otra; los anillos (misión, preparación) se dibujan; las líneas de peso y tendencias se trazan; en ordenador, lo que se puede tocar se levanta un poco al pasar el ratón.
 - Todo se apaga con «Reducir movimiento» del móvil y no retrasa nada: se puede tocar desde el primer momento.

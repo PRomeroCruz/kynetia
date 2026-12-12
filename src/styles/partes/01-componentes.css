@@ -204,9 +204,12 @@ input:focus {
 .toast {
   position: fixed;
   left: 50%;
-  top: calc(76px + env(safe-area-inset-top));
+  /* Justo bajo la cabecera, mida lo que mida (en el iPhone es más alta) */
+  top: calc(var(--head-h, 64px) + 10px);
   transform: translate(-50%, -10px);
-  z-index: 50;
+  z-index: 120;
+  /* Ancho según el texto, sin quedarse en media pantalla (con left: 50% el navegador lo estrecha) */
+  width: max-content;
   background: var(--ink);
   color: var(--bg);
   padding: 10px 16px;
@@ -215,8 +218,9 @@ input:focus {
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.2s, transform 0.2s;
-  max-width: calc(100% - 24px);
+  max-width: min(460px, calc(100vw - 32px));
   text-align: center;
+  line-height: 1.35;
 }
 
 .toast.on {

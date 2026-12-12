@@ -203,7 +203,7 @@ export function StoreProvider({ children }) {
     <StoreContext.Provider value={value}>
       {children}
       <div className={`toast ${toastOn ? 'on' : ''} ${toast?.action ? 'has-action' : ''}`} role="status" aria-live="polite">
-        {toast?.message}
+        {toast?.message && <span className="toast-msg">{toast.message}</span>}
         {toast?.action && (
           <button
             type="button"
